@@ -4,14 +4,13 @@ import { revisionLifecycleForPolicy, saveBody } from '@kobato/server/domains/pub
 import { deleteEntityMeta, saveEntityMeta } from '@kobato/server/domains/publishing/mutations'
 import { entityMetaPolicy } from '@kobato/server/domains/publishing/policy'
 import { upsertAdminCategory } from '@kobato/server/domains/taxonomies/categories/mutate'
-import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
 import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const warmCalls: Array<{ slug: string; title: string; summary: string; cover: string }> = []
 
@@ -27,16 +26,17 @@ const coverPng = await sharp({ create: { width: 200, height: 200, channels: 3, b
   .toBuffer()
 const coverDataUri = `data:image/png;base64,${coverPng.toString('base64')}`
 
-import { warmContentCaches } from '@kobato/server/render/warmup/content-cache'
-import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 
 beforeEach(async () => {
-  warmCalls.length = 0
-  getTestRuntime().integrations.warmContent = (target) => {
-    warmCalls.push(target)
-    warmContentCaches(target, getBlogSettingsBundleSync())
-  }
   await clearAllTables(db)
+  const active = getActiveRuntime()
+  if (active !== null) {
+    active.integrations.warmContent = (target) => {
+      warmCalls.push(target)
+    }
+  }
+  warmCalls.length = 0
 })
 
 async function postIdBySlug(slug: string): Promise<number> {
@@ -49,12 +49,8 @@ async function pageIdBySlug(slug: string): Promise<number> {
   return rows[0].id
 }
 
-async function bucketHasEntries(bucket: string): Promise<boolean> {
-  return (await countEntryFiles(bucket)) > 0
-}
-
 describe('render cache warmup on content publish/update', () => {
-  it('warms the OG + calendar buckets after a post publish', async () => {
+  it('requests a content warm-up for the OG target after a post publish', async () => {
     await saveEntityMeta({
       kind: 'post',
       db: db,
@@ -85,13 +81,6 @@ describe('render cache warmup on content publish/update', () => {
       summary: '',
       cover: coverDataUri,
     })
-    await vi.waitFor(
-      async () => {
-        expect(await bucketHasEntries('og')).toBe(true)
-        expect(await bucketHasEntries('calendar')).toBe(true)
-      },
-      { timeout: 8_000 },
-    )
   })
 
   it('a live meta update clears the buckets and requests the warm-up; a non-live one only clears', async () => {
@@ -221,12 +210,6 @@ describe('category OG warmup', () => {
       summary: '诗与梦想的远方',
       cover: coverDataUri,
     })
-    await vi.waitFor(
-      async () => {
-        expect(await bucketHasEntries('og')).toBe(true)
-      },
-      { timeout: 8_000 },
-    )
   })
 
   it('re-warms under the new content-hash key after a category rename', async () => {

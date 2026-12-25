@@ -10,6 +10,7 @@ import { syncObservabilityRuntime } from '@kobato/server/domains/observability/r
 import { backfillStorageAssetUrls } from '@kobato/server/domains/publishing/asset-url-backfill'
 import { SECTION_CHANGE_HANDLERS } from '@kobato/server/domains/settings/section-changes'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 import {
   createAppRuntime,
   setProductionRuntime,
@@ -90,7 +91,13 @@ export function assembleRuntime(input: RuntimeAssemblyInput): AppRuntime {
         ...SECTION_CHANGE_HANDLERS,
         observability: async () => {
           const settings = settingsStore.bundle()
-          await Promise.all([syncObservabilityRuntime(settings), syncObservabilityRetention(settings)])
+          const obsPorts = getActiveRuntime()?.integrations.observability
+          await Promise.all([
+            syncObservabilityRuntime(settings, obsPorts),
+            obsPorts?.syncObservabilityRetention
+              ? obsPorts.syncObservabilityRetention(settings)
+              : syncObservabilityRetention(settings),
+          ])
         },
       },
       jobFailureNotice: ({ taskKey, error }) => {

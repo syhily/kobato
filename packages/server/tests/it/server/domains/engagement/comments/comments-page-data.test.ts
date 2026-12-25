@@ -1,35 +1,18 @@
+import type { CommentsPipelinePorts } from '@kobato/server/http/pipelines/comments'
+
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { seedMetric } from '@kobato/server/tests/utils/db'
 import { regularSession } from '@kobato/server/tests/utils/session'
 import { drizzle } from 'drizzle-orm/node-sqlite'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-const commentPublicQuery = await import('@kobato/server/domains/engagement/comments/public-query')
-const sidebar = await import('@kobato/server/http/pipelines/sidebar')
-
-const ensureMetricSpy = vi
-  .spyOn(await import('@kobato/db/sqlite/operations/system/metric'), 'ensureMetric')
-  .mockImplementation(async () => seedMetric())
-const loadCommentsSpy = vi.spyOn(commentPublicQuery, 'loadComments')
-vi.spyOn(commentPublicQuery, 'parseComments').mockImplementation(async () => [])
-const commentThreadFingerprint = vi
-  .spyOn(commentPublicQuery, 'commentThreadFingerprint')
-  .mockImplementation(async () => 'comments-fingerprint')
-const countEntityLikesSpy = vi.spyOn(await import('@kobato/db/sqlite/operations/engagement/like'), 'countEntityLikes')
-const loadSidebarData = vi.spyOn(sidebar, 'loadSidebarData')
 const { loadCommentsAndItems, loadDetailPageCritical } = await import('@kobato/server/http/pipelines/comments')
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 const POST_TIMING = { type: 'post' as const, ownerId: 1 }
 const POST_EMPTY = { type: 'post' as const, ownerId: 2 }
 const POST_ONE_UPSERT = { type: 'post' as const, ownerId: 3 }
 
-const mockDb = drizzle.mock()
+const db = drizzle.mock()
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -39,45 +22,46 @@ function deferred<T>() {
   return { promise, resolve }
 }
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  ensureMetricSpy.mockResolvedValue(seedMetric())
-})
-
 describe('services/comments/page-data — comments/critical split', () => {
   it('loadComments + countEntityLikes + loadSidebarData + fingerprint are all in flight before any of them resolves', async () => {
-    const commentsGate = deferred<Awaited<ReturnType<typeof commentPublicQuery.loadComments>>>()
+    type LoadCommentsResult = Awaited<ReturnType<NonNullable<CommentsPipelinePorts['loadComments']>>>
+    type SidebarResult = Awaited<ReturnType<NonNullable<CommentsPipelinePorts['loadSidebarData']>>>
+    const commentsGate = deferred<LoadCommentsResult>()
     const likesGate = deferred<number>()
-    const sidebarGate = deferred<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>()
+    const sidebarGate = deferred<SidebarResult>()
     const fingerprintGate = deferred<string>()
-    loadCommentsSpy.mockImplementation(() => commentsGate.promise)
-    countEntityLikesSpy.mockImplementation(() => likesGate.promise)
-    loadSidebarData.mockImplementation(() => sidebarGate.promise)
-    commentThreadFingerprint.mockImplementation(() => fingerprintGate.promise)
 
+    const loadComments = vi.fn<NonNullable<CommentsPipelinePorts['loadComments']>>(() => commentsGate.promise)
+    const countEntityLikes = vi.fn<NonNullable<CommentsPipelinePorts['countEntityLikes']>>(() => likesGate.promise)
+    const loadSidebarData = vi.fn<NonNullable<CommentsPipelinePorts['loadSidebarData']>>(() => sidebarGate.promise)
+    const commentThreadFingerprint = vi.fn<NonNullable<CommentsPipelinePorts['commentThreadFingerprint']>>(
+      () => fingerprintGate.promise,
+    )
+    const ensureMetric = vi.fn<NonNullable<CommentsPipelinePorts['ensureMetric']>>(async () => seedMetric())
+    const ports: CommentsPipelinePorts = {
+      loadComments,
+      countEntityLikes,
+      loadSidebarData,
+      commentThreadFingerprint,
+      ensureMetric,
+    }
+
+    const session = regularSession()
     const loaders = Promise.all([
-      loadCommentsAndItems(mockDb, regularSession(), POST_TIMING, TEST_BLOG_SETTINGS_BUNDLE),
-      loadDetailPageCritical(mockDb, regularSession(), POST_TIMING, TEST_BLOG_SETTINGS_BUNDLE),
+      loadCommentsAndItems(db, session, POST_TIMING, TEST_BLOG_SETTINGS_BUNDLE, ports),
+      loadDetailPageCritical(db, session, POST_TIMING, TEST_BLOG_SETTINGS_BUNDLE, ports),
     ])
 
     await vi.waitFor(() => {
-      expect(loadCommentsSpy).toHaveBeenCalledOnce()
-      expect(countEntityLikesSpy).toHaveBeenCalledOnce()
-      expect(loadSidebarData).toHaveBeenCalledOnce()
-      expect(commentThreadFingerprint).toHaveBeenCalledOnce()
+      expect(loadComments).toHaveBeenCalledTimes(1)
+      expect(countEntityLikes).toHaveBeenCalledTimes(1)
+      expect(loadSidebarData).toHaveBeenCalledTimes(1)
+      expect(commentThreadFingerprint).toHaveBeenCalledTimes(1)
     })
 
     commentsGate.resolve({ count: 0, roots_count: 0, comments: [] })
     likesGate.resolve(0)
-    sidebarGate.resolve(
-      testFixture<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
-        recentPosts: [],
-        recentComments: [],
-        pendingComments: [],
-        tags: [],
-        isAdmin: false,
-      }),
-    )
+    sidebarGate.resolve({ admin: false, recentComments: [] })
     fingerprintGate.resolve('comments-fingerprint')
 
     const [{ commentItems }, critical] = await loaders
@@ -88,43 +72,52 @@ describe('services/comments/page-data — comments/critical split', () => {
   })
 
   it('skips parseComments entirely when there are zero comments (short-circuit)', async () => {
-    loadCommentsSpy.mockResolvedValue({
+    const loadComments = vi.fn<NonNullable<CommentsPipelinePorts['loadComments']>>(async () => ({
       count: 0,
       roots_count: 0,
       comments: [],
+    }))
+    const parseComments = vi.fn<NonNullable<CommentsPipelinePorts['parseComments']>>(async () => [])
+    const { commentItems } = await loadCommentsAndItems(db, regularSession(), POST_EMPTY, TEST_BLOG_SETTINGS_BUNDLE, {
+      loadComments,
+      parseComments,
     })
 
-    const { commentItems } = await loadCommentsAndItems(mockDb, regularSession(), POST_EMPTY, TEST_BLOG_SETTINGS_BUNDLE)
-
     expect(commentItems).toEqual([])
-    expect(commentPublicQuery.parseComments).not.toHaveBeenCalled()
+    expect(parseComments).not.toHaveBeenCalled()
   })
 
   it('ensures the page row once, then loads comments without a second upsert', async () => {
-    loadCommentsSpy.mockResolvedValue({
+    const ensureMetric = vi.fn<NonNullable<CommentsPipelinePorts['ensureMetric']>>(async () => seedMetric())
+    const loadComments = vi.fn<NonNullable<CommentsPipelinePorts['loadComments']>>(async () => ({
       count: 0,
       roots_count: 0,
       comments: [],
-    })
-    countEntityLikesSpy.mockResolvedValue(0)
-    loadSidebarData.mockResolvedValue(
-      testFixture<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
-        recentPosts: [],
-        recentComments: [],
-        pendingComments: [],
-        tags: [],
-        isAdmin: false,
-      }),
+    }))
+    const countEntityLikes = vi.fn<NonNullable<CommentsPipelinePorts['countEntityLikes']>>(async () => 0)
+    const loadSidebarData = vi.fn<NonNullable<CommentsPipelinePorts['loadSidebarData']>>(async () => ({
+      admin: false,
+      recentComments: [],
+    }))
+    const commentThreadFingerprint = vi.fn<NonNullable<CommentsPipelinePorts['commentThreadFingerprint']>>(
+      async () => 'fp',
     )
+    const ports: CommentsPipelinePorts = {
+      ensureMetric,
+      loadComments,
+      countEntityLikes,
+      loadSidebarData,
+      commentThreadFingerprint,
+    }
     const session = regularSession()
 
-    await loadDetailPageCritical(mockDb, session, POST_ONE_UPSERT, TEST_BLOG_SETTINGS_BUNDLE)
-    await loadCommentsAndItems(mockDb, session, POST_ONE_UPSERT, getBlogSettingsBundleSync())
+    await loadDetailPageCritical(db, session, POST_ONE_UPSERT, TEST_BLOG_SETTINGS_BUNDLE, ports)
+    await loadCommentsAndItems(db, session, POST_ONE_UPSERT, TEST_BLOG_SETTINGS_BUNDLE, ports)
 
-    expect(ensureMetricSpy).toHaveBeenCalledOnce()
-    expect(commentPublicQuery.loadComments).toHaveBeenCalledWith(mockDb, session, POST_ONE_UPSERT, 0, {
+    expect(ensureMetric).toHaveBeenCalledTimes(1)
+    expect(loadComments).toHaveBeenCalledWith(db, session, POST_ONE_UPSERT, 0, {
       ensurePage: false,
-      settings: getBlogSettingsBundleSync(),
+      settings: TEST_BLOG_SETTINGS_BUNDLE,
     })
   })
 })

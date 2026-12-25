@@ -20,6 +20,7 @@ import {
   saveEntityMeta,
   unpublishEntityMeta,
 } from '@kobato/server/domains/publishing/mutations'
+import { capturedLogs, clearCapturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { countingDatabaseOf } from '@kobato/server/tests/utils/counting-database'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -33,8 +34,6 @@ import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import '@kobato/server/render/warmup/content-cache'
-
-const lifecycleModule = await import('@kobato/server/domains/publishing/lifecycle')
 
 const ADMIN_ACTOR = adminActor()
 
@@ -412,7 +411,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
       status: 'published',
       clientRevisionToken: '00000000-0000-4000-8000-000000000042',
     })
-    const spy = vi.spyOn(lifecycleModule, 'recordForceOverwriteAudit')
+    clearCapturedLogs()
     try {
       const r = await saveEntityBody(
         db,
@@ -430,10 +429,12 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
         ADMIN_ACTOR,
       )
       expect(r.status).toBe('saved')
-      expect(spy).toHaveBeenCalledTimes(1)
-      expect(spy.mock.calls[0]?.[2]?.overwritten.clientRevisionToken).toBe('00000000-0000-4000-8000-000000000042')
+      const entries = capturedLogs().filter((entry) => entry.msg === 'force_overwrite_save')
+      expect(entries).toHaveLength(1)
+      expect(entries[0]?.scope).toBe('audit.cms.posts')
+      expect(entries[0]?.ctx.overwrittenRevisionToken).toBe('00000000-0000-4000-8000-000000000042')
     } finally {
-      spy.mockRestore()
+      clearCapturedLogs()
     }
   })
 })

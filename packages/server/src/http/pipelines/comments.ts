@@ -28,14 +28,30 @@ function toCommentFormUser(user: SessionUser | undefined): CommentFormUser | und
   }
 }
 
+export interface CommentsPipelinePorts {
+  loadComments?: typeof loadComments
+  parseComments?: typeof parseComments
+  ensureMetric?: typeof ensureMetric
+  countEntityLikes?: typeof countEntityLikes
+  loadSidebarData?: typeof loadSidebarData
+  commentThreadFingerprint?: typeof commentThreadFingerprint
+}
+
 export async function loadCommentsAndItems(
   db: Database,
   session: BlogSession,
   target: EntityTarget,
   settings: BlogSettingsBundle | null,
+  ports: CommentsPipelinePorts = {},
 ): Promise<DetailPageComments> {
-  const commentData = await loadComments(db, session, target, 0, { ensurePage: false, settings })
-  const commentItems = commentData && commentData.comments.length > 0 ? await parseComments(commentData.comments) : []
+  const commentData = await (ports.loadComments ?? loadComments)(db, session, target, 0, {
+    ensurePage: false,
+    settings,
+  })
+  const commentItems =
+    commentData && commentData.comments.length > 0
+      ? await (ports.parseComments ?? parseComments)(commentData.comments)
+      : []
   return { commentData, commentItems: asCommentItemsWire(commentItems) }
 }
 
@@ -44,15 +60,16 @@ export async function loadDetailPageCritical(
   session: BlogSession,
   target: EntityTarget,
   settings: BlogSettingsBundle | null,
+  ports: CommentsPipelinePorts = {},
 ) {
   const user = session.get('user')
   const currentUser = toCommentFormUser(user)
 
   const [metricRow, likes, sidebar, commentsFingerprint] = await Promise.all([
-    ensureMetric(db, target),
-    countEntityLikes(db, target),
-    loadSidebarData(db, session, settings),
-    commentThreadFingerprint(db, target),
+    (ports.ensureMetric ?? ensureMetric)(db, target),
+    (ports.countEntityLikes ?? countEntityLikes)(db, target),
+    (ports.loadSidebarData ?? loadSidebarData)(db, session, settings),
+    (ports.commentThreadFingerprint ?? commentThreadFingerprint)(db, target),
   ])
 
   return {

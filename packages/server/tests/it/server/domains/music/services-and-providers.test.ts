@@ -10,7 +10,7 @@ import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { adminActor } from '@kobato/server/tests/utils/session'
 import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 
 const ADMIN_ACTOR = adminActor()
 
@@ -21,27 +21,23 @@ const s3Memory = makeMemoryBackend({ driver: 's3' })
 const localMemory = makeMemoryBackend({ driver: 'local' })
 let s3Put: Mock<StorageBackend['put']>
 
-const publicUrlSpy = await import('@kobato/server/infra/storage/public-url')
-vi.spyOn(publicUrlSpy, 'resolveAssetUrl').mockImplementation(
-  (_s: unknown, p: string) => `https://assets.example.com/${p}`,
-)
-const safeResolveAssetUrl = vi
-  .spyOn(publicUrlSpy, 'safeResolveAssetUrl')
-  .mockImplementation((_s: unknown, p: string) => `https://assets.example.com/${p}`)
-
-const processImageBufferMock = vi.fn(async ({ buffer }: { buffer: Buffer }) => ({
+const assetsSettings = {
+  ...TEST_BLOG_SETTINGS_BUNDLE,
+  siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: 'https://assets.example.com' },
+  assets: {
+    ...TEST_BLOG_SETTINGS_BUNDLE.assets!,
+    asset: { scheme: 'https' as const, host: 'assets.example.com' },
+  },
+}
+const processCover = vi.fn(async ({ buffer }: { buffer: Buffer }) => ({
   buffer,
   width: 300,
   height: 300,
   byteSize: buffer.byteLength,
   thumbhash: 'thumb',
 }))
-vi.spyOn(await import('@kobato/server/infra/image/process'), 'processImageBuffer').mockImplementation(
-  testFixture<never>(processImageBufferMock),
-)
 
 const read = await import('@kobato/server/domains/music/query')
-const musicOps = await import('@kobato/db/sqlite/operations/content/music')
 const searchService = await import('@kobato/server/domains/music/query')
 const addMod = await import('@kobato/server/domains/music/mutate')
 const metadataMod = await import('@kobato/server/domains/music/mutate')
@@ -56,12 +52,17 @@ beforeEach(async () => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await clearAllTables(db)
   vi.clearAllMocks()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(new Uint8Array(4), { status: 200, headers: { 'content-length': '4' } })),
+  )
   s3Put = vi.fn((...args: Parameters<typeof s3Memory.backend.put>) => s3Memory.backend.put(...args))
   setStorageBackend('s3', { ...s3Memory.backend, put: s3Put })
   setStorageBackend('local', localMemory.backend)
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   resetStorageBackends()
   s3Memory.reset()
   localMemory.reset()
@@ -148,7 +149,7 @@ describe('music/services/read — getMusicMetaForPlayer', () => {
 
   it('returns player metadata for a known playerId', async () => {
     const m = await seedMusic({ playerId: 'playme', name: 'Player' })
-    const meta = await read.getMusicMetaForPlayer(db, 'playme')
+    const meta = await read.getMusicMetaForPlayer(db, 'playme', assetsSettings)
     expect(meta).not.toBeNull()
     expect(meta!.name).toBe('Player')
     expect(meta!.url).toContain(m.audioStoragePath)
@@ -168,7 +169,7 @@ describe('music/services/read — getPublicMusicMetasByIds', () => {
   it('resolves metas for the given player ids in one batch query', async () => {
     await seedMusic({ playerId: 'a' })
     await seedMusic({ playerId: 'b' })
-    const metas = await read.getPublicMusicMetasByIds(db, ['a', 'b', 'unknown'])
+    const metas = await read.getPublicMusicMetasByIds(db, ['a', 'b', 'unknown'], assetsSettings)
     expect(metas.size).toBe(2)
     expect(metas.get('a')?.url).toContain('https://assets.example.com/')
     expect(metas.get('a')?.pic).toContain('https://assets.example.com/')
@@ -176,17 +177,16 @@ describe('music/services/read — getPublicMusicMetasByIds', () => {
 
   it('keeps a coverless track playable with the default cover', async () => {
     await seedMusic({ playerId: 'nocover', coverStoragePath: 'musics/nocover.jpg' })
-    safeResolveAssetUrl.mockImplementationOnce((_s: unknown, path: string) => `https://assets.example.com/${path}`)
-    safeResolveAssetUrl.mockImplementationOnce(() => null)
-    const metas = await read.getPublicMusicMetasByIds(db, ['nocover'])
+    const metas = await read.getPublicMusicMetasByIds(db, ['nocover'], assetsSettings, (_s, path) =>
+      path === 'musics/nocover.jpg' ? null : `https://assets.example.com/${path}`,
+    )
     expect(metas.get('nocover')?.pic).toBe(read.DEFAULT_MUSIC_COVER_URL)
     expect(metas.get('nocover')?.url).toContain('https://assets.example.com/')
   })
 
   it('drops entries whose audio URL is unbuildable', async () => {
     await seedMusic({ playerId: 'noaudio' })
-    safeResolveAssetUrl.mockImplementationOnce(() => null)
-    const metas = await read.getPublicMusicMetasByIds(db, ['noaudio'])
+    const metas = await read.getPublicMusicMetasByIds(db, ['noaudio'], assetsSettings, () => null)
     expect(metas.size).toBe(0)
   })
 })
@@ -282,16 +282,18 @@ describe('music/services/write/add — addMusic', () => {
   })
 
   it('throws NOT_FOUND when the provider has no track', async () => {
-    vi.spyOn(registry, 'getProvider').mockReturnValueOnce({
+    const provider = {
       source: 'netease',
       search: vi.fn(),
       getTrack: vi.fn(async () => null),
       resolveAudioUrl: vi.fn(),
       resolveCoverUrl: vi.fn(),
       getLyric: vi.fn(),
-    })
+    }
     await expect(
-      addMod.addMusic(db, { source: 'netease', sourceId: 'unknown', uploader: null }, undefined),
+      addMod.addMusic(db, { source: 'netease', sourceId: 'unknown', uploader: null }, undefined, getTestRuntime(), {
+        provider,
+      }),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'music.error.upstreamTrackNotFound' } })
   })
 
@@ -308,21 +310,25 @@ describe('music/services/write/add — addMusic', () => {
     }
     const resolveAudioUrl = vi.fn(async () => 'https://up.example.com/audio.mp3')
     const resolveCoverUrl = vi.fn(async () => 'https://up.example.com/cover.jpg')
-    vi.spyOn(registry, 'getProvider').mockReturnValueOnce({
+    const provider = {
       source: 'netease',
       search: vi.fn(),
       getTrack: vi.fn(async () => track),
       resolveAudioUrl,
       resolveCoverUrl,
       getLyric: vi.fn(async () => '[00:00] Hi'),
-    })
+    }
 
-    const fetchMock = vi.fn(
-      async () => new Response(new Uint8Array(4), { status: 200, headers: { 'content-length': '4' } }),
+    const r = await addMod.addMusic(
+      db,
+      { source: 'netease', sourceId: 'new-song', uploader: null },
+      undefined,
+      getTestRuntime(),
+      {
+        provider,
+        processCover,
+      },
     )
-    vi.stubGlobal('fetch', fetchMock)
-
-    const r = await addMod.addMusic(db, { source: 'netease', sourceId: 'new-song', uploader: null }, undefined)
     expect(r.name).toBe('New Song')
     expect(r.sourceId).toBe('new-song')
     expect(r.lyric).toBe('[00:00] Hi')
@@ -351,27 +357,32 @@ describe('music/services/write/add — addMusic', () => {
       urlId: 'url',
       lyricId: 'lyric',
     }
-    const mockProviderOnce = (name: string) =>
-      vi.spyOn(registry, 'getProvider').mockReturnValueOnce({
-        source: 'netease',
-        search: vi.fn(),
-        getTrack: vi.fn(async () => ({ ...track, name })),
-        resolveAudioUrl: vi.fn(async () => 'https://up.example.com/audio.mp3'),
-        resolveCoverUrl: vi.fn(async () => 'https://up.example.com/cover.jpg'),
-        getLyric: vi.fn(async () => '[00:00] Hi'),
-      })
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response(new Uint8Array(4), { status: 200, headers: { 'content-length': '4' } })),
-    )
+    const makeProvider = (name: string) => ({
+      source: 'netease',
+      search: vi.fn(),
+      getTrack: vi.fn(async () => ({ ...track, name })),
+      resolveAudioUrl: vi.fn(async () => 'https://up.example.com/audio.mp3'),
+      resolveCoverUrl: vi.fn(async () => 'https://up.example.com/cover.jpg'),
+      getLyric: vi.fn(async () => '[00:00] Hi'),
+    })
 
-    mockProviderOnce('Song')
-    const first = await addMod.addMusic(db, { source: 'netease', sourceId: 're-add', uploader: null }, undefined)
+    const first = await addMod.addMusic(
+      db,
+      { source: 'netease', sourceId: 're-add', uploader: null },
+      undefined,
+      getTestRuntime(),
+      { provider: makeProvider('Song'), processCover },
+    )
     await deleteMod.deleteMusic(db, Number(first.id), ADMIN_ACTOR, getTestRuntime())
     expect(s3Memory.store.has(first.audioStoragePath)).toBe(false)
 
-    mockProviderOnce('Song Remastered')
-    const second = await addMod.addMusic(db, { source: 'netease', sourceId: 're-add', uploader: null }, undefined)
+    const second = await addMod.addMusic(
+      db,
+      { source: 'netease', sourceId: 're-add', uploader: null },
+      undefined,
+      getTestRuntime(),
+      { provider: makeProvider('Song Remastered'), processCover },
+    )
 
     expect(second.id).toBe(first.id)
     expect(second.playerId).toBe(first.playerId)
@@ -385,7 +396,7 @@ describe('music/services/write/add — addMusic', () => {
   })
 
   it('keeps the re-uploaded objects when the restore write fails but the row still claims the paths', async () => {
-    const row = await seedMusic({
+    await seedMusic({
       source: 'netease',
       sourceId: 'restore-race',
       deletedAt: new Date(),
@@ -394,7 +405,7 @@ describe('music/services/write/add — addMusic', () => {
       audioStoragePath: 'musics/restore-race.mp3',
       coverStoragePath: 'musics/restore-race.jpg',
     })
-    vi.spyOn(registry, 'getProvider').mockReturnValueOnce({
+    const provider = {
       source: 'netease',
       search: vi.fn(),
       getTrack: vi.fn(async () => ({
@@ -410,18 +421,31 @@ describe('music/services/write/add — addMusic', () => {
       resolveAudioUrl: vi.fn(async () => 'https://up.example.com/audio.mp3'),
       resolveCoverUrl: vi.fn(async () => 'https://up.example.com/cover.jpg'),
       getLyric: vi.fn(async () => '[00:00] Hi'),
-    })
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response(new Uint8Array(4), { status: 200, headers: { 'content-length': '4' } })),
-    )
-    vi.spyOn(musicOps, 'restoreMusic').mockImplementationOnce(async () => {
-      await db.update(music).set({ deletedAt: null }).where(eq(music.id, row.id))
+    }
+    const restoreMusic: typeof import('@kobato/db/sqlite/operations/content/music').restoreMusic = async (
+      dbHandle,
+      id,
+      values,
+    ) => {
+      await dbHandle
+        .update(music)
+        .set({ deletedAt: null, ...values })
+        .where(eq(music.id, id))
       throw new Error('independent database error')
-    })
+    }
 
     await expect(
-      addMod.addMusic(db, { source: 'netease', sourceId: 'restore-race', uploader: null }, undefined),
+      addMod.addMusic(
+        db,
+        { source: 'netease', sourceId: 'restore-race', uploader: null },
+        undefined,
+        getTestRuntime(),
+        {
+          provider,
+          processCover,
+          restoreMusic,
+        },
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'music.error.metadataWriteFailed' } })
 
     expect(s3Memory.store.has('musics/restore-race.mp3')).toBe(true)
@@ -490,7 +514,7 @@ describe('music/services/search — searchMusic', () => {
   it('delegates to the provider and rewrites URLs to proxy form without resolving them', async () => {
     const resolveAudioUrl = vi.fn()
     const resolveCoverUrl = vi.fn()
-    vi.spyOn(registry, 'getProvider').mockReturnValueOnce({
+    const provider = {
       source: 'netease',
       search: vi.fn(async () => ({
         hits: [
@@ -511,17 +535,13 @@ describe('music/services/search — searchMusic', () => {
       resolveAudioUrl,
       resolveCoverUrl,
       getLyric: vi.fn(),
-    })
+    }
 
-    const r = await searchService.searchMusic('netease', 'keyword')
+    const r = await searchService.searchMusic('netease', 'keyword', undefined, undefined, provider)
     expect(r.results).toHaveLength(1)
     expect(r.results[0].coverUrl).toContain('/admin/music/proxy/cover')
     expect(r.results[0].previewUrl).toContain('/admin/music/proxy/audio')
     expect(resolveAudioUrl).not.toHaveBeenCalled()
     expect(resolveCoverUrl).not.toHaveBeenCalled()
   })
-})
-
-afterAll(() => {
-  vi.restoreAllMocks()
 })

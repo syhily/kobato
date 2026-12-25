@@ -79,6 +79,7 @@ export function notifyAdmins(
   db: Database,
   message: SystemNotificationMessage,
   settings: BlogSettingsBundle | null,
+  send?: Parameters<typeof queueNotificationEmail>[4],
 ): NotificationRow | null {
   const adminIds = listRecipientUserIds(db, { adminsOnly: true })
   if (adminIds.length === 0) {
@@ -97,7 +98,7 @@ export function notifyAdmins(
     },
     adminIds,
   )
-  queueNotificationEmail(db, row, adminIds, settings)
+  queueNotificationEmail(db, row, adminIds, settings, send)
   return row
 }
 

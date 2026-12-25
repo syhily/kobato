@@ -1,4 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { Database } from '@kobato/db/sqlite/database'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
@@ -15,13 +17,34 @@ import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { requestResource } from '@kobato/server/tests/utils/resource-http'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
+
+const feedGeneratorModule = await import('@kobato/server/render/feed/generator')
+const realGenerateFeeds = feedGeneratorModule.generateFeeds
+let generateFeedsCount = 0
+const baseFeedRuntime = getTestRuntime()
+const countingRuntime = {
+  ...baseFeedRuntime,
+  integrations: {
+    ...baseFeedRuntime.integrations,
+    publicResources: {
+      generateFeeds: async (input: {
+        db: Database
+        scope: { category?: string; tag?: string }
+        locale: AppLocale
+        settings: BlogSettingsBundle | null
+      }) => {
+        generateFeedsCount += 1
+        return realGenerateFeeds(input.db, { ...input.scope, locale: input.locale, settings: input.settings })
+      },
+    },
+  },
+}
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import z from 'zod'
 
 const zodSchema1 = z.object({ rss: z.string().trim(), atom: z.string().trim() })
-
-const generateFeeds = vi.spyOn(await import('@kobato/server/render/feed/generator'), 'generateFeeds')
 
 const db = getTestDb()
 
@@ -80,11 +103,16 @@ async function seedTag(slug: string): Promise<number> {
 }
 
 function callFeed(url: string, headers?: Record<string, string>, clientAddress?: string): Promise<Response> {
-  return requestResource(url, { db, headers, ...(clientAddress === undefined ? {} : { clientAddress }) })
+  return requestResource(url, {
+    db,
+    headers,
+    runtime: countingRuntime,
+    ...(clientAddress === undefined ? {} : { clientAddress }),
+  })
 }
 
 beforeEach(async () => {
-  generateFeeds.mockClear()
+  generateFeedsCount = 0
   clearRateLimits()
   await clearAllTables(db)
   await wipeCache()
@@ -160,7 +188,7 @@ describe('plain HTTP public feeds — conditional requests and caching', () => {
     expect(second.headers.get('cache-control')).toBe('public, no-cache')
     expect(second.headers.get('content-language')).toBe('zh-CN')
     expect(await second.text()).toBe('')
-    expect(generateFeeds).toHaveBeenCalledTimes(1)
+    expect(generateFeedsCount).toBe(1)
   })
 
   it('ignores a stale If-None-Match and answers 200', async () => {
@@ -181,12 +209,12 @@ describe('plain HTTP public feeds — conditional requests and caching', () => {
   it('serves a cache hit without regenerating the feed and keeps the etag stable', async () => {
     const first = await callFeed('/feed')
     const firstBody = await first.text()
-    expect(generateFeeds).toHaveBeenCalledTimes(1)
+    expect(generateFeedsCount).toBe(1)
     await waitForCachedFeed('all')
 
     const second = await callFeed('/feed')
     expect(second.status).toBe(200)
-    expect(generateFeeds).toHaveBeenCalledTimes(1)
+    expect(generateFeedsCount).toBe(1)
     expect(second.headers.get('etag')).toBe(first.headers.get('etag'))
     expect(await second.text()).toBe(firstBody)
   })

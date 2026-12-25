@@ -24,7 +24,7 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { emptyLexicalBody, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
 import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const ADMIN_ACTOR = adminActor()
 
@@ -34,7 +34,11 @@ const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog
 const { rethrowSlugConflict } = await import('@kobato/server/domains/publishing/lifecycle')
 const lifecycle = await import('@kobato/server/domains/publishing/lifecycle')
 
-const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/publishing/service'), 'invalidateContent')
+import { get as cacheGet, set as cacheSet } from '@kobato/server/infra/cache/registry'
+import z from 'zod'
+
+const pageSitemapProbe = { settingsRevision: 'page-unpublish-probe' }
+const probeStringSchema = z.string().trim()
 
 const db = getTestDb()
 
@@ -298,7 +302,7 @@ describe('pages/descriptor — unpublishPageMeta', () => {
   it('is a no-op on an already-draft page: no write, no invalidation, same draft DTO', async () => {
     const stamp = new Date('2026-01-15T08:00:00.000Z')
     const p = await seedPage({ published: false, updatedAt: stamp })
-    invalidateContentMock.mockClear()
+    await cacheSet('sitemap', pageSitemapProbe, 'page-sitemap-sentinel')
 
     const result = await unpublishEntityMeta({
       kind: 'page',
@@ -312,7 +316,7 @@ describe('pages/descriptor — unpublishPageMeta', () => {
     const after = findEntityMetaById(db, 'page', p.id)
     expect(after?.published).toBe(false)
     expect(after?.updatedAt.getTime()).toBe(stamp.getTime())
-    expect(invalidateContentMock).not.toHaveBeenCalled()
+    expect(await cacheGet('sitemap', pageSitemapProbe, probeStringSchema)).toBe('page-sitemap-sentinel')
     expect(result.dto).toEqual(toAdminPageDto(after!))
   })
 })

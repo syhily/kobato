@@ -4,7 +4,8 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { adminImagesRouter } from '@kobato/server/http/controllers/admin/images.controller'
+import { uploadImage as realUploadImage } from '@kobato/server/domains/media/images/upload'
+import { createAdminImagesRouter } from '@kobato/server/http/controllers/admin/images.controller'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
@@ -24,10 +25,14 @@ import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const adminMutate = await import('@kobato/server/domains/media/images/admin-mutate')
-const uploadService = await import('@kobato/server/domains/media/images/upload')
-const recalculateImageThumbhash = vi.spyOn(adminMutate, 'recalculateImageThumbhash')
-const uploadImage = vi.spyOn(uploadService, 'uploadImage')
+const adminImagesRouter = createAdminImagesRouter()
+const uploadCalls: Parameters<typeof realUploadImage>[] = []
+const observedUploadRouter = createAdminImagesRouter({
+  uploadImage: async (...args) => {
+    uploadCalls.push(args)
+    return realUploadImage(...args)
+  },
+})
 
 const db = getTestDb()
 
@@ -52,6 +57,7 @@ const TINY_JPEG = await sharp({ create: { width: 8, height: 8, channels: 3, back
 beforeEach(async () => {
   setStorageBackend('s3', memory.backend)
   vi.clearAllMocks()
+  uploadCalls.length = 0
   await clearAllTables(db)
   resetTaskQueues()
   uploadsRoot = await armStagedUploadsForTests()
@@ -197,7 +203,7 @@ describe('adminImagesRouter.recalculateThumbhash', () => {
 
     expect(res.image.id).toBe(String(seeded.id))
     expect(res.image.thumbhash).toMatch(/.+/)
-    expect(recalculateImageThumbhash).toHaveBeenCalledOnce()
+    expect(res.image.thumbhash).not.toBe('')
   })
 })
 
@@ -223,23 +229,22 @@ describe('adminImagesRouter.upload', () => {
       { kind: 'generic', note: undefined },
     )
 
-    const res = await call(adminImagesRouter.upload, { uploadId }, { context: ctx })
+    const res = await call(observedUploadRouter.upload, { uploadId }, { context: ctx })
 
     expect(res.image.mimeType).toBe('image/jpeg')
     expect(res.image.width).toBe(8)
     expect(res.image.byteSize).toBeLessThanOrEqual(1024)
-    expect(uploadImage).toHaveBeenCalledWith(
-      db,
-      expect.objectContaining({
-        kind: { kind: 'generic' },
-        note: null,
-        maxBytes: 1024,
-        jpegQuality: 80,
-        uploader: { id: admin, name: 'Test User' },
-      }),
-      expect.anything(),
-      expect.anything(),
-    )
+    expect(uploadCalls).toHaveLength(1)
+    expect(uploadCalls[0]?.[1]).toMatchObject({
+      kind: { kind: 'generic' },
+      note: null,
+      maxBytes: 1024,
+      jpegQuality: 80,
+      uploader: { id: admin, name: 'Test User' },
+    })
+    const [storedRow] = await db.select().from(image)
+    expect(storedRow?.uploaderId).toBe(admin)
+    expect(memory.store.has(storedRow?.storagePath ?? '')).toBe(true)
     expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
   })
 
@@ -254,7 +259,8 @@ describe('adminImagesRouter.upload', () => {
     await expect(call(adminImagesRouter.upload, { uploadId }, { context: adminCtx(admin) })).rejects.toMatchObject({
       code: 'PAYLOAD_TOO_LARGE',
     })
-    expect(uploadImage).not.toHaveBeenCalled()
+    expect(await db.select().from(image)).toHaveLength(0)
+    expect(memory.store.size).toBe(0)
     expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
   })
 
@@ -272,9 +278,9 @@ describe('adminImagesRouter.upload', () => {
       { kind: 'generic', note: undefined },
     )
 
-    const res = await call(adminImagesRouter.upload, { uploadId }, { context: ctx })
+    const res = await call(observedUploadRouter.upload, { uploadId }, { context: ctx })
     expect(res.image.width).toBe(8)
-    expect(uploadImage).toHaveBeenCalledOnce()
+    expect(uploadCalls).toHaveLength(1)
   })
 
   it('routes the category kind with its slug to the domain upload', async () => {
@@ -289,12 +295,10 @@ describe('adminImagesRouter.upload', () => {
 
     await call(adminImagesRouter.upload, { uploadId }, { context: adminCtx(admin) })
 
-    expect(uploadImage).toHaveBeenCalledWith(
-      db,
-      expect.objectContaining({ kind: { kind: 'category', slug: 'tech' }, note: 'cover' }),
-      expect.anything(),
-      expect.anything(),
-    )
+    const [storedRow] = await db.select().from(image)
+    expect(storedRow?.storagePath).toBe('images/categories/tech.jpg')
+    expect(storedRow?.note).toBe('cover')
+    expect(memory.store.has('images/categories/tech.jpg')).toBe(true)
   })
 
   it('rejects category/friend kinds for authors at the claim (site-global state keys are admin-only)', async () => {
@@ -321,7 +325,8 @@ describe('adminImagesRouter.upload', () => {
     await expect(call(adminImagesRouter.upload, { uploadId: friendUpload }, { context: ctx })).rejects.toMatchObject({
       code: 'FORBIDDEN',
     })
-    expect(uploadImage).not.toHaveBeenCalled()
+    expect(await db.select().from(image)).toHaveLength(0)
+    expect(memory.store.size).toBe(0)
   })
 
   it('refuses an author whose role was downgraded after the bytes finished', async () => {
@@ -344,6 +349,7 @@ describe('adminImagesRouter.upload', () => {
       code: 'FORBIDDEN',
       data: { descriptor: { messageKey: 'error.api.insufficientPermissions' } },
     })
-    expect(uploadImage).not.toHaveBeenCalled()
+    expect(await db.select().from(image)).toHaveLength(0)
+    expect(memory.store.size).toBe(0)
   })
 })

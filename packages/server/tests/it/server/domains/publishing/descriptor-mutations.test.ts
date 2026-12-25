@@ -11,39 +11,49 @@ import {
   unpublishEntityMeta,
 } from '@kobato/server/domains/publishing/mutations'
 import { toAdminPostDto } from '@kobato/server/domains/publishing/projection'
+import { get as cacheGet, set as cacheSet } from '@kobato/server/infra/cache/registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
 import '@kobato/server/render/warmup/content-cache'
 
 const ADMIN_ACTOR = adminActor()
+const zodString = z.string().trim()
+const sitemapParams = { settingsRevision: 'descriptor-mutations-probe' }
 
-const indexPostFromRevisionMock = vi.spyOn(
-  await import('@kobato/server/domains/publishing/search-index'),
-  'indexPostFromRevision',
-)
-const upsertPostSearchIndexMock = vi.spyOn(
-  await import('@kobato/db/sqlite/operations/content/post-search'),
-  'upsertPostSearchIndex',
-)
-const removePostSearchIndexMock = vi.spyOn(
-  await import('@kobato/db/sqlite/operations/content/post-search'),
-  'removePostSearchIndex',
-)
-const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/publishing/service'), 'invalidateContent')
+async function seedSitemapSentinel(): Promise<void> {
+  await cacheSet('sitemap', sitemapParams, 'sentinel-sitemap')
+}
 
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+async function sitemapSentinelPresent(): Promise<boolean> {
+  return (await cacheGet('sitemap', sitemapParams, zodString)) !== null
+}
+
+function breakSearchIndexDeletes(): void {
+  db.run(
+    'CREATE TRIGGER IF NOT EXISTS test_block_search_index_delete BEFORE DELETE ON post_search_index BEGIN SELECT RAISE(ABORT, "index down"); END',
+  )
+}
+
+function restoreSearchIndexTriggers(): void {
+  db.run('DROP TRIGGER IF EXISTS test_block_search_index_delete')
+  db.run('DROP TRIGGER IF EXISTS test_fail_index_insert')
+}
 
 const db = getTestDb()
 
 beforeEach(async () => {
+  restoreSearchIndexTriggers()
   await clearAllTables(db)
-  vi.clearAllMocks()
+  await seedSitemapSentinel()
+})
+
+afterAll(() => {
+  restoreSearchIndexTriggers()
 })
 
 const VALID_BODY = lexicalBodyWith([lexicalParagraph('hi')])
@@ -300,15 +310,11 @@ describe('posts/descriptor — updatePostMeta', () => {
       settings: getBlogSettingsBundleSync(),
     })
 
-    expect(invalidateContentMock).toHaveBeenCalledWith(
-      { entity: 'post' },
-      expect.objectContaining({ slug: 'old', title: 'Renamed' }),
-    )
-    expect(indexPostFromRevisionMock).toHaveBeenCalledTimes(1)
-    expect(indexPostFromRevisionMock.mock.calls[0]?.[1]).toBe(postId)
     const rows = await indexRows()
     expect(rows).toHaveLength(1)
+    expect(rows[0]?.postId).toBe(postId)
     expect(rows[0]?.plainText).toBe('hi')
+    expect(await sitemapSentinelPresent()).toBe(false)
   })
 
   it('does not invalidate or index when an unpublished post meta is updated', async () => {
@@ -320,7 +326,8 @@ describe('posts/descriptor — updatePostMeta', () => {
       settings: getBlogSettingsBundleSync(),
       authorId: 1,
     })
-    vi.clearAllMocks()
+    await seedSitemapSentinel()
+    await db.delete(postSearchIndex).where(eq(postSearchIndex.postId, Number(created.id)))
 
     await saveEntityMeta({
       kind: 'post',
@@ -331,8 +338,8 @@ describe('posts/descriptor — updatePostMeta', () => {
       settings: getBlogSettingsBundleSync(),
     })
 
-    expect(invalidateContentMock).not.toHaveBeenCalled()
-    expect(indexPostFromRevisionMock).not.toHaveBeenCalled()
+    expect(await sitemapSentinelPresent()).toBe(true)
+    expect(await indexRows()).toHaveLength(0)
   })
 
   it('publishedAt: null cancels a pending schedule — stays unpublished, drops the future timestamp', async () => {
@@ -412,8 +419,6 @@ describe('posts/descriptor — deletePostMeta', () => {
     expect(meta[0]?.deletedAt).not.toBeNull()
     expect(await db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))).toHaveLength(0)
     expect(await indexRows()).toHaveLength(0)
-    expect(upsertPostSearchIndexMock).not.toHaveBeenCalled()
-    expect(indexPostFromRevisionMock).not.toHaveBeenCalled()
   })
 })
 
@@ -433,9 +438,6 @@ describe('posts/descriptor — unpublishPostMeta', () => {
     expect(result.unpublished).toBe(true)
     expect(result.dto.published).toBe(false)
     expect(await indexRows()).toHaveLength(0)
-    expect(removePostSearchIndexMock).toHaveBeenCalledTimes(1)
-    expect(upsertPostSearchIndexMock).not.toHaveBeenCalled()
-    expect(indexPostFromRevisionMock).not.toHaveBeenCalled()
   })
 
   it('is a no-op on an already-draft post: no write, no invalidation, same draft DTO', async () => {
@@ -450,7 +452,7 @@ describe('posts/descriptor — unpublishPostMeta', () => {
     const postId = Number(created.id)
     const stamp = new Date('2026-01-15T08:00:00.000Z')
     await db.update(postMetaTable).set({ updatedAt: stamp }).where(eq(postMetaTable.id, postId))
-    vi.clearAllMocks()
+    await seedSitemapSentinel()
 
     const result = await unpublishEntityMeta({
       kind: 'post',
@@ -464,8 +466,8 @@ describe('posts/descriptor — unpublishPostMeta', () => {
     const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.published).toBe(false)
     expect(meta[0]?.updatedAt.getTime()).toBe(stamp.getTime())
-    expect(invalidateContentMock).not.toHaveBeenCalled()
-    expect(removePostSearchIndexMock).not.toHaveBeenCalled()
+    expect(await sitemapSentinelPresent()).toBe(true)
+    expect(await indexRows()).toHaveLength(0)
     expect(result.dto).toEqual(
       toAdminPostDto(meta[0], {
         tags: await findTagNamesByPostId(db, meta[0].id),
@@ -476,20 +478,22 @@ describe('posts/descriptor — unpublishPostMeta', () => {
 
   it('swallows an index-removal failure', async () => {
     const { postId } = await seedPublishedPost('hello')
-    removePostSearchIndexMock.mockImplementationOnce(() => {
-      throw new Error('index down')
-    })
+    await seedIndexRow(postId)
+    breakSearchIndexDeletes()
+    try {
+      const result = await unpublishEntityMeta({
+        kind: 'post',
+        id: postId,
+        db: db,
+        actor: ADMIN_ACTOR,
+        settings: getBlogSettingsBundleSync(),
+      })
 
-    const result = await unpublishEntityMeta({
-      kind: 'post',
-      id: postId,
-      db: db,
-      actor: ADMIN_ACTOR,
-      settings: getBlogSettingsBundleSync(),
-    })
-
-    expect(result.unpublished).toBe(true)
-    expect(result.dto.published).toBe(false)
+      expect(result.unpublished).toBe(true)
+      expect(result.dto.published).toBe(false)
+    } finally {
+      restoreSearchIndexTriggers()
+    }
   })
 })
 
@@ -517,7 +521,6 @@ describe('posts/descriptor — restorePostMeta', () => {
     expect(meta[0]?.deletedAt).toBeNull()
     const registry = await db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))
     expect(registry[0]?.entityId).toBe(postId)
-    expect(indexPostFromRevisionMock).toHaveBeenCalledTimes(1)
     const rows = await indexRows()
     expect(rows).toHaveLength(1)
     expect(rows[0]?.plainText).toBe('hi')
@@ -532,15 +535,21 @@ describe('posts/descriptor — restorePostMeta', () => {
       actor: ADMIN_ACTOR,
       settings: getBlogSettingsBundleSync(),
     })
-    indexPostFromRevisionMock.mockRejectedValueOnce(new Error('embedding down'))
-
-    const result = await restoreEntityMeta({
-      kind: 'post',
-      id: postId,
-      db: db,
-      actor: ADMIN_ACTOR,
-      settings: getBlogSettingsBundleSync(),
-    })
+    db.run(
+      `CREATE TRIGGER test_fail_index_insert BEFORE INSERT ON post_search_index BEGIN SELECT RAISE(ABORT, 'embedding down'); END`,
+    )
+    let result
+    try {
+      result = await restoreEntityMeta({
+        kind: 'post',
+        id: postId,
+        db: db,
+        actor: ADMIN_ACTOR,
+        settings: getBlogSettingsBundleSync(),
+      })
+    } finally {
+      db.run('DROP TRIGGER IF EXISTS test_fail_index_insert')
+    }
 
     expect(result.restored).toBe(true)
     expect(result.warningDescriptors).toEqual([
@@ -624,15 +633,21 @@ describe('posts/descriptor — restorePostMeta', () => {
     })
     const pageRows = await db.insert(pageTable).values({ slug: 'hello', title: 'Page hello' }).returning()
     await db.insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0].id })
-    indexPostFromRevisionMock.mockRejectedValueOnce(new Error('embedding down'))
-
-    const result = await restoreEntityMeta({
-      kind: 'post',
-      id: postId,
-      db: db,
-      actor: ADMIN_ACTOR,
-      settings: getBlogSettingsBundleSync(),
-    })
+    db.run(
+      `CREATE TRIGGER test_fail_index_insert BEFORE INSERT ON post_search_index BEGIN SELECT RAISE(ABORT, 'embedding down'); END`,
+    )
+    let result
+    try {
+      result = await restoreEntityMeta({
+        kind: 'post',
+        id: postId,
+        db: db,
+        actor: ADMIN_ACTOR,
+        settings: getBlogSettingsBundleSync(),
+      })
+    } finally {
+      db.run('DROP TRIGGER IF EXISTS test_fail_index_insert')
+    }
 
     expect(result.warningDescriptors?.map((d) => d.messageKey)).toEqual([
       'content.warning.slugTakenOnRestore',

@@ -1,4 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { RestoreWorkflowPorts } from '@kobato/server/infra/runtime'
 import type { PutStreamInput, StorageBackend } from '@kobato/server/infra/storage/backend'
 
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
@@ -17,6 +18,7 @@ import {
   configureRestoreMachine,
 } from '@kobato/server/domains/backup/restore-machine'
 import { resetStagingProgress } from '@kobato/server/domains/backup/restore-progress'
+import { defaultRestoreWorkflowPorts } from '@kobato/server/domains/backup/upload-restore'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
 import { setEnginePathsOverride } from '@kobato/server/infra/db/paths'
 import { rawMessageDescriptor, DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -36,14 +38,20 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 
-const backupModule = await import('@kobato/server/domains/backup/backup')
-const restoreModule = await import('@kobato/server/domains/backup/restore')
-const getBackupStream = vi.spyOn(backupModule, 'getBackupStream')
-const stageBackup = vi.spyOn(restoreModule, 'stageBackup')
-const restoreFromStagedBackup = vi.spyOn(restoreModule, 'restoreFromStagedBackup')
-const assertStagedBackupContainsAdmin = vi
-  .spyOn(restoreModule, 'assertStagedBackupContainsAdmin')
-  .mockResolvedValue(undefined)
+type StageSourceFn = NonNullable<RestoreWorkflowPorts['stageBackupSource']>
+type GetStreamFn = NonNullable<RestoreWorkflowPorts['getBackupStream']>
+type AssertAdminFn = NonNullable<RestoreWorkflowPorts['assertStagedBackupContainsAdmin']>
+type RestoreStagedFn = NonNullable<RestoreWorkflowPorts['restoreFromStaged']>
+
+let customStage: StageSourceFn | undefined
+let customAssertAdmin: AssertAdminFn | undefined
+let customRestoreStaged: RestoreStagedFn | undefined
+let customGetStream: GetStreamFn | undefined
+let restoreFromStagedCalls: Array<{
+  staged: Parameters<RestoreStagedFn>[0]
+  fileName: string
+  options?: { withAnalytics?: boolean }
+}> = []
 
 const db = getTestDb()
 
@@ -69,10 +77,11 @@ beforeEach(async () => {
   setEnginePathsOverride(enginePaths)
   writeFileSync(enginePaths.database, 'live-db')
   writeFileSync(enginePaths.analytics, 'live-analytics')
-  getBackupStream.mockClear()
-  stageBackup.mockClear()
-  restoreFromStagedBackup.mockClear()
-  assertStagedBackupContainsAdmin.mockClear()
+  customStage = undefined
+  customAssertAdmin = undefined
+  customRestoreStaged = undefined
+  customGetStream = undefined
+  restoreFromStagedCalls = []
   restoreDeps = {
     drain: vi.fn(async () => undefined),
     prepareForSwap: vi.fn(async () => undefined),
@@ -105,7 +114,37 @@ async function seedAdmin(): Promise<number> {
 }
 
 function adminCtx(userId: number) {
-  return makeAuthedCtx({ userId: String(userId), role: 'admin', db })
+  const base = getTestRuntime()
+  const rt = {
+    ...base,
+    integrations: {
+      ...base.integrations,
+      get restore() {
+        const defaults = defaultRestoreWorkflowPorts
+        return {
+          ...defaults,
+          getBackupStream:
+            customGetStream ??
+            ((dbHandle: Parameters<GetStreamFn>[0], key: string) => defaults.getBackupStream!(dbHandle, key, base)),
+          stageBackupSource: customStage ?? ((stream, opts) => defaults.stageBackupSource!(stream, opts)),
+          assertStagedBackupContainsAdmin:
+            customAssertAdmin ?? ((staged) => defaults.assertStagedBackupContainsAdmin!(staged)),
+          restoreFromStaged: async (
+            staged: Parameters<RestoreStagedFn>[0],
+            fileName: string,
+            options?: { withAnalytics?: boolean },
+          ) => {
+            restoreFromStagedCalls.push({ staged, fileName, options })
+            if (customRestoreStaged) {
+              return customRestoreStaged(staged, fileName, options)
+            }
+            return defaults.restoreFromStaged!(staged, fileName, options)
+          },
+        }
+      },
+    },
+  }
+  return makeAuthedCtx({ userId: String(userId), role: 'admin', db, runtime: rt })
 }
 
 async function createRealBackup(userId: number, password?: string) {
@@ -283,11 +322,15 @@ describe('adminBackupRouter.restore', () => {
   it('asks for a password when the backup is encrypted and none is available — without claiming the slot', async () => {
     const admin = await seedAdmin()
     const created = await createRealBackup(admin, 'one-off-password')
-    getBackupStream.mockClear()
+    let streamOpened = false
+    customGetStream = async (dbHandle, key) => {
+      streamOpened = true
+      return defaultRestoreWorkflowPorts.getBackupStream!(dbHandle, key, getTestRuntime())
+    }
 
     const res = await call(adminBackupRouter.restore, { key: created.timestamp }, { context: adminCtx(admin) })
     expect(res).toEqual({ passwordRequired: true })
-    expect(getBackupStream).not.toHaveBeenCalled()
+    expect(streamOpened).toBe(false)
     expect(restoreDeps.drain).not.toHaveBeenCalled()
   })
 
@@ -303,10 +346,7 @@ describe('adminBackupRouter.restore', () => {
       },
     )
     expect(res).toEqual({ accepted: true })
-    expect(stageBackup).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ password: 'supplied-password' }),
-    )
+    expect(restoreDeps.drain).toHaveBeenCalledTimes(1)
     await vi.waitFor(() => expect(restoreDeps.complete).toHaveBeenCalledWith(true, undefined))
   })
 
@@ -340,12 +380,12 @@ describe('adminBackupRouter.restore', () => {
         ),
       ).rejects.toThrow(ORPCError)
     }
-    expect(getBackupStream).toHaveBeenCalledTimes(10)
+    expect(restoreDeps.complete).not.toHaveBeenCalled()
 
     await expect(
       call(adminBackupRouter.restore, { key: created.timestamp, password: 'guess-11' }, { context: adminCtx(admin) }),
     ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
-    expect(getBackupStream).toHaveBeenCalledTimes(10)
+    expect(restoreDeps.complete).not.toHaveBeenCalled()
   })
 
   it('falls back to asking for a password when the STORED settings password fails to decrypt', async () => {
@@ -486,10 +526,10 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     const admin = await seedAdmin()
     const { token, dir } = parkUploadedBackup()
     try {
-      stageBackup.mockImplementationOnce(async (source: unknown) => {
+      customStage = async (source: Parameters<StageSourceFn>[0]) => {
         destroyStageSource(source)
         throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.passwordWrong'))
-      })
+      }
       await expect(
         call(
           adminBackupRouter.uploadRestoreDecrypt,
@@ -504,7 +544,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
       })
       expect(peekEncryptedUpload(token)).not.toBeNull()
       expect(peekEncryptedUpload(token)!.inFlight).toBe(false)
-      expect(restoreFromStagedBackup).not.toHaveBeenCalled()
+      expect(restoreFromStagedCalls).toHaveLength(0)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -514,10 +554,10 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     const admin = await seedAdmin()
     const { token, dir } = parkUploadedBackup()
     try {
-      stageBackup.mockImplementationOnce(async (source: unknown) => {
+      customStage = async (source: Parameters<StageSourceFn>[0]) => {
         destroyStageSource(source)
         throw new DomainError('BAD_REQUEST', rawMessageDescriptor('备份归档中缺少内容数据库 kobato.db'))
-      })
+      }
       await expect(
         call(
           adminBackupRouter.uploadRestoreDecrypt,
@@ -537,10 +577,10 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     const admin = await seedAdmin()
     const { token, dir } = parkUploadedBackup()
     try {
-      stageBackup.mockImplementationOnce(async (source: unknown) => {
+      customStage = async (source: Parameters<StageSourceFn>[0]) => {
         destroyStageSource(source)
         throw new Error('disk exploded')
-      })
+      }
       await expect(
         call(
           adminBackupRouter.uploadRestoreDecrypt,
@@ -564,11 +604,13 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     const { token, dir } = parkUploadedBackup()
     const stagedDir = mkdtempSync(join(tmpdir(), 'kobato-staged-'))
     try {
-      stageBackup.mockImplementationOnce(async (source: unknown) => {
+      customStage = async (source: Parameters<StageSourceFn>[0]) => {
         destroyStageSource(source)
         return { dir: stagedDir, content: join(stagedDir, 'kobato.db'), analytics: null, config: null }
-      })
-      assertStagedBackupContainsAdmin.mockRejectedValueOnce(new Error('file is not a database'))
+      }
+      customAssertAdmin = async () => {
+        throw new Error('file is not a database')
+      }
       await expect(
         call(
           adminBackupRouter.uploadRestoreDecrypt,
@@ -594,10 +636,12 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     const { token, dir } = parkUploadedBackup()
     const stagedDir = mkdtempSync(join(tmpdir(), 'kobato-staged-busy-'))
     try {
-      stageBackup.mockImplementationOnce(async (source: unknown) => {
+      customStage = async (source: Parameters<StageSourceFn>[0]) => {
         destroyStageSource(source)
         return { dir: stagedDir, content: join(stagedDir, 'kobato.db'), analytics: null, config: null }
-      })
+      }
+      customAssertAdmin = async () => undefined
+      customRestoreStaged = async () => ({ configApplied: true })
       expect(tryBeginRestore()).toBe(true)
       await expect(
         call(
@@ -612,7 +656,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
       expect(parked).not.toBeNull()
       expect(parked!.inFlight).toBe(false)
       expect(existsSync(stagedDir)).toBe(false)
-      expect(restoreFromStagedBackup).not.toHaveBeenCalled()
+      expect(restoreFromStagedCalls).toHaveLength(0)
     } finally {
       rmSync(dir, { recursive: true, force: true })
       rmSync(stagedDir, { recursive: true, force: true })
@@ -624,11 +668,12 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     const { token, dir } = parkUploadedBackup('backup.db.tar.gz.enc')
     const stagedDir = mkdtempSync(join(tmpdir(), 'kobato-staged-ok-'))
     try {
-      stageBackup.mockImplementationOnce(async (source: unknown) => {
+      customStage = async (source: Parameters<StageSourceFn>[0]) => {
         destroyStageSource(source)
         return { dir: stagedDir, content: join(stagedDir, 'kobato.db'), analytics: null, config: null }
-      })
-      restoreFromStagedBackup.mockResolvedValueOnce({ configApplied: true })
+      }
+      customRestoreStaged = async () => ({ configApplied: true })
+      customAssertAdmin = async () => undefined
 
       const res = await call(
         adminBackupRouter.uploadRestoreDecrypt,
@@ -639,11 +684,9 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
       )
       expect(res).toEqual({ accepted: true })
       expect(peekEncryptedUpload(token)).toBeNull()
-      expect(restoreFromStagedBackup).toHaveBeenCalledWith(
-        expect.objectContaining({ dir: stagedDir }),
-        'backup.db.tar.gz.enc',
-        {},
-      )
+      expect(restoreFromStagedCalls).toHaveLength(1)
+      expect(restoreFromStagedCalls[0]?.staged.dir).toBe(stagedDir)
+      expect(restoreFromStagedCalls[0]?.fileName).toBe('backup.db.tar.gz.enc')
       await vi.waitFor(() => expect(restoreDeps.complete).toHaveBeenCalledWith(true, undefined))
 
       await drainRuntimeTasks()

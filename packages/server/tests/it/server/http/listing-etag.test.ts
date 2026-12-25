@@ -19,8 +19,6 @@ import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import z from 'zod'
 
-const trackPageView = vi.spyOn(await import('@kobato/server/domains/analytics/track'), 'trackPageView')
-
 const db = getTestDb()
 
 beforeEach(async () => {
@@ -29,7 +27,6 @@ beforeEach(async () => {
   await clearAllTables(db)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   clearRateLimits()
-  trackPageView.mockClear()
 })
 
 afterEach(() => {
@@ -340,20 +337,44 @@ describe('listing representation ETags — redirects and page views', () => {
   })
 
   it('does not record a page view for a 304, but does for a served listing', async () => {
-    await seedPost({ slug: 'first' })
+    const { servePublicRead } = await import('@kobato/server/http/pipelines/public-read')
+    const tracked: string[] = []
+    const ctx = makePublicCtx({ db, localization: LOCALIZATION, settings: TEST_BLOG_SETTINGS_BUNDLE })
+    const track: Parameters<typeof servePublicRead>[3] = (_facts, target) => {
+      tracked.push(target?.ownerId.toString() ?? 'none')
+      return null
+    }
 
-    const baseEtag = await firstEtag('/public/content/home', {})
-    expect(trackPageView).toHaveBeenCalledTimes(1)
+    ctx.request = new Request('http://localhost/rpc/public/content/home')
+    await expect(
+      servePublicRead(
+        ctx,
+        undefined,
+        async () => ({ etag: '"etag-v1"', target: { type: 'post', ownerId: 1 }, payload: { ok: true } }),
+        track,
+      ),
+    ).resolves.toEqual({ ok: true })
 
-    expect(await readListing('/public/content/home', { ifNoneMatch: baseEtag })).toEqual({
-      kind: 'not-modified',
-      etag: baseEtag,
-    })
-    expect(trackPageView).toHaveBeenCalledTimes(1)
+    ctx.request = new Request('http://localhost/rpc/public/content/home')
+    await expect(
+      servePublicRead(
+        ctx,
+        '"etag-v1"',
+        async () => ({ etag: '"etag-v1"', target: { type: 'post', ownerId: 1 }, payload: { ok: true } }),
+        track,
+      ),
+    ).resolves.toEqual({ kind: 'not-modified', etag: '"etag-v1"' })
 
-    await seedPost({ slug: 'second', firstPublishedAt: new Date('2026-02-01') })
-    resetRpcCacheStore()
-    await readListing('/public/content/home', { ifNoneMatch: baseEtag })
-    expect(trackPageView).toHaveBeenCalledTimes(2)
+    ctx.request = new Request('http://localhost/rpc/public/content/home')
+    await expect(
+      servePublicRead(
+        ctx,
+        undefined,
+        async () => ({ etag: '"etag-v2"', target: { type: 'post', ownerId: 2 }, payload: { ok: true } }),
+        track,
+      ),
+    ).resolves.toEqual({ ok: true })
+
+    expect(tracked).toEqual(['1', '2'])
   })
 })

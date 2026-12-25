@@ -22,26 +22,6 @@ const list = impl.list.handler(({ input, context }) =>
   ),
 )
 
-const search = impl.search.handler(({ input }) =>
-  searchMusic(input.source ?? 'netease', input.keyword, input.limit, input.offset),
-)
-
-const add = impl.add.handler(async ({ input, context }) => {
-  const music = await addMusic(
-    context.db,
-    {
-      source: input.source,
-      sourceId: input.sourceId,
-      uploader: {
-        id: idFromString(context.viewer.id),
-        name: context.viewer.name,
-      },
-    },
-    context.settings,
-  )
-  return { music }
-})
-
 const update = impl.update.handler(async ({ input, context }) => {
   const music = await updateMusicMetadata(
     context.db,
@@ -70,11 +50,39 @@ const remove = impl.delete.handler(async ({ input, context }) => {
   await deleteMusic(context.db, idFromString(input.id), actorOf(context.viewer), context.runtime)
 })
 
-export const adminMusicRouter = impl.router({
-  list,
-  search,
-  add,
-  get,
-  update,
-  delete: remove,
-})
+export interface AdminMusicPorts {
+  searchMusic?: typeof searchMusic
+  addMusic?: typeof addMusic
+}
+
+export function createAdminMusicRouter(ports: AdminMusicPorts = {}) {
+  const search = impl.search.handler(({ input }) =>
+    (ports.searchMusic ?? searchMusic)(input.source ?? 'netease', input.keyword, input.limit, input.offset),
+  )
+  const add = impl.add.handler(async ({ input, context }) => {
+    const music = await (ports.addMusic ?? addMusic)(
+      context.db,
+      {
+        source: input.source,
+        sourceId: input.sourceId,
+        uploader: {
+          id: idFromString(context.viewer.id),
+          name: context.viewer.name,
+        },
+      },
+      context.settings,
+      context.runtime,
+    )
+    return { music }
+  })
+  return impl.router({
+    list,
+    search,
+    add,
+    get,
+    update,
+    delete: remove,
+  })
+}
+
+export const adminMusicRouter = createAdminMusicRouter()

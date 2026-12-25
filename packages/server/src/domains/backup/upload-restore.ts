@@ -2,6 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { StagedBackup } from '@kobato/server/domains/backup/restore'
 import type { RestoreWorkflowPorts } from '@kobato/server/infra/runtime'
 
+import { getBackupStream as readBackupStream } from '@kobato/server/domains/backup/backup'
 import {
   claimEncryptedUploadForDecrypt,
   endDecryptClaim,
@@ -36,6 +37,11 @@ export type StagedRestoreAfterReopen = (db: Database, fileName: string) => Promi
 interface StagedRestoreOptions {
   withAnalytics?: boolean
   afterReopen?: StagedRestoreAfterReopen
+  restoreFn?: (
+    staged: StagedBackup,
+    fileName: string,
+    options: { withAnalytics?: boolean },
+  ) => Promise<{ configApplied: boolean }>
 }
 
 interface StageUploadedBackupOptions {
@@ -96,9 +102,10 @@ export async function startRestoreFromStaged(
   fileName: string,
   options: StagedRestoreOptions = {},
 ): Promise<'started' | 'busy'> {
+  const runRestore = options.restoreFn ?? restoreFromStagedBackup
   const outcome = await withRestoreClaim(async () => ({
     restoreFn: async () => {
-      const result = await restoreFromStagedBackup(staged, fileName, { withAnalytics: options.withAnalytics })
+      const result = await runRestore(staged, fileName, { withAnalytics: options.withAnalytics })
       log.info('Restore from uploaded backup completed', { configApplied: result.configApplied })
       return result
     },
@@ -140,7 +147,7 @@ export async function restoreSetupUploadedBackup(
 
 export async function decryptParkedUploadAndRestore(
   input: { token: string; password: string },
-  options: Pick<StagedRestoreOptions, 'afterReopen'> = {},
+  options: Pick<StagedRestoreOptions, 'afterReopen'> & { workflowPorts?: RestoreWorkflowPorts } = {},
 ): Promise<{ accepted: true }> {
   const { token, password } = input
   if (token === '' || password === '') {
@@ -159,17 +166,19 @@ export async function decryptParkedUploadAndRestore(
   }
   const parked = claim.entry
 
+  const workflow = options.workflowPorts ?? defaultRestoreWorkflowPorts
   let fate: 'keep' | 'release' = 'release'
   try {
     const progressOwned = beginStagingProgress()
     let staged: StagedBackup
     try {
-      staged = await stageBackup(createReadStream(parked.uploadPath), {
-        password,
-        onProgress: progressOwned
-          ? (stage, doneBytes, totalBytes) => reportStagingProgress(stage, doneBytes, totalBytes)
-          : undefined,
-      })
+      const onProgress = progressOwned
+        ? (stage: 'decrypting' | 'extracting', doneBytes: number, totalBytes: number | null) =>
+            reportStagingProgress(stage, doneBytes, totalBytes)
+        : undefined
+      staged = workflow.stageBackupSource
+        ? await workflow.stageBackupSource(createReadStream(parked.uploadPath), { password, onProgress })
+        : await stageBackup(createReadStream(parked.uploadPath), { password, onProgress })
     } catch (error) {
       if (error instanceof DomainError && error.descriptor.messageKey === 'backup.error.passwordWrong') {
         fate = 'keep'
@@ -186,13 +195,16 @@ export async function decryptParkedUploadAndRestore(
     }
 
     try {
-      await assertStagedBackupContainsAdmin(staged)
+      await (workflow.assertStagedBackupContainsAdmin ?? assertStagedBackupContainsAdmin)(staged)
     } catch {
       rmSync(staged.dir, { recursive: true, force: true })
       throw new DomainError('GONE', descriptorFor('backup.error.invalidFileNoAdminReupload'))
     }
 
-    const outcome = await startRestoreFromStaged(staged, parked.fileName, { afterReopen: options.afterReopen })
+    const outcome = await startRestoreFromStaged(staged, parked.fileName, {
+      afterReopen: options.afterReopen,
+      restoreFn: workflow.restoreFromStaged,
+    })
     if (outcome === 'busy') {
       fate = 'keep'
       throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
@@ -214,4 +226,8 @@ export const defaultRestoreWorkflowPorts: RestoreWorkflowPorts = {
   startRestoreFromStaged: (staged, fileName, options) => startRestoreFromStaged(staged, fileName, options),
   restoreSetupUploadedBackup: (staged, fileName, afterReopen) =>
     restoreSetupUploadedBackup(staged, fileName, afterReopen),
+  getBackupStream: (db, timestamp, runtime) => readBackupStream(db, timestamp, runtime),
+  stageBackupSource: (source, options) => stageBackup(source, options),
+  assertStagedBackupContainsAdmin: (staged) => assertStagedBackupContainsAdmin(staged),
+  restoreFromStaged: (staged, fileName, options) => restoreFromStagedBackup(staged, fileName, options),
 }

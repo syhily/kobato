@@ -14,9 +14,9 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-const sendNewWebmention = vi
-  .spyOn(await import('@kobato/server/domains/engagement/webmentions/email'), 'sendNewWebmention')
-  .mockImplementation(async () => ({ ok: true }))
+const sendNewWebmention = vi.fn<typeof import('@kobato/server/domains/engagement/webmentions/email').sendNewWebmention>(
+  async () => ({ ok: true }),
+)
 
 const db = getTestDb()
 const mockFetch = installFetch()
@@ -44,7 +44,7 @@ beforeEach(async () => {
   mockFetch.reset()
   globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  vi.mocked(sendNewWebmention).mockClear()
+  sendNewWebmention.mockClear()
 })
 
 describe('integration / upsertWebmentionInbox (queue dedup)', () => {
@@ -71,7 +71,7 @@ describe('integration / webmention inbox worker', () => {
     await enqueue()
     mockFetch.enqueue(SOURCE, htmlResponse(linkingHtml('https://example.com/posts/wm-target'), { status: 200 }))
 
-    expect(await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())).toBe(1)
+    expect(await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })).toBe(1)
 
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const rows = await db.select().from(webmention)
@@ -81,7 +81,7 @@ describe('integration / webmention inbox worker', () => {
     expect(rows[0].verificationStatus).toBe('verified')
     expect(rows[0].verifyFailStreak).toBe(0)
     expect(rows[0].sourceUrl).toBe(SOURCE)
-    expect(vi.mocked(sendNewWebmention)).toHaveBeenCalledTimes(1)
+    expect(sendNewWebmention).toHaveBeenCalledTimes(1)
   })
 
   it('records a failed pending row when the source does not link to the target (terminal)', async () => {
@@ -89,7 +89,7 @@ describe('integration / webmention inbox worker', () => {
     await enqueue()
     mockFetch.enqueue(SOURCE, htmlResponse('<html><body><p>No link at all.</p></body></html>', { status: 200 }))
 
-    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
+    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })
 
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const rows = await db.select().from(webmention)
@@ -97,7 +97,7 @@ describe('integration / webmention inbox worker', () => {
     expect(rows[0].status).toBe('pending')
     expect(rows[0].verificationStatus).toBe('failed')
     expect(rows[0].lastError).toBe('source does not link to target')
-    expect(vi.mocked(sendNewWebmention)).not.toHaveBeenCalled()
+    expect(sendNewWebmention).not.toHaveBeenCalled()
   })
 
   it('rejects a source served with a non-HTML content type instead of parsing it', async () => {
@@ -108,21 +108,21 @@ describe('integration / webmention inbox worker', () => {
       new Response(linkingHtml(TARGET), { status: 200, headers: { 'content-type': 'application/json' } }),
     )
 
-    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
+    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })
 
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(1)
     expect(rows[0].verificationStatus).toBe('failed')
     expect(rows[0].lastError).toBe('source document is not HTML')
-    expect(vi.mocked(sendNewWebmention)).not.toHaveBeenCalled()
+    expect(sendNewWebmention).not.toHaveBeenCalled()
   })
 
   it('records the blocked-host failure without fetching it', async () => {
     await seedLivePost('wm-target')
     await enqueue('http://127.0.0.1/x')
 
-    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
+    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })
 
     expect(mockFetch.calls).toHaveLength(0)
     expect(await listWebmentionInbox(db)).toHaveLength(0)
@@ -135,7 +135,7 @@ describe('integration / webmention inbox worker', () => {
   it('drops the row when the target vanished between enqueue and processing', async () => {
     await enqueue(SOURCE, 'https://example.com/posts/ghost/')
 
-    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
+    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })
 
     expect(mockFetch.calls).toHaveLength(0)
     expect(await listWebmentionInbox(db)).toHaveLength(0)
@@ -147,7 +147,7 @@ describe('integration / webmention inbox worker', () => {
     await enqueue()
     mockFetch.enqueue(SOURCE, new Response('gone', { status: 404 }))
 
-    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
+    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })
 
     const rows = await listWebmentionInbox(db)
     expect(rows).toHaveLength(0)
@@ -164,7 +164,7 @@ describe('integration / webmention inbox worker', () => {
       throw new Error('simulated timeout')
     })
 
-    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
+    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })
 
     let [row] = await listWebmentionInbox(db)
     expect(row).toBeDefined()
@@ -175,7 +175,7 @@ describe('integration / webmention inbox worker', () => {
     mockFetch.enqueue(SOURCE, () => {
       throw new Error('simulated timeout')
     })
-    await processWebmentionInboxRow(db, row, getBlogSettingsBundleSync())
+    await processWebmentionInboxRow(db, row, getBlogSettingsBundleSync(), { sendNewWebmention })
     const awaited1 = await listWebmentionInbox(db)
     row = awaited1[0]
     expect(row.attempts).toBe(2)
@@ -183,7 +183,7 @@ describe('integration / webmention inbox worker', () => {
     mockFetch.enqueue(SOURCE, () => {
       throw new Error('simulated timeout')
     })
-    await processWebmentionInboxRow(db, row, getBlogSettingsBundleSync())
+    await processWebmentionInboxRow(db, row, getBlogSettingsBundleSync(), { sendNewWebmention })
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const mentions = await db.select().from(webmention)
     expect(mentions).toHaveLength(1)
@@ -196,7 +196,7 @@ describe('integration / webmention inbox worker', () => {
     await enqueue()
     mockFetch.enqueue(SOURCE, new Response('server error', { status: 500 }))
 
-    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
+    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })
     const awaited2 = await listWebmentionInbox(db)
     expect(awaited2[0].attempts).toBe(1)
 
@@ -208,7 +208,7 @@ describe('integration / webmention inbox worker', () => {
       .where(eq(webmentionInbox.id, queued.id))
     mockFetch.enqueue(SOURCE, htmlResponse(linkingHtml('https://example.com/posts/wm-target'), { status: 200 }))
 
-    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
+    await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     expect(await db.select().from(webmention)).toHaveLength(1)
   })
@@ -221,7 +221,7 @@ describe('integration / webmention inbox worker', () => {
     await enqueue()
     await enqueue(SOURCE, 'https://example.com/posts/other/')
 
-    expect(await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())).toBe(0)
+    expect(await runWebmentionInboxBatch(db, getBlogSettingsBundleSync(), { sendNewWebmention })).toBe(0)
 
     expect(mockFetch.calls).toHaveLength(0)
     expect(await listWebmentionInbox(db)).toHaveLength(0)
@@ -230,5 +230,5 @@ describe('integration / webmention inbox worker', () => {
 })
 
 afterAll(() => {
-  sendNewWebmention.mockRestore()
+  sendNewWebmention.mockClear()
 })

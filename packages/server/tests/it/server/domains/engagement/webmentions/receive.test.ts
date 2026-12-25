@@ -13,9 +13,9 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 setDnsLookupOverride(dnsSeam)
 
-const sendNewWebmention = vi
-  .spyOn(await import('@kobato/server/domains/engagement/webmentions/email'), 'sendNewWebmention')
-  .mockImplementation(async () => ({ ok: true }))
+const sendNewWebmention = vi.fn<typeof import('@kobato/server/domains/engagement/webmentions/email').sendNewWebmention>(
+  async () => ({ ok: true }),
+)
 
 const db = getTestDb()
 const mockFetch = installFetch()
@@ -43,6 +43,7 @@ async function receive(source: string) {
     { source, target: TARGET },
     requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
     getBlogSettingsBundleSync(),
+    { sendNewWebmention },
   )
 }
 
@@ -51,7 +52,7 @@ beforeEach(async () => {
   mockFetch.reset()
   globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  vi.mocked(sendNewWebmention).mockClear()
+  sendNewWebmention.mockClear()
 })
 
 describe('integration / receiveWebmention — source key convergence', () => {
@@ -68,7 +69,7 @@ describe('integration / receiveWebmention — source key convergence', () => {
       expect(res.row.sourceUrl).toBe('https://sender.example/post')
     }
     expect(await db.select().from(webmention)).toHaveLength(1)
-    expect(vi.mocked(sendNewWebmention)).toHaveBeenCalledTimes(1)
+    expect(sendNewWebmention).toHaveBeenCalledTimes(1)
   })
 
   it('keeps scheme and query differences as distinct rows', async () => {
@@ -82,7 +83,7 @@ describe('integration / receiveWebmention — source key convergence', () => {
 
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(3)
-    expect(vi.mocked(sendNewWebmention)).toHaveBeenCalledTimes(3)
+    expect(sendNewWebmention).toHaveBeenCalledTimes(3)
   })
 })
 
@@ -144,7 +145,7 @@ describe('integration / receiveWebmention — notification rules', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0].status).toBe('pending')
 
-    const calls = vi.mocked(sendNewWebmention).mock.calls
+    const calls = sendNewWebmention.mock.calls
     expect(calls).toHaveLength(2)
     expect(calls[0][3]).toEqual({ updated: false })
     expect(calls[1][3]).toEqual({ updated: true })
@@ -164,10 +165,10 @@ describe('integration / receiveWebmention — notification rules', () => {
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(1)
     expect(rows[0].status).toBe('rejected')
-    expect(vi.mocked(sendNewWebmention)).toHaveBeenCalledTimes(1)
+    expect(sendNewWebmention).toHaveBeenCalledTimes(1)
   })
 })
 
 afterAll(() => {
-  sendNewWebmention.mockRestore()
+  sendNewWebmention.mockClear()
 })

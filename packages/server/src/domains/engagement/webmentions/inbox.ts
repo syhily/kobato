@@ -29,10 +29,11 @@ export async function processWebmentionInboxRow(
   db: Database,
   row: WebmentionInboxRow,
   settings: BlogSettingsBundle | null,
+  effects: Parameters<typeof receiveWebmention>[4] = {},
 ): Promise<void> {
   const website = settings?.siteIdentity?.website ?? ''
   try {
-    await receiveWebmention(db, { source: row.sourceUrl, target: row.targetUrl }, website, settings)
+    await receiveWebmention(db, { source: row.sourceUrl, target: row.targetUrl }, website, settings, effects)
     await deleteWebmentionInbox(db, row.id)
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error)
@@ -69,7 +70,11 @@ export async function processWebmentionInboxRow(
   }
 }
 
-export async function runWebmentionInboxBatch(db: Database, settings: BlogSettingsBundle | null): Promise<number> {
+export async function runWebmentionInboxBatch(
+  db: Database,
+  settings: BlogSettingsBundle | null,
+  effects: Parameters<typeof receiveWebmention>[4] = {},
+): Promise<number> {
   if (!isWebmentionReceiveEnabled(settings)) {
     const dropped = await clearWebmentionInbox(db)
     if (dropped > 0) {
@@ -79,7 +84,7 @@ export async function runWebmentionInboxBatch(db: Database, settings: BlogSettin
   }
   return runDueRows({
     pick: () => pickDueWebmentionInbox(db, new Date(), INBOX_BATCH_SIZE),
-    handleRow: (row) => processWebmentionInboxRow(db, row, settings),
+    handleRow: (row) => processWebmentionInboxRow(db, row, settings, effects),
     log,
     rowThrewMessage: 'Webmention inbox row processing threw',
   })

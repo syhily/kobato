@@ -4,6 +4,7 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { countingDatabaseOf } from '@kobato/server/tests/utils/counting-database'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -151,20 +152,20 @@ describe('audit/archive', () => {
       const awaited1 = await db.select({ id: auditLog.id }).from(auditLog)
       const ids = awaited1.map((row) => row.id)
       expect(ids).toHaveLength(5)
-      const deleteSpy = vi.spyOn(db, 'delete')
+      const { db: counting, queries } = countingDatabaseOf()
 
-      const deleted = await deleteAuditLogsByIds(db, ids, 2)
+      const deleted = await deleteAuditLogsByIds(counting, ids, 2)
 
       expect(deleted).toBe(5)
-      expect(deleteSpy).toHaveBeenCalledTimes(3)
+      expect(queries.filter((q) => q.toLowerCase().startsWith('delete'))).toHaveLength(3)
       expect(await db.select().from(auditLog)).toHaveLength(0)
     })
 
     it('deletes nothing for an empty id list', async () => {
-      const deleteSpy = vi.spyOn(db, 'delete')
+      const { db: counting, queries } = countingDatabaseOf()
 
-      expect(await deleteAuditLogsByIds(db, [])).toBe(0)
-      expect(deleteSpy).not.toHaveBeenCalled()
+      expect(await deleteAuditLogsByIds(counting, [])).toBe(0)
+      expect(queries).toEqual([])
     })
   })
 

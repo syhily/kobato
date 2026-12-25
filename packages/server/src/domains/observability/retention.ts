@@ -22,8 +22,12 @@ export function isKobatoOwnedStream(name: string): boolean {
   )
 }
 
-async function applyRetention(site: ObservabilitySettingsSlice, retentionDays: number): Promise<number> {
-  const client = createO2Client({
+async function applyRetention(
+  site: ObservabilitySettingsSlice,
+  retentionDays: number,
+  makeClient: typeof createO2Client = createO2Client,
+): Promise<number> {
+  const client = makeClient({
     endpoint: site.endpoint,
     organization: site.organization,
     username: site.username,
@@ -45,20 +49,23 @@ async function applyRetention(site: ObservabilitySettingsSlice, retentionDays: n
 
 const retentionQueue = createTaskQueue()
 
-async function sync(settings: BlogSettingsBundle | null): Promise<void> {
+async function sync(settings: BlogSettingsBundle | null, makeClient?: typeof createO2Client): Promise<void> {
   const site = settings?.observability?.observability ?? null
   if (site === null || !isObservabilityConnectionVerified(site) || site.retentionDays <= 0) {
     return
   }
-  const applied = await applyRetention(site, site.retentionDays)
+  const applied = await applyRetention(site, site.retentionDays, makeClient)
   if (applied > 0) {
     log.info('OpenObserve stream retention applied', { retentionDays: site.retentionDays, streams: applied })
   }
 }
 
-export function syncObservabilityRetention(settings: BlogSettingsBundle | null): Promise<void> {
+export function syncObservabilityRetention(
+  settings: BlogSettingsBundle | null,
+  makeClient?: typeof createO2Client,
+): Promise<void> {
   return retentionQueue
-    .enqueue(() => sync(settings))
+    .enqueue(() => sync(settings, makeClient))
     .catch((error: unknown) => {
       if (error instanceof O2ClientError) {
         log.warn('OpenObserve stream retention sync failed; the configured policy is retried on the next pass', {

@@ -73,6 +73,7 @@ export async function sendNotificationEmail(
   row: NotificationRow,
   recipientIds: readonly number[],
   settings: BlogSettingsBundle | null,
+  send: typeof sendEmail = sendEmail,
 ): Promise<void> {
   const env = emailEnvFromSettings(settings)
   if (env === null || row.kind === 'broadcast' || !notificationEmailsEnabled(settings)) {
@@ -89,7 +90,7 @@ export async function sendNotificationEmail(
   for (const [userId, email] of emails) {
     try {
       const html = renderNotificationEmail(row, site, names.get(userId) ?? site.author.name, t, message)
-      const result = await sendEmail(env, email, subject, html)
+      const result = await send(env, email, subject, html)
       logSendResult(row.id, userId, result)
     } catch (error) {
       log.error('failed to send notification email', { notificationId: row.id, error })
@@ -102,6 +103,7 @@ export function queueNotificationEmail(
   row: NotificationRow,
   recipientIds: readonly number[],
   settings: BlogSettingsBundle | null,
+  send?: typeof sendEmail,
 ): void {
-  fireAndForgetNotify(sendNotificationEmail(db, row, recipientIds, settings), log, 'notification')
+  fireAndForgetNotify(sendNotificationEmail(db, row, recipientIds, settings, send), log, 'notification')
 }

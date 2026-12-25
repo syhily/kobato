@@ -11,7 +11,7 @@ export async function sendNewWebmention(
   mention: WebmentionRow,
   target: { title: string; canonicalUrl: string },
   env: EmailEnv,
-  options?: { updated?: boolean },
+  options?: { updated?: boolean; notify?: typeof sendAdminNotification },
 ): Promise<SendResult> {
   const updated = options?.updated === true
   const { site, t } = env
@@ -22,7 +22,7 @@ export async function sendNewWebmention(
       : []),
     ...(mention.summary !== null ? [{ value: mention.summary }] : []),
   ]
-  return sendAdminNotification({
+  return (options?.notify ?? sendAdminNotification)({
     env,
     subject: t.format(updated ? 'email.webmention.subjectSuffixUpdated' : 'email.webmention.subjectSuffixNew'),
     element: createElement(AdminNotificationEmail, {

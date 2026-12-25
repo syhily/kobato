@@ -352,6 +352,7 @@ async function serveFeed(
   }
   const scopeKey =
     scope.category !== undefined ? `cat:${scope.category}` : scope.tag !== undefined ? `tag:${scope.tag}` : 'all'
+  const generateFeedsPort = context.runtime.integrations.publicResources?.generateFeeds
   const feed = await through(
     'feed',
     {
@@ -361,7 +362,10 @@ async function serveFeed(
       settingsRevision: localization.revisions.feed,
     },
     cachedFeedPairSchema,
-    () => generateFeeds(db, { ...scope, locale: localization.locale, settings }),
+    () =>
+      generateFeedsPort
+        ? generateFeedsPort({ db, scope, locale: localization.locale, settings })
+        : generateFeeds(db, { ...scope, locale: localization.locale, settings }),
   )
   const body = kind === 'rss' ? feed.rss : feed.atom
   const contentType = kind === 'rss' ? 'application/xml; charset=utf-8' : 'application/atom+xml; charset=utf-8'
@@ -455,6 +459,7 @@ async function serveOg(
   const summary =
     entity.summary ||
     (candidate.useSiteSummaryFallback ? requireBlogSettingsSection('siteIdentity', settings).description : '')
+  const drawOpenGraphPort = context.runtime.integrations.publicResources?.drawOpenGraph
   const buffer = await through(
     'og',
     {
@@ -465,7 +470,10 @@ async function serveOg(
       settingsRevision: localization.revisions.og,
     },
     renderedImageBufferSchema,
-    () => drawOpenGraph({ title: entity.title, summary, cover: entity.cover }, settings),
+    () =>
+      drawOpenGraphPort
+        ? drawOpenGraphPort({ title: entity.title, summary, cover: entity.cover }, settings)
+        : drawOpenGraph({ title: entity.title, summary, cover: entity.cover }, settings),
   )
   return conditionalBodyResponse(buffer, await contentEtag(buffer), ifNoneMatch, {
     contentType: PNG_CONTENT_TYPE,
@@ -540,7 +548,10 @@ async function serveAvatarImage(
   if (hash === '') {
     return redirectResponse(defaultAvatarPath(context.settings), null, { 'X-Content-Type-Options': 'nosniff' })
   }
-  const avatar = await serveAvatar(context.db, hash, resolveAvatarSize(size), context.settings)
+  const serveAvatarPort = context.runtime.integrations.publicResources?.serveAvatar
+  const avatar = await (serveAvatarPort
+    ? serveAvatarPort({ db: context.db, hash, size: resolveAvatarSize(size), settings: context.settings })
+    : serveAvatar(context.db, hash, resolveAvatarSize(size), context.settings))
   if (avatar.kind === 'redirect') {
     return redirectResponse(defaultAvatarPath(context.settings), null, { 'X-Content-Type-Options': 'nosniff' })
   }

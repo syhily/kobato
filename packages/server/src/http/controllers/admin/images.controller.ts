@@ -58,62 +58,72 @@ const updateNote = impl.updateNote.handler(async ({ input, context }) => {
   return { image }
 })
 
-const recalculateThumbhash = impl.recalculateThumbhash.handler(async ({ input, context }) => {
-  const image = await recalculateImageThumbhash(
-    context.db,
-    idFromString(input.id),
-    actorOf(context.viewer),
-    context.settings,
-    context.runtime,
-  )
-  return { image }
-})
+export interface AdminImagesPorts {
+  uploadImage?: typeof uploadImage
+  recalculateImageThumbhash?: typeof recalculateImageThumbhash
+}
 
-const upload = impl.upload.handler(async ({ input, context, signal }) => {
-  const settings = requireBlogSettingsSection('assets', context.settings)
-  return claimStagedUpload(
-    context,
-    { id: input.uploadId, scope: 'admin', kind: 'image', ownerKey: context.viewer.id, signal },
-    async (claimed) => {
-      const rejection = checkImageUpload(
-        { type: claimed.contentType, size: claimed.length },
-        settings.upload.maxBytes,
-        context.localization.locale,
-      )
-      if (rejection !== null) {
-        throw new DomainError(rejection.code, rejection.descriptor)
-      }
-      const uploader = { id: idFromString(context.viewer.id), name: context.viewer.name }
-      const buffer = await readFile(claimed.path)
-      const { metadata } = claimed.payload
-      const image = await uploadImage(
-        context.db,
-        {
-          kind: uploadKindOf(metadata),
-          buffer,
-          note: metadata.note ?? null,
-          uploader,
-          maxBytes: settings.upload.maxBytes,
-          jpegQuality: settings.upload.jpegQuality,
-          locale: context.localization.locale,
-        },
-        context.settings,
-        context.runtime,
-      )
-      recordAuditEventFromContext(context, {
-        action: 'image_uploaded',
-        resourceType: 'image',
-        resourceId: image.id,
-      })
-      return { image }
-    },
-  )
-})
+export function createAdminImagesRouter(ports: AdminImagesPorts = {}) {
+  const uploadImageFn = ports.uploadImage ?? uploadImage
+  const recalculateThumbhash = impl.recalculateThumbhash.handler(async ({ input, context }) => {
+    const image = await (ports.recalculateImageThumbhash ?? recalculateImageThumbhash)(
+      context.db,
+      idFromString(input.id),
+      actorOf(context.viewer),
+      context.settings,
+      context.runtime,
+    )
+    return { image }
+  })
 
-export const adminImagesRouter = impl.router({
-  list,
-  delete: remove,
-  updateNote,
-  recalculateThumbhash,
-  upload,
-})
+  const upload = impl.upload.handler(async ({ input, context, signal }) => {
+    const settings = requireBlogSettingsSection('assets', context.settings)
+    return claimStagedUpload(
+      context,
+      { id: input.uploadId, scope: 'admin', kind: 'image', ownerKey: context.viewer.id, signal },
+      async (claimed) => {
+        const rejection = checkImageUpload(
+          { type: claimed.contentType, size: claimed.length },
+          settings.upload.maxBytes,
+          context.localization.locale,
+        )
+        if (rejection !== null) {
+          throw new DomainError(rejection.code, rejection.descriptor)
+        }
+        const uploader = { id: idFromString(context.viewer.id), name: context.viewer.name }
+        const buffer = await readFile(claimed.path)
+        const { metadata } = claimed.payload
+        const image = await uploadImageFn(
+          context.db,
+          {
+            kind: uploadKindOf(metadata),
+            buffer,
+            note: metadata.note ?? null,
+            uploader,
+            maxBytes: settings.upload.maxBytes,
+            jpegQuality: settings.upload.jpegQuality,
+            locale: context.localization.locale,
+          },
+          context.settings,
+          context.runtime,
+        )
+        recordAuditEventFromContext(context, {
+          action: 'image_uploaded',
+          resourceType: 'image',
+          resourceId: image.id,
+        })
+        return { image }
+      },
+    )
+  })
+
+  return impl.router({
+    list,
+    delete: remove,
+    updateNote,
+    recalculateThumbhash,
+    upload,
+  })
+}
+
+export const adminImagesRouter = createAdminImagesRouter()

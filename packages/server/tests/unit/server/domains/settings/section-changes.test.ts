@@ -7,15 +7,12 @@ import {
   SECTION_CHANGE_HANDLERS,
   sectionChangeHandler,
 } from '@kobato/server/domains/settings/section-changes'
+import { setActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { createAppRuntime, setProductionRuntime } from '@kobato/server/infra/runtime'
 import { createSettingsStore } from '@kobato/server/infra/settings-store'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 describe('server/domains/settings/services/section-changes', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('declares static handlers for every cache- and runtime-affecting section without import-time registration', () => {
     for (const section of [
       'general',
@@ -41,16 +38,25 @@ describe('server/domains/settings/services/section-changes', () => {
     expect(SECTION_CHANGE_HANDLERS.general).toBe(SECTION_CHANGE_HANDLERS.fonts)
   })
 
-  it('reschedules jobs against the active runtime instance jobs scheduler', async () => {
+  it('runs a section override from the active runtime instance at most once for repeated sections', async () => {
     const handle = openDatabase(':memory:')
     migrateDatabase(handle.db)
     const settingsStore = createSettingsStore(TEST_BLOG_SETTINGS_BUNDLE)
-    const runtime = createAppRuntime({ handle, settingsStore, jobDefinitions: BUILTIN_JOBS })
+    const limitsEffect = vi.fn()
+    const runtime = createAppRuntime({
+      handle,
+      settingsStore,
+      jobDefinitions: BUILTIN_JOBS,
+      integrations: { sectionChanges: { limits: limitsEffect } },
+    })
     setProductionRuntime(runtime)
-    const reschedule = vi.spyOn(runtime.jobs, 'reschedule').mockImplementation(() => undefined)
-
-    await runSectionChangeHandlersFor(['limits', 'limits'])
-    expect(reschedule).toHaveBeenCalledTimes(1)
-    expect(reschedule).toHaveBeenCalledWith('audit.scheduler')
+    try {
+      await runSectionChangeHandlersFor(['limits', 'limits'])
+      expect(limitsEffect).toHaveBeenCalledTimes(1)
+    } finally {
+      runtime.jobs.stopAll()
+      setActiveRuntime(null)
+      handle.client.close()
+    }
   })
 })

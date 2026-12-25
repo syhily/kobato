@@ -5,6 +5,7 @@ import type { MailTransport } from '@kobato/server/infra/email/types'
 import type { safeFetch } from '@kobato/server/infra/safe-fetch'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 import type { LookupAddress } from 'node:dns'
+import type { Readable } from 'node:stream'
 
 import { getActiveRuntime, requireActiveRuntime, setActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { getDefaultRuntimePaths } from '@kobato/server/infra/data-paths'
@@ -88,6 +89,24 @@ export interface RestoreWorkflowPorts {
     fileName: string,
     afterReopen: (db: Database) => Promise<void> | void,
   ) => Promise<{ accepted: true }>
+  getBackupStream?: (
+    db: Database,
+    timestamp: string,
+    runtime: AppRuntime,
+  ) => Promise<{ stream: Readable; byteSize: number; encrypted: boolean; fileName: string }>
+  stageBackupSource?: (
+    source: Readable,
+    options: {
+      password?: string
+      onProgress?: (stage: 'decrypting' | 'extracting', doneBytes: number, totalBytes: number | null) => void
+    },
+  ) => Promise<StagedBackupDescriptor>
+  assertStagedBackupContainsAdmin?: (staged: StagedBackupDescriptor) => Promise<void>
+  restoreFromStaged?: (
+    staged: StagedBackupDescriptor,
+    fileName: string,
+    options?: { withAnalytics?: boolean },
+  ) => Promise<{ configApplied: boolean }>
 }
 
 export interface AppRuntimeIntegrations {
@@ -104,6 +123,31 @@ export interface AppRuntimeIntegrations {
   sectionChanges?: SectionChangeTable
   warmContent?: (og: OgWarmTarget) => void
   restore?: RestoreWorkflowPorts
+  observability?: {
+    startTraceRuntime?: (input: {
+      resolution: import('@kobato/server/infra/trace/config').TraceConfigResolution
+    }) => Promise<{ started: boolean; shutdown(): Promise<void>; forceFlush(): Promise<void> }>
+    stopTraceRuntime?: () => Promise<void>
+    syncObservabilityRetention?: (settings: BlogSettingsBundle | null) => Promise<void>
+  }
+  publicResources?: {
+    generateFeeds?: (input: {
+      db: Database
+      scope: { category?: string; tag?: string }
+      locale: import('@kobato/api/floor/i18n/locales').AppLocale
+      settings: BlogSettingsBundle | null
+    }) => Promise<{ rss: string; atom: string }>
+    drawOpenGraph?: (
+      input: { title: string; summary: string; cover: string },
+      settings: BlogSettingsBundle | null,
+    ) => Promise<Buffer>
+    serveAvatar?: (input: {
+      db: Database
+      hash: string
+      size: number
+      settings: BlogSettingsBundle | null
+    }) => Promise<{ kind: 'png'; buffer: Buffer } | { kind: 'redirect' }>
+  }
 }
 
 export interface AppRuntimeOptions {
@@ -186,6 +230,8 @@ export function createAppRuntime(options: AppRuntimeOptions): AppRuntime {
       jobFailureNotice: options.integrations?.jobFailureNotice ?? (() => undefined),
       sectionChanges: options.integrations?.sectionChanges,
       restore: options.integrations?.restore,
+      observability: options.integrations?.observability,
+      publicResources: options.integrations?.publicResources,
       warmContent: options.integrations?.warmContent,
     },
   }

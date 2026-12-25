@@ -3,6 +3,7 @@ import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
+import type { MusicProvider } from '@kobato/server/domains/music/providers/types'
 
 import { musicProxyHttpUrl } from '@kobato/api/floor/assets/resource-routes'
 import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
@@ -72,8 +73,12 @@ function defaultMusicCoverUrl(settings?: BlogSettingsBundle | null): string {
   return `${DEFAULT_MUSIC_COVER_URL}${brandingVersionSuffix(settings?.assets?.branding?.defaultMusicCover)}`
 }
 
-function toPublicMusicMeta(row: MusicRow, settings?: BlogSettingsBundle | null): PublicMusicMeta | null {
-  const audioUrl = safeResolveAssetUrl(settings, row.audioStoragePath)
+function toPublicMusicMeta(
+  row: MusicRow,
+  settings?: BlogSettingsBundle | null,
+  resolveUrl: typeof safeResolveAssetUrl = safeResolveAssetUrl,
+): PublicMusicMeta | null {
+  const audioUrl = resolveUrl(settings, row.audioStoragePath)
   if (audioUrl === null) {
     return null
   }
@@ -83,7 +88,7 @@ function toPublicMusicMeta(row: MusicRow, settings?: BlogSettingsBundle | null):
     artist: row.artist,
     album: row.album,
     url: audioUrl,
-    pic: safeResolveAssetUrl(settings, row.coverStoragePath) ?? defaultMusicCoverUrl(settings),
+    pic: resolveUrl(settings, row.coverStoragePath) ?? defaultMusicCoverUrl(settings),
     lyric: row.lyric ?? '',
   }
 }
@@ -92,20 +97,22 @@ export async function getMusicMetaForPlayer(
   db: Database,
   playerId: string,
   settings?: BlogSettingsBundle | null,
+  resolveUrl?: typeof safeResolveAssetUrl,
 ): Promise<PublicMusicMeta | null> {
   const row = await findMusicByPlayerId(db, playerId)
-  return row === null ? null : toPublicMusicMeta(row, settings)
+  return row === null ? null : toPublicMusicMeta(row, settings, resolveUrl)
 }
 
 export async function getPublicMusicMetasByIds(
   db: Database,
   playerIds: readonly string[],
   settings?: BlogSettingsBundle | null,
+  resolveUrl?: typeof safeResolveAssetUrl,
 ): Promise<Map<string, PublicMusicMeta>> {
   const rows = await findMusicByPlayerIds(db, playerIds)
   const metas = new Map<string, PublicMusicMeta>()
   for (const row of rows) {
-    const meta = toPublicMusicMeta(row, settings)
+    const meta = toPublicMusicMeta(row, settings, resolveUrl)
     if (meta !== null) {
       metas.set(row.playerId, meta)
     }
@@ -118,8 +125,8 @@ export async function searchMusic(
   keyword: string,
   limit?: number,
   offset?: number,
+  provider: MusicProvider = getProvider(source),
 ): Promise<SearchMusicOutput> {
-  const provider = getProvider(source)
   const safeLimit = limit ?? 10
   const { hits, hasMore } = await provider.search(keyword, safeLimit, offset ?? 0)
   return {

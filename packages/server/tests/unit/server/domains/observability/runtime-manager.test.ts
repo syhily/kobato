@@ -19,28 +19,32 @@ import {
   recordExportOutcome,
 } from '@kobato/server/infra/trace/export-health'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const runtimeMock = {
-  startTraceRuntime: vi
-    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
-    .mockImplementation(async () => testFixture<never>({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })),
-  stopTraceRuntime: vi
-    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
-    .mockImplementation(async () => undefined),
+  startTraceRuntime: vi.fn<typeof import('@kobato/server/infra/trace/runtime').startTraceRuntime>(async () =>
+    testFixture<Awaited<ReturnType<typeof import('@kobato/server/infra/trace/runtime').startTraceRuntime>>>({
+      started: true,
+      shutdown: async () => undefined,
+      forceFlush: async () => undefined,
+    }),
+  ),
+  stopTraceRuntime: vi.fn(async () => undefined),
 }
-
 const retentionMock = {
-  syncObservabilityRetention: vi
-    .spyOn(await import('@kobato/server/domains/observability/retention'), 'syncObservabilityRetention')
-    .mockImplementation(async () => undefined),
+  syncObservabilityRetention: vi.fn(async () => undefined),
 }
-
-afterAll(() => {
-  runtimeMock.startTraceRuntime.mockRestore()
-  runtimeMock.stopTraceRuntime.mockRestore()
-  retentionMock.syncObservabilityRetention.mockRestore()
-})
+const tracePorts = {
+  get startTraceRuntime() {
+    return runtimeMock.startTraceRuntime
+  },
+  get stopTraceRuntime() {
+    return runtimeMock.stopTraceRuntime
+  },
+  get syncObservabilityRetention() {
+    return retentionMock.syncObservabilityRetention
+  },
+}
 
 const SITE: ObservabilitySettingsSlice = {
   enabled: true,
@@ -79,7 +83,12 @@ function verifiedThenChanged(patch: Partial<ObservabilitySettingsSlice>): Observ
 }
 
 beforeEach(() => {
-  runtimeMock.startTraceRuntime.mockClear()
+  runtimeMock.startTraceRuntime.mockReset()
+  runtimeMock.startTraceRuntime.mockResolvedValue({
+    started: true,
+    shutdown: async () => undefined,
+    forceFlush: async () => undefined,
+  })
   runtimeMock.stopTraceRuntime.mockClear()
   retentionMock.syncObservabilityRetention.mockClear()
   resetExportHealth()
@@ -96,7 +105,7 @@ describe('observability runtime manager — activation gates', () => {
   it('never loads the runtime when the section is absent', async () => {
     seed(null)
 
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.startTraceRuntime).not.toHaveBeenCalled()
     expect(runtimeMock.stopTraceRuntime).not.toHaveBeenCalled()
@@ -110,10 +119,10 @@ describe('observability runtime manager — activation gates', () => {
 
   it('stops a running runtime when the snapshot disappears (HMR module re-evaluation)', async () => {
     seed(verified())
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     seed(null)
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.stopTraceRuntime).toHaveBeenCalledTimes(1)
     expect(getObservabilityRuntimeStatus()).toEqual({
@@ -127,7 +136,7 @@ describe('observability runtime manager — activation gates', () => {
   it('does not start while the master switch is off', async () => {
     seed(verified({ enabled: false }))
 
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.startTraceRuntime).not.toHaveBeenCalled()
     expect(getObservabilityRuntimeStatus().phase).toBe('disabled')
@@ -136,7 +145,7 @@ describe('observability runtime manager — activation gates', () => {
   it('does not start an enabled but unverified configuration', async () => {
     seed({ enabled: true })
 
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.startTraceRuntime).not.toHaveBeenCalled()
     expect(getObservabilityRuntimeStatus()).toMatchObject({
@@ -150,7 +159,7 @@ describe('observability runtime manager — activation gates', () => {
     const site = verified({ endpoint: 'http://remote.example.com' })
     seed(site)
 
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.startTraceRuntime).not.toHaveBeenCalled()
     const status = getObservabilityRuntimeStatus()
@@ -163,8 +172,8 @@ describe('observability runtime manager — activation gates', () => {
     const site = verified()
     seed(site)
 
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalledTimes(1)
     expect(runtimeMock.stopTraceRuntime).not.toHaveBeenCalled()
@@ -180,11 +189,11 @@ describe('observability runtime manager — activation gates', () => {
 describe('observability runtime manager — hot apply', () => {
   it('restarts when the fingerprint changes', async () => {
     seed(verified())
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     const changed = verified({ sampleRate: 0.25 })
     seed(changed)
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.stopTraceRuntime).toHaveBeenCalledTimes(1)
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalledTimes(2)
@@ -198,10 +207,10 @@ describe('observability runtime manager — hot apply', () => {
     ['the redacted-SQL flag changes', { includeRedactedSql: true }],
   ])('restarts without losing verification when %s', async (_label, patch) => {
     seed(verified())
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     seed(verifiedThenChanged(patch))
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.stopTraceRuntime).toHaveBeenCalledTimes(1)
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalledTimes(2)
@@ -215,10 +224,10 @@ describe('observability runtime manager — hot apply', () => {
     ['username', { username: 'other@example.com' }],
   ])('loses verification immediately when the connection parameter %s changes', async (_label, patch) => {
     seed(verified())
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     seed(verifiedThenChanged(patch))
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(getObservabilityRuntimeStatus().phase).toBe('unverified')
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalledTimes(1)
@@ -227,10 +236,10 @@ describe('observability runtime manager — hot apply', () => {
 
   it('does not restart when only the browser-side RUM token changes', async () => {
     seed(verified())
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     seed(verified({ rumClientToken: 'rotated-token' }))
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalledTimes(1)
     expect(runtimeMock.stopTraceRuntime).not.toHaveBeenCalled()
@@ -238,10 +247,10 @@ describe('observability runtime manager — hot apply', () => {
 
   it('stops the runtime when the section is disabled again', async () => {
     seed(verified())
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     seed(verified({ enabled: false }))
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(runtimeMock.stopTraceRuntime).toHaveBeenCalledTimes(1)
     expect(getObservabilityRuntimeStatus().phase).toBe('disabled')
@@ -249,7 +258,7 @@ describe('observability runtime manager — hot apply', () => {
 
   it('passes the resolved projection (org, Basic header, RUM client token) to the runtime', async () => {
     seed(verified({ frontend: { enabled: true, sessionSampleRate: 40, clientIdentity: 'anonymous' } }))
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     const resolution = runtimeMock.startTraceRuntime.mock.calls[0]?.[0]?.resolution
     expect(resolution?.status).toBe('active')
@@ -277,7 +286,7 @@ describe('observability runtime manager — failure isolation', () => {
     runtimeMock.startTraceRuntime.mockRejectedValueOnce(new TypeError('chunk load failed'))
     seed(verified())
 
-    await expect(syncObservabilityRuntime(getBlogSettingsBundleSync())).resolves.toBeUndefined()
+    await expect(syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)).resolves.toBeUndefined()
 
     const status = getObservabilityRuntimeStatus()
     expect(status.phase).toBe('failed')
@@ -289,7 +298,7 @@ describe('observability runtime manager — failure isolation', () => {
     runtimeMock.startTraceRuntime.mockResolvedValueOnce({ started: false, shutdown: vi.fn(), forceFlush: vi.fn() })
     seed(verified())
 
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     expect(getObservabilityRuntimeStatus()).toMatchObject({
       phase: 'failed',
@@ -305,7 +314,7 @@ describe('observability runtime manager — export health', () => {
     recordExportOutcome(token, 'traces', false, new TypeError('connect ECONNREFUSED'))
     seed(verified())
 
-    await syncObservabilityRuntime(getBlogSettingsBundleSync())
+    await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
     const status = getObservabilityRuntimeStatus()
     expect(status.phase).toBe('running')
@@ -320,7 +329,7 @@ describe('observability runtime manager — post-start retention pass', () => {
     vi.useFakeTimers()
     try {
       seed(verified())
-      await syncObservabilityRuntime(getBlogSettingsBundleSync())
+      await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
       expect(retentionMock.syncObservabilityRetention).not.toHaveBeenCalled()
 
       await vi.advanceTimersByTimeAsync(60_000)
@@ -337,10 +346,10 @@ describe('observability runtime manager — post-start retention pass', () => {
     vi.useFakeTimers()
     try {
       seed(verified())
-      await syncObservabilityRuntime(getBlogSettingsBundleSync())
+      await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
       seed(verified({ enabled: false }))
-      await syncObservabilityRuntime(getBlogSettingsBundleSync())
+      await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
       await vi.advanceTimersByTimeAsync(120_000)
       expect(retentionMock.syncObservabilityRetention).not.toHaveBeenCalled()
@@ -353,11 +362,11 @@ describe('observability runtime manager — post-start retention pass', () => {
     vi.useFakeTimers()
     try {
       seed(verified())
-      await syncObservabilityRuntime(getBlogSettingsBundleSync())
+      await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
 
       await vi.advanceTimersByTimeAsync(30_000)
       seed(verified({ sampleRate: 0.25 }))
-      await syncObservabilityRuntime(getBlogSettingsBundleSync())
+      await syncObservabilityRuntime(getBlogSettingsBundleSync(), tracePorts)
       await vi.advanceTimersByTimeAsync(60_000)
 
       expect(retentionMock.syncObservabilityRetention).toHaveBeenCalledTimes(1)

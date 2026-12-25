@@ -88,7 +88,12 @@ describe('assets storage', () => {
   })
 
   it('deletes a branding object and swallows backend errors', async () => {
-    vi.spyOn(mem.backend, 'delete').mockRejectedValue(new Error('not found'))
+    setStorageBackend('s3', {
+      ...mem.backend,
+      delete: async () => {
+        throw new Error('not found')
+      },
+    })
     await expect(deleteBrandingObject('icon192', 's3', getTestRuntime())).resolves.toBeUndefined()
   })
 
@@ -105,7 +110,12 @@ describe('assets storage', () => {
   })
 
   it('returns null when the backend fetch fails', async () => {
-    const getSpy = vi.spyOn(mem.backend, 'get').mockRejectedValueOnce(new Error('down'))
+    setStorageBackend('s3', {
+      ...mem.backend,
+      get: async () => {
+        throw new Error('down')
+      },
+    })
     const buffer = await fetchBrandingObject(
       'icon192',
       {
@@ -118,7 +128,6 @@ describe('assets storage', () => {
       getTestRuntime(),
     )
     expect(buffer).toBeNull()
-    expect(getSpy).toHaveBeenCalledTimes(1)
   })
 
   it('auto-migrates from legacy extensionless key when new key is not found', async () => {

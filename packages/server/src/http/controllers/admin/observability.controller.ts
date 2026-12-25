@@ -44,6 +44,7 @@ function settingsWriter(context: AuthedHandlerContext) {
   return async (patch: { rumClientToken?: string; provisionedFingerprint?: string; verifiedFingerprint?: string }) => {
     await updateBlogSettingsSection(context.db, 'observability', { observability: patch }, editorId, {
       currentBundle: context.settings,
+      settingsStore: context.runtime.settingsStore,
     })
   }
 }
@@ -85,6 +86,7 @@ const testConnection = impl.testConnection.handler(async ({ context }) => {
 
   const fingerprint = observabilityConnectionFingerprint(site)
   await settingsWriter(context)({ verifiedFingerprint: fingerprint })
+  const verifiedSettings = context.runtime.settingsStore.bundle()
 
   const provisionOutcome = await provisionAfterConnectionTest(context, site)
 
@@ -110,7 +112,7 @@ const testConnection = impl.testConnection.handler(async ({ context }) => {
     })
   }
 
-  await syncObservabilityRuntime(context.settings)
+  await syncObservabilityRuntime(verifiedSettings, context.runtime.integrations.observability)
   return {
     ok: true as const,
     version: result.version,
@@ -148,7 +150,8 @@ const provision = impl.provision.handler(async ({ context }) => {
     },
   })
 
-  await syncObservabilityRuntime(context.settings)
+  const latestBundle = context.runtime.settingsStore.bundle()
+  await syncObservabilityRuntime(latestBundle, context.runtime.integrations.observability)
   return result
 })
 

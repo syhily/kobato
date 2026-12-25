@@ -80,7 +80,8 @@ export const BOOT_STEPS: readonly BootStep[] = [
   },
   {
     name: 'observability-runtime',
-    run: () => syncObservabilityRuntime(getBlogSettingsBundleSync()),
+    run: () =>
+      syncObservabilityRuntime(getBlogSettingsBundleSync(), requireProductionRuntime().integrations.observability),
   },
   {
     name: 'observability-provisioning',

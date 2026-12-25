@@ -1,3 +1,5 @@
+import type { MusicProvider, ProviderTrack } from '@kobato/server/domains/music/providers/types'
+
 import { type AdminMusicDto, type MetingSource } from '@kobato/api/contracts/admin/music'
 import { type BlogSettingsBundle, type StorageDriver } from '@kobato/api/floor/settings/types'
 import { redactUrlForLog } from '@kobato/api/floor/utils/safe-url'
@@ -16,7 +18,6 @@ import { type MusicRow, type NewMusic } from '@kobato/db/sqlite/types'
 import { type Actor } from '@kobato/server/domains/identity/types'
 import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
 import { getProvider } from '@kobato/server/domains/music/providers/registry'
-import { type ProviderTrack } from '@kobato/server/domains/music/providers/types'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -141,11 +142,18 @@ function assertMusicEditableByActor(row: MusicRow | null, actor: Actor): asserts
   }
 }
 
+export interface AddMusicPorts {
+  provider?: MusicProvider
+  processCover?: typeof processImageBuffer
+  restoreMusic?: typeof restoreMusic
+}
+
 export async function addMusic(
   db: Database,
   input: AddMusicInputs,
   settings: BlogSettingsBundle | null = null,
   runtime: AppRuntime = requireProductionRuntime(),
+  ports: AddMusicPorts = {},
 ): Promise<AdminMusicDto> {
   const existing = await findMusicBySourceAndId(db, input.source, input.sourceId)
   if (existing?.deletedAt === null) {
@@ -158,7 +166,9 @@ export async function addMusic(
 
   const restoring = existing
 
-  const provider = getProvider(input.source)
+  const provider = ports.provider ?? getProvider(input.source)
+  const processCover = ports.processCover ?? processImageBuffer
+  const restoreMusicRow = ports.restoreMusic ?? restoreMusic
   const track = await provider.getTrack(input.sourceId)
   if (track === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('music.error.upstreamTrackNotFound', { sourceId: input.sourceId }))
@@ -181,7 +191,7 @@ export async function addMusic(
     input.prefill?.lyric === undefined ? provider.getLyric(track) : input.prefill.lyric,
   ])
 
-  const processed = await processImageBuffer(
+  const processed = await processCover(
     {
       buffer: coverSrcBuffer,
       jpegQuality: COVER_JPEG_QUALITY,
@@ -219,7 +229,7 @@ export async function addMusic(
   let row: MusicRow
   try {
     if (restoring) {
-      const restored = await restoreMusic(db, restoring.id, {
+      const restored = await restoreMusicRow(db, restoring.id, {
         name: newRow.name,
         artist: newRow.artist,
         album: newRow.album,

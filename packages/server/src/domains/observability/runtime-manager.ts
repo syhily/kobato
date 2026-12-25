@@ -42,6 +42,14 @@ function errorName(error: unknown): string {
 
 const STARTED_FLAG = 'domains/observability/runtime-manager.started'
 
+export interface ObservabilityRuntimePorts {
+  startTraceRuntime?: (input: {
+    resolution: TraceConfigResolution
+  }) => Promise<{ started: boolean; shutdown(): Promise<void>; forceFlush(): Promise<void> }>
+  stopTraceRuntime?: () => Promise<void>
+  syncObservabilityRetention?: typeof syncObservabilityRetention
+}
+
 export function getObservabilityRuntimeStatus(): ObservabilityRuntimeStatus {
   return {
     phase: state.phase,
@@ -61,23 +69,26 @@ function cancelPostStartRetentionSync(): void {
   }
 }
 
-function schedulePostStartRetentionSync(settings: BlogSettingsBundle | null): void {
+function schedulePostStartRetentionSync(
+  settings: BlogSettingsBundle | null,
+  ports: ObservabilityRuntimePorts = {},
+): void {
   cancelPostStartRetentionSync()
   postStartRetentionTimer = setTimeout(() => {
     postStartRetentionTimer = null
-    void syncObservabilityRetention(settings)
+    void (ports.syncObservabilityRetention ?? syncObservabilityRetention)(settings)
   }, POST_START_RETENTION_SYNC_DELAY_MS)
   postStartRetentionTimer.unref?.()
 }
 
-async function stopRuntime(): Promise<void> {
+async function stopRuntime(ports: ObservabilityRuntimePorts = {}): Promise<void> {
   cancelPostStartRetentionSync()
   if (!state.started && !readDevHostFlag(STARTED_FLAG)) {
     return
   }
   try {
-    const { stopTraceRuntime } = await import('@kobato/server/infra/trace/runtime')
-    await stopTraceRuntime()
+    const traceModule = await import('@kobato/server/infra/trace/runtime')
+    await (ports.stopTraceRuntime ?? traceModule.stopTraceRuntime)()
   } catch (error) {
     log.warn('OpenObserve runtime stop failed; continuing with the remaining settings update', {
       error: errorName(error),
@@ -101,6 +112,7 @@ async function startRuntime(
   site: ObservabilitySettingsSlice,
   fingerprint: string,
   settings: BlogSettingsBundle | null,
+  ports: ObservabilityRuntimePorts = {},
 ): Promise<void> {
   const resolution = resolveTraceConfig(toTraceRuntimeSettings(site), { environment: traceEnvironment() })
   logTraceDiagnostics(resolution.diagnostics)
@@ -115,17 +127,17 @@ async function startRuntime(
     return
   }
 
-  await stopRuntime()
+  await stopRuntime(ports)
   try {
-    const { startTraceRuntime } = await import('@kobato/server/infra/trace/runtime')
-    const handle = await startTraceRuntime({ resolution })
+    const traceModule = await import('@kobato/server/infra/trace/runtime')
+    const handle = await (ports.startTraceRuntime ?? traceModule.startTraceRuntime)({ resolution })
     if (!handle.started) {
       state = { phase: 'failed', fingerprint, lastError: 'trace-provider-start-failed', started: false }
       return
     }
     state = { phase: 'running', fingerprint, lastError: null, started: true }
     writeDevHostFlag(STARTED_FLAG, true)
-    schedulePostStartRetentionSync(settings)
+    schedulePostStartRetentionSync(settings, ports)
   } catch (error) {
     state = { phase: 'failed', fingerprint, lastError: `trace-start-failed: ${errorName(error)}`, started: false }
     writeDevHostFlag(STARTED_FLAG, false)
@@ -139,17 +151,17 @@ function readSettings(settings: BlogSettingsBundle | null): ObservabilitySetting
   return settings?.observability?.observability ?? null
 }
 
-async function apply(settings: BlogSettingsBundle | null): Promise<void> {
+async function apply(settings: BlogSettingsBundle | null, ports: ObservabilityRuntimePorts = {}): Promise<void> {
   const site = readSettings(settings)
   if (site === null) {
-    await stopRuntime()
+    await stopRuntime(ports)
     state = { phase: 'disabled', fingerprint: null, lastError: null, started: false }
     return
   }
 
   const fingerprint = observabilityRuntimeFingerprint(site)
   if (!site.enabled) {
-    await stopRuntime()
+    await stopRuntime(ports)
     state = { phase: 'disabled', fingerprint, lastError: null, started: false }
     return
   }
@@ -158,17 +170,20 @@ async function apply(settings: BlogSettingsBundle | null): Promise<void> {
     if (state.phase !== 'unverified' || state.fingerprint !== fingerprint) {
       log.info('OpenObserve observability is configured but not verified; server telemetry stays off')
     }
-    await stopRuntime()
+    await stopRuntime(ports)
     state = { phase: 'unverified', fingerprint, lastError: null, started: false }
     return
   }
 
-  await startRuntime(site, fingerprint, settings)
+  await startRuntime(site, fingerprint, settings, ports)
 }
 
-export function syncObservabilityRuntime(settings: BlogSettingsBundle | null): Promise<void> {
+export function syncObservabilityRuntime(
+  settings: BlogSettingsBundle | null,
+  ports: ObservabilityRuntimePorts = {},
+): Promise<void> {
   return runtimeQueue
-    .enqueue(() => apply(settings))
+    .enqueue(() => apply(settings, ports))
     .catch((error: unknown) => {
       state = { ...state, phase: 'failed', lastError: `sync-failed: ${errorName(error)}` }
       log.warn('OpenObserve settings synchronization failed', { error: errorName(error) })

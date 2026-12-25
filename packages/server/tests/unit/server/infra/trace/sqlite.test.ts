@@ -210,34 +210,25 @@ describe('trace sqlite — subscriber', () => {
   })
 
   it('keeps one channel subscriber across module re-evaluations and unsubscribes the exact active handler', async () => {
-    const activeHandlers = new Set<diagnostics_channel.ChannelListener>()
-    const subscribeSpy = vi.spyOn(diagnostics_channel, 'subscribe').mockImplementation((_name, handler) => {
-      activeHandlers.add(handler)
-    })
-    const unsubscribeSpy = vi.spyOn(diagnostics_channel, 'unsubscribe').mockImplementation((_name, handler) => {
-      activeHandlers.delete(handler)
-      return true
-    })
+    stopSqliteQueryTrace()
+    const channel = diagnostics_channel.channel('sqlite.db.query')
+    expect(channel.hasSubscribers).toBe(false)
 
     try {
       startSqliteQueryTrace({ enabledInTests: true })
-      expect(activeHandlers.size).toBe(1)
+      expect(channel.hasSubscribers).toBe(true)
 
       for (let i = 0; i < 5; i += 1) {
         vi.resetModules()
         const reloaded = await import('@kobato/server/infra/trace/sqlite')
         expect(reloaded.isSqliteQueryTraceSubscribed()).toBe(true)
         reloaded.startSqliteQueryTrace({ enabledInTests: true })
-        expect(activeHandlers.size).toBe(1)
+        expect(channel.hasSubscribers).toBe(true)
       }
 
       stopSqliteQueryTrace()
-      expect(activeHandlers.size).toBe(0)
-      expect(subscribeSpy).toHaveBeenCalledTimes(1)
-      expect(unsubscribeSpy).toHaveBeenCalledTimes(1)
+      expect(channel.hasSubscribers).toBe(false)
     } finally {
-      subscribeSpy.mockRestore()
-      unsubscribeSpy.mockRestore()
       stopSqliteQueryTrace()
     }
   })

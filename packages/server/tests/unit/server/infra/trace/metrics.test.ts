@@ -248,13 +248,28 @@ describe('trace metrics — closed catalog', () => {
   })
 
   it('does not rebuild the meter pipeline when start is called twice', async () => {
-    const instrumentSpy = vi.spyOn(reader, 'setMetricProducer')
-    const first = await start()
-    const second = await start()
+    let producerAttachments = 0
+    class CountingReader extends TestMetricReader {
+      override setMetricProducer(producer: Parameters<TestMetricReader['setMetricProducer']>[0]): void {
+        producerAttachments += 1
+        super.setMetricProducer(producer)
+      }
+    }
+    const countingReader = new CountingReader()
+    const first = await startTraceRuntime({
+      resolution: resolution(),
+      spanExporter: spanHarness(),
+      metricReader: countingReader,
+    })
+    const second = await startTraceRuntime({
+      resolution: resolution(),
+      spanExporter: spanHarness(),
+      metricReader: countingReader,
+    })
 
     expect(first.started).toBe(true)
     expect(second.started).toBe(true)
-    expect(instrumentSpy).toHaveBeenCalledTimes(1)
+    expect(producerAttachments).toBe(1)
   })
 
   it('restarts with a fresh reader and a single observer after HMR-style stop/start', async () => {
@@ -273,11 +288,16 @@ describe('trace metrics — closed catalog', () => {
 
 describe('trace metrics — lifecycle', () => {
   it('flushes the meter provider alongside the tracer within the bounded budget', async () => {
-    const handle = await start()
-    const flushSpy = vi.spyOn(reader, 'forceFlush')
+    let flushes = 0
+    class FlushCountingReader extends TestMetricReader {
+      protected override async onForceFlush(): Promise<void> {
+        flushes += 1
+      }
+    }
+    const handle = await start(new FlushCountingReader())
 
     await handle.forceFlush()
-    expect(flushSpy).toHaveBeenCalled()
+    expect(flushes).toBe(1)
 
     await handle.shutdown()
     await stopTraceRuntime()

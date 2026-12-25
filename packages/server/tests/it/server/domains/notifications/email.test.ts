@@ -284,21 +284,25 @@ describe('notifications email — failure isolation', () => {
 
   it('a thrown send for one recipient does not starve the rest of the fan-out', async () => {
     const senderModule = await import('@kobato/server/infra/email/sender')
+    const realSendEmail = senderModule.sendEmail
     await seedUser('admin', 'admin')
     await seedUser('admin', 'admin2')
-    const rejectOnce = vi.spyOn(senderModule, 'sendEmail').mockRejectedValueOnce(new Error('bad address'))
-
-    try {
-      notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())
-
-      await vi.waitFor(() => expect(emailLogs('error')).toHaveLength(1))
-      expect(emailLogs('error')[0].msg).toBe('failed to send notification email')
-      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
-      expect(rejectOnce).toHaveBeenCalledTimes(2)
-      expect(emailLogs('warn')).toHaveLength(0)
-    } finally {
-      rejectOnce.mockRestore()
+    const attempts: string[] = []
+    const failFirstRecipient: typeof realSendEmail = async (env, to, subject, html) => {
+      attempts.push(to)
+      if (attempts.length === 1) {
+        throw new Error('bad address')
+      }
+      return realSendEmail(env, to, subject, html)
     }
+
+    notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync(), failFirstRecipient)
+
+    await vi.waitFor(() => expect(attempts).toHaveLength(2))
+    await vi.waitFor(() =>
+      expect(emailLogs('error').some((entry) => entry.msg === 'failed to send notification email')).toBe(true),
+    )
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
   })
 })
 

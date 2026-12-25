@@ -3,9 +3,10 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { requestResource } from '@kobato/server/tests/utils/resource-http'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { call } from '@orpc/server'
 import { Buffer } from 'node:buffer'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const { avatarRouter } = await import('@kobato/server/http/controllers/public/avatar.controller')
 const { clearRateLimits } = await import('@kobato/server/infra/rate-limit')
@@ -89,56 +90,78 @@ describe('plain HTTP GET /images/avatar/:filename', () => {
   })
 
   it('threads the ?s= size query into the domain default bucket', async () => {
-    const sizeSpy = await import('@kobato/server/domains/engagement/comments/avatar')
-    const serve = vi.spyOn(sizeSpy, 'serveAvatar')
-    serve.mockResolvedValue({ kind: 'redirect' })
-    try {
-      await callImage('abc', '256')
-      expect(serve.mock.calls[0]?.slice(1, 3)).toEqual(['abc', 256])
-      serve.mockClear()
-      await callImage('abc')
-      expect(serve.mock.calls[0]?.slice(1, 3)).toEqual(['abc', 128])
-    } finally {
-      serve.mockRestore()
+    const seenSizes: number[] = []
+    const base = getTestRuntime()
+    const rt = {
+      ...base,
+      integrations: {
+        ...base.integrations,
+        publicResources: {
+          serveAvatar: async (input: { size: number }) => {
+            seenSizes.push(input.size)
+            return { kind: 'redirect' as const }
+          },
+        },
+      },
     }
+    const callWithRt = (size?: string) =>
+      requestResource(`/images/avatar/abc.png${size === undefined ? '' : `?s=${size}`}`, { db, runtime: rt })
+    await callWithRt('256')
+    await callWithRt()
+    expect(seenSizes).toEqual([256, 128])
   })
 
   it('answers a rendered PNG with the avatar headers and a strong content etag', async () => {
-    const sizeSpy = await import('@kobato/server/domains/engagement/comments/avatar')
-    const serve = vi.spyOn(sizeSpy, 'serveAvatar')
-    serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) })
-    try {
-      const res = await callImage('abcdef0123456789')
-      expect(res.status).toBe(200)
-      expect(res.headers.get('content-type')).toBe('image/png')
-      expect(res.headers.get('cache-control')).toBe('public, max-age=604800')
-      expect(res.headers.get('content-language')).toBeNull()
-      expect(res.headers.get('x-content-type-options')).toBe('nosniff')
-      const etag = res.headers.get('etag') ?? ''
-      expect(etag).toMatch(/^"[0-9a-f]{32}"$/)
-      expect(Array.from(new Uint8Array(await res.arrayBuffer()))).toEqual([
-        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-      ])
-    } finally {
-      serve.mockRestore()
+    const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    const base = getTestRuntime()
+    const rt = {
+      ...base,
+      integrations: {
+        ...base.integrations,
+        publicResources: {
+          serveAvatar: async () => ({ kind: 'png' as const, buffer: pngBytes }),
+        },
+      },
     }
+    const res = await requestResource('/images/avatar/abcdef0123456789.png', { db, runtime: rt })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toBe('image/png')
+    expect(res.headers.get('cache-control')).toBe('public, max-age=604800')
+    expect(res.headers.get('content-language')).toBeNull()
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff')
+    const etag = res.headers.get('etag') ?? ''
+    expect(etag).toMatch(/^"[0-9a-f]{32}"$/)
+    expect(Array.from(new Uint8Array(await res.arrayBuffer()))).toEqual([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ])
   })
 
   it('answers 304 for a matching If-None-Match and re-serves the PNG otherwise', async () => {
-    const sizeSpy = await import('@kobato/server/domains/engagement/comments/avatar')
-    const serve = vi.spyOn(sizeSpy, 'serveAvatar')
-    serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]) })
-    try {
-      const first = await callImage('abcdef0123456789')
-      const etag = first.headers.get('etag') ?? ''
-      const cached = await callImage('abcdef0123456789', undefined, etag)
-      expect(cached.status).toBe(304)
-      expect(cached.headers.get('etag')).toBe(etag)
-      expect(await cached.text()).toBe('')
-      const stale = await callImage('abcdef0123456789', undefined, '"stale"')
-      expect(stale.status).toBe(200)
-    } finally {
-      serve.mockRestore()
+    const base = getTestRuntime()
+    const rt = {
+      ...base,
+      integrations: {
+        ...base.integrations,
+        publicResources: {
+          serveAvatar: async () => ({ kind: 'png' as const, buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]) }),
+        },
+      },
     }
+    const first = await requestResource('/images/avatar/abcdef0123456789.png', { db, runtime: rt })
+    const etag = first.headers.get('etag') ?? ''
+    const cached = await requestResource('/images/avatar/abcdef0123456789.png', {
+      db,
+      runtime: rt,
+      headers: { 'if-none-match': etag },
+    })
+    expect(cached.status).toBe(304)
+    expect(cached.headers.get('etag')).toBe(etag)
+    expect(await cached.text()).toBe('')
+    const stale = await requestResource('/images/avatar/abcdef0123456789.png', {
+      db,
+      runtime: rt,
+      headers: { 'if-none-match': '"stale"' },
+    })
+    expect(stale.status).toBe(200)
   })
 })

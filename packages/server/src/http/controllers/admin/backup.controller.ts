@@ -116,17 +116,22 @@ const restore = impl.restore.handler(async ({ input, context }) => {
     }
   }
 
+  const workflow = context.runtime.integrations.restore
   const outcome = await withRestoreClaim(async () => {
-    const { stream } = await getBackupStream(context.db, input.key, context.runtime)
+    const { stream } = workflow?.getBackupStream
+      ? await workflow.getBackupStream(context.db, input.key, context.runtime)
+      : await getBackupStream(context.db, input.key, context.runtime)
     const progressOwned = beginStagingProgress()
+    const onProgress = progressOwned
+      ? (stage: 'decrypting' | 'extracting', doneBytes: number, totalBytes: number | null) =>
+          reportStagingProgress(stage, doneBytes, totalBytes)
+      : undefined
     let staged
     try {
-      staged = await stageBackup(stream, {
-        password: password ?? undefined,
-        onProgress: progressOwned
-          ? (stage, doneBytes, totalBytes) => reportStagingProgress(stage, doneBytes, totalBytes)
-          : undefined,
-      })
+      staged =
+        workflow?.stageBackupSource !== undefined
+          ? await workflow.stageBackupSource(stream, { password: password ?? undefined, onProgress })
+          : await stageBackup(stream, { password: password ?? undefined, onProgress })
     } catch (error) {
       if (error instanceof EncryptedBackupPasswordRequired) {
         rmSync(error.dir, { recursive: true, force: true })
@@ -146,8 +151,9 @@ const restore = impl.restore.handler(async ({ input, context }) => {
         endStagingProgress()
       }
     }
+    const runRestore = workflow?.restoreFromStaged ?? restoreFromStagedBackup
     return {
-      restoreFn: () => restoreFromStagedBackup(staged, input.key),
+      restoreFn: () => runRestore(staged, input.key),
       afterReopenFn: async () => {
         recordAuditEventFromContext(context, {
           action: 'backup_restored',
@@ -182,6 +188,7 @@ const restoreProgress = impl.restoreProgress.handler(async () => {
 const uploadRestoreDecrypt = decryptImpl.uploadRestoreDecrypt.handler(async ({ input, context }) => {
   return decryptParkedUploadAndRestore(input, {
     afterReopen: recordRestoredAudit(context),
+    workflowPorts: context.runtime.integrations.restore,
   })
 })
 

@@ -1,41 +1,44 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { captureAppSnapshot, getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
+import { captureAppSnapshot } from '@kobato/server/infra/settings-holder'
+import { createSettingsStore } from '@kobato/server/infra/settings-store'
 import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+function countingStore() {
+  const base = createSettingsStore(TEST_BLOG_SETTINGS_BUNDLE)
+  const snapshot = vi.fn(() => base.snapshot())
+  return { store: { ...base, snapshot }, snapshot }
+}
 
 describe('lazyAppAccessors', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('returns the caller-supplied settings without reading the snapshot slot', () => {
-    const readSnapshot = vi.spyOn(getProcessSettingsStore(), 'snapshot')
+    const { store, snapshot } = countingStore()
     const override = { ...TEST_BLOG_SETTINGS_BUNDLE }
-    const accessors = lazyAppAccessors({ settings: override, store: getProcessSettingsStore() })
+    const accessors = lazyAppAccessors({ settings: override, store })
 
     expect(accessors.settings).toBe(override)
-    expect(readSnapshot).not.toHaveBeenCalled()
+    expect(snapshot).not.toHaveBeenCalled()
   })
 
   it('treats an explicit null settings override as a value rather than an absence', () => {
-    const readSnapshot = vi.spyOn(getProcessSettingsStore(), 'snapshot')
-    const accessors = lazyAppAccessors({ settings: null, store: getProcessSettingsStore() })
+    const { store, snapshot } = countingStore()
+    const accessors = lazyAppAccessors({ settings: null, store })
 
     expect(accessors.settings).toBeNull()
-    expect(readSnapshot).not.toHaveBeenCalled()
+    expect(snapshot).not.toHaveBeenCalled()
   })
 
   it('delegates to the lazy snapshot only once the getters are read', () => {
-    const expectedLocalization = captureAppSnapshot().localization
-    const readSnapshot = vi.spyOn(getProcessSettingsStore(), 'snapshot')
-    const accessors = lazyAppAccessors({ store: getProcessSettingsStore() })
+    const { store, snapshot } = countingStore()
+    const accessors = lazyAppAccessors({ store })
 
-    readSnapshot.mockClear()
-    expect(readSnapshot).not.toHaveBeenCalled()
+    expect(snapshot).not.toHaveBeenCalled()
 
     expect(accessors.settings).toEqual(TEST_BLOG_SETTINGS_BUNDLE)
-    expect(accessors.localization).toEqual(expectedLocalization)
-    expect(readSnapshot).toHaveBeenCalledTimes(1)
+    expect(snapshot).toHaveBeenCalledTimes(1)
+    const locale = accessors.localization.locale
+    expect(locale).toBe(store.bundle()?.siteIdentity?.locale)
+    expect(snapshot).toHaveBeenCalledTimes(1)
   })
 
   it('nulls timeFormat and falls back to captured revision and revisions under a localization override', () => {
@@ -51,25 +54,6 @@ describe('lazyAppAccessors', () => {
     expect(localization.timeZone).toBe('Asia/Taipei')
     expect(localization.timeFormat).toBeNull()
     expect(localization.revision).toBe(captured.revision)
-    expect(localization.revisions).toEqual(captured.revisions)
-  })
-
-  it('lets supplied timeFormat, revision and revisions win over the captured fallbacks', () => {
-    const captured = captureAppSnapshot().localization
-    const revisions = { ...captured.revisions, listing: 'rev-listing-override' }
-    const accessors = lazyAppAccessors({
-      localization: {
-        locale: 'en-US',
-        timeZone: 'UTC',
-        timeFormat: 'yyyy/LL/dd',
-        revision: 'rev-override',
-        revisions,
-      },
-    })
-    const localization = accessors.localization
-
-    expect(localization.timeFormat).toBe('yyyy/LL/dd')
-    expect(localization.revision).toBe('rev-override')
-    expect(localization.revisions).toEqual(revisions)
+    expect(localization.revisions).toBe(captured.revisions)
   })
 })

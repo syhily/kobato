@@ -23,18 +23,17 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ADMIN_ACTOR = adminActor()
 
-const syncLibraryImageBlocks = vi.spyOn(
-  await import('@kobato/server/domains/publishing/image-sync'),
-  'syncLibraryImageBlocks',
-)
-const findLatestRevision = vi.spyOn(
-  await import('@kobato/db/sqlite/operations/content/entity-revision'),
-  'findLatestRevision',
-)
-const computeBodyProjections = vi.spyOn(
-  await import('@kobato/server/infra/lexical/lexical-projection'),
-  'computeBodyProjections',
-)
+import { findLatestRevision as realFindLatestRevision } from '@kobato/db/sqlite/operations/content/entity-revision'
+import { computeBodyProjections as realComputeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+
+const syncLibraryImagesSpy = vi.fn(async () => undefined)
+const findLatestRevisionSpy = vi.fn(realFindLatestRevision)
+const computeProjectionsSpy = vi.fn(realComputeBodyProjections)
+const BODY_EFFECTS = {
+  syncLibraryImages: syncLibraryImagesSpy,
+  findLatestRevision: findLatestRevisionSpy,
+  computeProjections: computeProjectionsSpy,
+}
 
 const { loadDraftPreviewBySlug, saveBody } = await import('@kobato/server/domains/publishing/lifecycle')
 const { canonicalizeLexicalEditorState } = await import('@kobato/server/domains/publishing/canonicalize')
@@ -76,6 +75,9 @@ const NO_MUSIC = stubMusicResolver()
 beforeEach(async () => {
   await clearAllTables(db)
   vi.clearAllMocks()
+  syncLibraryImagesSpy.mockImplementation(async () => undefined)
+  findLatestRevisionSpy.mockImplementation(realFindLatestRevision)
+  computeProjectionsSpy.mockImplementation(realComputeBodyProjections)
 })
 
 async function seedPost(): Promise<typeof postMetaTable.$inferSelect> {
@@ -130,6 +132,7 @@ describe('content/lifecycle — saveBody validation', () => {
         },
         'draft',
         ADMIN_ACTOR,
+        BODY_EFFECTS,
       ),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
     expect(await allRevisions()).toHaveLength(0)
@@ -150,6 +153,7 @@ describe('content/lifecycle — saveBody validation', () => {
         },
         'draft',
         ADMIN_ACTOR,
+        BODY_EFFECTS,
       ),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
     expect(await allRevisions()).toHaveLength(0)
@@ -171,6 +175,7 @@ describe('content/lifecycle — saveBody validation', () => {
         },
         'draft',
         ADMIN_ACTOR,
+        BODY_EFFECTS,
       ),
     ).rejects.toMatchObject({
       code: 'NOT_FOUND',
@@ -184,7 +189,7 @@ describe('content/lifecycle — saveBody degraded sync', () => {
   it('continues with a warning when the image-library sync fails', async () => {
     const meta = await seedPost()
     const { adapter } = makeAdapter({ id: meta.id, publishedRevisionId: null })
-    syncLibraryImageBlocks.mockRejectedValueOnce(new Error('boom'))
+    syncLibraryImagesSpy.mockRejectedValueOnce(new Error('boom'))
 
     const result = await saveBody(
       db,
@@ -198,6 +203,7 @@ describe('content/lifecycle — saveBody degraded sync', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
@@ -233,6 +239,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(recordForceOverwrite).toHaveBeenCalledTimes(1)
@@ -272,6 +279,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(recordForceOverwrite).not.toHaveBeenCalled()
@@ -284,7 +292,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
     const meta = await seedPost()
     await seedRevision(meta.id, { status: 'published', clientRevisionToken: 'server-token' })
     const { adapter, recordForceOverwrite } = makeAdapter({ id: meta.id, publishedRevisionId: null })
-    findLatestRevision.mockRejectedValueOnce(new Error('transient read failure'))
+    findLatestRevisionSpy.mockRejectedValueOnce(new Error('transient read failure'))
 
     await expect(
       saveBody(
@@ -300,6 +308,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
         },
         'draft',
         ADMIN_ACTOR,
+        BODY_EFFECTS,
       ),
     ).rejects.toThrow('transient read failure')
 
@@ -331,6 +340,7 @@ describe('content/lifecycle — saveBody result projection', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('conflict')
@@ -365,6 +375,7 @@ describe('content/lifecycle — saveBody publish side effects', () => {
       },
       'publish',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
@@ -393,6 +404,7 @@ describe('content/lifecycle — saveBody publish side effects', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(afterPublish).not.toHaveBeenCalled()
@@ -421,10 +433,11 @@ describe('content/lifecycle — body projections', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
-    expect(computeBodyProjections).toHaveBeenCalledTimes(1)
+    expect(computeProjectionsSpy).toHaveBeenCalledTimes(1)
     const rows = await revisionsOf(meta.id)
     expect(rows[0].bodyHtml).toBe('<p>Hello world</p>')
     expect(rows[0].bodyText).toBe('Hello world')
@@ -447,6 +460,7 @@ describe('content/lifecycle — body projections', () => {
       },
       'publish',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
@@ -476,6 +490,7 @@ describe('content/lifecycle — body projections', () => {
       },
       'publish',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     const rows = await revisionsOf(meta.id)
@@ -509,6 +524,7 @@ describe('content/lifecycle — body projections', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
@@ -537,6 +553,7 @@ describe('content/lifecycle — body projections', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     await saveBody(
@@ -551,6 +568,7 @@ describe('content/lifecycle — body projections', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     const rows = await revisionsOf(meta.id)
@@ -570,7 +588,7 @@ describe('content/lifecycle — body projections', () => {
       bodyHtmlFeed: '<p>Hello world</p>',
     })
     const { adapter } = makeAdapter({ id: meta.id, publishedRevisionId: null })
-    computeBodyProjections.mockClear()
+    computeProjectionsSpy.mockClear()
 
     const result = await saveBody(
       db,
@@ -584,17 +602,18 @@ describe('content/lifecycle — body projections', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
-    expect(computeBodyProjections).not.toHaveBeenCalled()
+    expect(computeProjectionsSpy).not.toHaveBeenCalled()
     expect(await revisionsOf(meta.id)).toHaveLength(1)
   })
 
   it('degrades to NULL projection columns with a warning when the render fails', async () => {
     const meta = await seedPost()
     const { adapter } = makeAdapter({ id: meta.id, publishedRevisionId: null })
-    computeBodyProjections.mockRejectedValueOnce(new Error('render boom'))
+    computeProjectionsSpy.mockRejectedValueOnce(new Error('render boom'))
 
     const result = await saveBody(
       db,
@@ -608,6 +627,7 @@ describe('content/lifecycle — body projections', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
@@ -655,6 +675,7 @@ describe('content/lifecycle — host card projections', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
@@ -710,6 +731,7 @@ describe('content/lifecycle — KobatoImage closed loop', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')
@@ -758,6 +780,7 @@ describe('content/lifecycle — compact storage dialect', () => {
       },
       'draft',
       ADMIN_ACTOR,
+      BODY_EFFECTS,
     )
 
     expect(result.status).toBe('saved')

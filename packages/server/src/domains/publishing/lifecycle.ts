@@ -106,13 +106,30 @@ export interface DraftPreviewResult<TPreview> {
 
 export type SaveBodyOutcome = SaveBodyResult & { warningDescriptors: ErrorMessageDescriptor[] }
 
+export interface SaveBodyEffects {
+  syncLibraryImages?: (db: Database, state: LexicalEditorState) => Promise<void>
+  findLatestRevision?: (db: Database, entityType: EntityType, ownerId: number) => Promise<ContentRow | null>
+  computeProjections?: (body: LexicalEditorState, settings: BlogSettingsBundle | null) => Promise<BodyProjections>
+}
+
 export async function saveBody<TMeta extends { id: number; publishedRevisionId: number | null }, TPreview>(
   db: Database,
   lifecycle: RevisionLifecycle<TMeta, TPreview>,
   input: SaveBodyInput,
   mode: 'draft' | 'publish',
   actor: Actor,
+  effects: SaveBodyEffects = {},
 ): Promise<SaveBodyOutcome> {
+  const syncImages =
+    effects.syncLibraryImages ??
+    ((database: Database, state: LexicalEditorState) => syncLibraryImageBlocks(database, state))
+  const findLatest =
+    effects.findLatestRevision ??
+    ((database: Database, type: EntityType, ownerId: number) => findLatestRevision(database, type, ownerId))
+  const computeProjections =
+    effects.computeProjections ??
+    ((b: LexicalEditorState, s: BlogSettingsBundle | null) => computeBodyProjections(b, s))
+
   const meta = lifecycle.findMetaById(db, input.entityId)
   lifecycle.assertAccess(meta, actor)
   const body = await canonicalizeLexicalEditorState(input.body)
@@ -120,7 +137,7 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
   const warnings: ErrorMessageDescriptor[] = []
 
   try {
-    await syncLibraryImageBlocks(db, body)
+    await syncImages(db, body)
   } catch (err: unknown) {
     log.warn('sync library image blocks failed', {
       entityType: lifecycle.entityType,
@@ -134,7 +151,7 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
   const headings = collectLexicalHeadings(body, { toSlug: deriveSlug })
 
   const needsLatest = input.force === true || mode === 'draft'
-  const latestRevision = needsLatest ? await findLatestRevision(db, lifecycle.entityType, meta.id) : null
+  const latestRevision = needsLatest ? await findLatest(db, lifecycle.entityType, meta.id) : null
   const overwriteContext = input.force === true ? latestRevision : null
   const repoInput = {
     ownerId: meta.id,
@@ -149,7 +166,7 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
   let projections: BodyProjections | null = null
   if (!(mode === 'draft' && isEquivalentPublishedContent(latestRevision ?? undefined, repoInput))) {
     try {
-      projections = await computeBodyProjections(body, input.settings)
+      projections = await computeProjections(body, input.settings)
     } catch (err: unknown) {
       log.warn('body projection computation failed; projection columns left untouched', {
         entityType: lifecycle.entityType,

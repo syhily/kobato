@@ -6,15 +6,11 @@ import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/Adm
 import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { afterAll, describe, expect, it, vi } from 'vitest'
-const sendAdminNotification = vi
-  .spyOn(await import('@kobato/server/infra/email/admin-notification'), 'sendAdminNotification')
-  .mockImplementation(async () => ({ ok: true }))
+import { describe, expect, it, vi } from 'vitest'
+const sendAdminNotification = vi.fn<
+  typeof import('@kobato/server/infra/email/admin-notification').sendAdminNotification
+>(async () => ({ ok: true }))
 const { sendNewFriendApplication } = await import('@kobato/server/domains/friends/email')
-
-afterAll(() => {
-  sendAdminNotification.mockRestore()
-})
 
 const friend = testFixture<FriendRow>({
   website: '小鱼的博客',
@@ -31,7 +27,11 @@ function lastCall(): { subject: string; props: Record<string, unknown> } {
 
 describe('friends/email — sendNewFriendApplication', () => {
   it('maps the application onto the admin-notification layout', async () => {
-    const result = await sendNewFriendApplication(friend, requireEmailEnv(requireBlogSettingsBundle()))
+    const result = await sendNewFriendApplication(
+      friend,
+      requireEmailEnv(requireBlogSettingsBundle()),
+      sendAdminNotification,
+    )
 
     expect(result).toEqual({ ok: true })
     const { subject, props } = lastCall()
@@ -50,7 +50,7 @@ describe('friends/email — sendNewFriendApplication', () => {
   })
 
   it('renders through AdminNotificationEmail', async () => {
-    await sendNewFriendApplication(friend, requireEmailEnv(requireBlogSettingsBundle()))
+    await sendNewFriendApplication(friend, requireEmailEnv(requireBlogSettingsBundle()), sendAdminNotification)
 
     const calls = sendAdminNotification.mock.calls
     expect(calls[calls.length - 1][0].element.type).toBe(AdminNotificationEmail)
@@ -60,6 +60,7 @@ describe('friends/email — sendNewFriendApplication', () => {
     await sendNewFriendApplication(
       { ...friend, description: null, rssUrl: null },
       requireEmailEnv(requireBlogSettingsBundle()),
+      sendAdminNotification,
     )
 
     const { props } = lastCall()
@@ -77,7 +78,7 @@ describe('friends/email — site locale at send time', () => {
       siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, locale: 'en-US' },
     })
     try {
-      await sendNewFriendApplication(friend, requireEmailEnv(requireBlogSettingsBundle()))
+      await sendNewFriendApplication(friend, requireEmailEnv(requireBlogSettingsBundle()), sendAdminNotification)
 
       const { subject, props } = lastCall()
       expect(subject).toBe('New friend-link application')

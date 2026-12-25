@@ -162,12 +162,21 @@ describe('storage/s3-migration — running state survives module re-evaluation',
     const startedSignal = new Promise<void>((resolve) => {
       firstPutStarted = resolve
     })
-    const basePutStream = s3Mem.backend.putStream.bind(s3Mem.backend)
-    vi.spyOn(s3Mem.backend, 'putStream').mockImplementationOnce(async (input) => {
-      firstPutStarted()
-      await gate
-      return basePutStream(input)
-    })
+    let usedGate = false
+    setS3MigrationTargetFactory(
+      () => ({
+        ...s3Mem.backend,
+        putStream: async (input) => {
+          if (!usedGate) {
+            usedGate = true
+            firstPutStarted()
+            await gate
+          }
+          return s3Mem.backend.putStream(input)
+        },
+      }),
+      async () => ({ ok: true }),
+    )
 
     try {
       await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())

@@ -11,6 +11,9 @@ export interface RestoreCompletionDeps {
   migrateDatabase(db: Database): Promise<void>
   wipeCache(): Promise<void>
   notifyCacheWipeFailed(): void
+  restartServer?(): Promise<void>
+  rollbackPreRestoreFiles?(): Promise<void>
+  cleanupPreRestoreFiles?(): Promise<void>
 }
 
 const log = getLogger('backup.restore-completion')
@@ -18,11 +21,17 @@ const log = getLogger('backup.restore-completion')
 export function createRestoreCompletion(
   deps: RestoreCompletionDeps,
 ): (success: boolean, error?: Error) => Promise<void> {
+  const restart = async () => (deps.restartServer ? deps.restartServer() : restartServer())
+  const rollbackFiles = async () =>
+    deps.rollbackPreRestoreFiles ? deps.rollbackPreRestoreFiles() : rollbackPreRestoreFiles()
+  const cleanupFiles = async () =>
+    deps.cleanupPreRestoreFiles ? deps.cleanupPreRestoreFiles() : cleanupPreRestoreFiles()
+
   return async function completeRestore(success, error) {
     if (!success) {
       log.error('Restore failed, restarting server for recovery', { err: error?.message })
       try {
-        await rollbackPreRestoreFiles()
+        await rollbackFiles()
       } catch (rollbackErr) {
         log.error('Pre-restore rollback failed during restore completion', {
           err: rollbackErr instanceof Error ? rollbackErr.message : String(rollbackErr),
@@ -75,11 +84,11 @@ export function createRestoreCompletion(
         }
       }
 
-      await restartServer()
+      await restart()
       log.info('Restore completion finished, server back online')
       if (success) {
         try {
-          await cleanupPreRestoreFiles()
+          await cleanupFiles()
         } catch (cleanupErr) {
           log.warn('Failed to clean pre-restore originals after a successful restore', {
             err: cleanupErr instanceof Error ? cleanupErr.message : String(cleanupErr),

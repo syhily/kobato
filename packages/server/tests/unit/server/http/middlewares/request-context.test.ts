@@ -1,38 +1,19 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
-import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
+import { makeSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
-import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 const EXISTING_CSRF_COOKIE = 'a'.repeat(64)
 
-const sessionContextModule = await import('@kobato/server/domains/identity/primitives')
-const clientAddressModule = await import('@kobato/api/client/client-address')
+const directRemoteAddresses: Array<string | undefined> = []
 
 describe('requestContextMiddleware', () => {
   const fakeDb = getTestDatabaseHandle().db
-
-  const resolveSessionContext = vi.spyOn(sessionContextModule, 'resolveSessionContext').mockImplementation(async () => {
-    const user = adminUser()
-    const session = makeSession({ user })
-    return { session, user, dirty: false }
-  })
-  const getClientAddress = vi.spyOn(clientAddressModule, 'getClientAddress').mockReturnValue('192.168.1.1')
-
-  afterEach(() => {
-    resolveSessionContext.mockClear()
-    getClientAddress.mockClear()
-  })
-
-  afterAll(() => {
-    resolveSessionContext.mockRestore()
-    getClientAddress.mockRestore()
-  })
 
   async function buildApp(
     sessionCtx: { dirty?: boolean } = {},
@@ -43,13 +24,26 @@ describe('requestContextMiddleware', () => {
     if (options.presetCsrfToken !== false) {
       session.cacheCsrfToken('preset-token')
     }
-    resolveSessionContext.mockImplementation(async () =>
-      testFixture<never>({ session, user, dirty: false, ...sessionCtx }),
-    )
+    directRemoteAddresses.length = 0
 
     const { createRequestContextMiddleware } = await import('@kobato/server/http/middlewares/request-context')
     const app = new Hono<Env>()
-    app.use(createRequestContextMiddleware({ cookieExemptPrefixes: options.cookieExemptPrefixes }))
+    app.use(
+      createRequestContextMiddleware({
+        cookieExemptPrefixes: options.cookieExemptPrefixes,
+        ports: {
+          resolveSession: async (_db, _request, _settings) => ({
+            session,
+            user,
+            dirty: sessionCtx.dirty ?? false,
+          }),
+          clientAddress: (_request, directIp) => {
+            directRemoteAddresses.push(directIp)
+            return '192.168.1.1'
+          },
+        },
+      }),
+    )
     return { app, session, user }
   }
 
@@ -128,7 +122,7 @@ describe('requestContextMiddleware', () => {
     const env = { incoming: { socket: { remotePort: 43210 } } }
     const res = await app.request('/', { headers: sessionCookie }, env)
     expect(res.status).toBe(200)
-    expect(getClientAddress).toHaveBeenCalledWith(expect.any(Request), 'port:43210', expect.any(Array))
+    expect(directRemoteAddresses).toEqual(['port:43210'])
   })
 
   it('leaves the direct peer undefined when the socket reports neither address nor port (Unix socket)', async () => {
@@ -136,7 +130,7 @@ describe('requestContextMiddleware', () => {
     app.get('/', (c) => c.json({ ok: true }))
     const res = await app.request('/', { headers: sessionCookie }, { incoming: { socket: {} } })
     expect(res.status).toBe(200)
-    expect(getClientAddress).toHaveBeenCalledWith(expect.any(Request), undefined, expect.any(Array))
+    expect(directRemoteAddresses).toEqual([undefined])
   })
 
   it('sets Set-Cookie when session resolution is dirty', async () => {

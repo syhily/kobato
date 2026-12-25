@@ -7,16 +7,16 @@ import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/Adm
 import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const sendAdminNotification = vi
-  .spyOn(await import('@kobato/server/infra/email/admin-notification'), 'sendAdminNotification')
-  .mockImplementation(async () => ({ ok: true }))
-const { sendNewWebmention } = await import('@kobato/server/domains/engagement/webmentions/email')
-
-afterAll(() => {
-  sendAdminNotification.mockRestore()
+const notifySpy = vi.fn<typeof import('@kobato/server/infra/email/admin-notification').sendAdminNotification>(
+  async () => ({ ok: true }),
+)
+beforeEach(() => {
+  notifySpy.mockClear()
 })
+
+const { sendNewWebmention } = await import('@kobato/server/domains/engagement/webmentions/email')
 
 const mention = testFixture<WebmentionRow>({
   sourceUrl: 'https://sender.example/mentioning-post',
@@ -28,14 +28,16 @@ const mention = testFixture<WebmentionRow>({
 const target = { title: '目标文章标题', canonicalUrl: 'https://example.com/posts/target/' }
 
 function lastCall(): { subject: string; props: Record<string, unknown> } {
-  const calls = sendAdminNotification.mock.calls
+  const calls = notifySpy.mock.calls
   const [{ subject, element }] = calls[calls.length - 1]
   return { subject, props: assertRecord(element.props) }
 }
 
 describe('webmentions/email — sendNewWebmention', () => {
   it('maps the mention onto the admin-notification layout', async () => {
-    const result = await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()))
+    const result = await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()), {
+      notify: notifySpy,
+    })
 
     expect(result).toEqual({ ok: true })
     const { subject, props } = lastCall()
@@ -56,9 +58,9 @@ describe('webmentions/email — sendNewWebmention', () => {
   })
 
   it('renders through AdminNotificationEmail', async () => {
-    await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()))
+    await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()), { notify: notifySpy })
 
-    const calls = sendAdminNotification.mock.calls
+    const calls = notifySpy.mock.calls
     expect(calls[calls.length - 1][0].element.type).toBe(AdminNotificationEmail)
   })
 
@@ -67,6 +69,7 @@ describe('webmentions/email — sendNewWebmention', () => {
       { ...mention, title: null, authorName: null, summary: null },
       target,
       requireEmailEnv(requireBlogSettingsBundle()),
+      { notify: notifySpy },
     )
 
     const { props } = lastCall()
@@ -74,7 +77,10 @@ describe('webmentions/email — sendNewWebmention', () => {
   })
 
   it('marks the copy as an update re-review when `updated` is set', async () => {
-    await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()), { updated: true })
+    await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()), {
+      updated: true,
+      notify: notifySpy,
+    })
 
     const { subject, props } = lastCall()
     expect(subject).toBe('Webmention 内容已更新，等待重新审核')
@@ -91,7 +97,7 @@ describe('webmentions/email — site locale at send time', () => {
       siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, locale: 'en-US' },
     })
     try {
-      await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()))
+      await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()), { notify: notifySpy })
       const fresh = lastCall()
       expect(fresh.subject).toBe('New Webmention received')
       expect(fresh.props.title).toBe('New Webmention')
@@ -108,7 +114,10 @@ describe('webmentions/email — site locale at send time', () => {
       ])
       expect(fresh.props.cta).toEqual({ label: 'View source', href: 'https://sender.example/mentioning-post' })
 
-      await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()), { updated: true })
+      await sendNewWebmention(mention, target, requireEmailEnv(requireBlogSettingsBundle()), {
+        updated: true,
+        notify: notifySpy,
+      })
       const updated = lastCall()
       expect(updated.subject).toBe('Webmention content updated; awaiting re-review')
       expect(updated.props.title).toBe('Webmention updated')

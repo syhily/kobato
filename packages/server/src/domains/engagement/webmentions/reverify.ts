@@ -27,14 +27,19 @@ type VerifySuccess = { ok: true; meta: SourceMetadata; type: WebmentionType }
 type VerifyFailure = { ok: false; error: string; descriptor?: ErrorMessageDescriptor }
 type VerifyOutcome = VerifySuccess | VerifyFailure
 
-async function checkRow(db: Database, row: WebmentionRow, website: string): Promise<VerifyOutcome> {
+async function checkRow(
+  db: Database,
+  row: WebmentionRow,
+  website: string,
+  verify: typeof verifyWebmentionSource = verifyWebmentionSource,
+): Promise<VerifyOutcome> {
   const target = await resolveWebmentionTarget(db, row.targetUrl, website)
   if (target === null) {
     const descriptor = descriptorFor('webmentions.error.targetNotFound')
     return { ok: false, error: englishTextFor(descriptor), descriptor }
   }
   try {
-    const { meta, type } = await verifyWebmentionSource(row.sourceUrl, target.canonicalUrl)
+    const { meta, type } = await verify(row.sourceUrl, target.canonicalUrl)
     return { ok: true, meta, type }
   } catch (error) {
     if (!(error instanceof DomainError)) {
@@ -79,7 +84,12 @@ export async function runWebmentionReverifyBatch(db: Database, website: string):
   })
 }
 
-export async function reverifyWebmention(db: Database, id: string, website: string): Promise<WebmentionRow> {
+export async function reverifyWebmention(
+  db: Database,
+  id: string,
+  website: string,
+  verify?: typeof verifyWebmentionSource,
+): Promise<WebmentionRow> {
   const row = await findWebmentionById(db, idFromString(id))
   if (row === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('webmentions.error.notFound'))
@@ -87,7 +97,7 @@ export async function reverifyWebmention(db: Database, id: string, website: stri
   if (row.status === 'rejected') {
     throw new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.rejected'))
   }
-  const outcome = await checkRow(db, row, website)
+  const outcome = await checkRow(db, row, website, verify)
   if (!outcome.ok) {
     await applyWebmentionReverifyFailure(db, row.id, {
       lastError: outcome.error,

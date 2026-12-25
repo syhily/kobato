@@ -1,8 +1,7 @@
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { adminMusicRouter } from '@kobato/server/http/controllers/admin/music.controller'
+import { createAdminMusicRouter } from '@kobato/server/http/controllers/admin/music.controller'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
@@ -11,13 +10,7 @@ import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-const searchMusic = vi
-  .spyOn(await import('@kobato/server/domains/music/query'), 'searchMusic')
-  .mockImplementation(() => testFixture<never>(Promise.resolve({ results: [] })))
-const addMusic = vi
-  .spyOn(await import('@kobato/server/domains/music/mutate'), 'addMusic')
-  .mockImplementation(() => testFixture<never>(Promise.resolve(undefined)))
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mem = makeMemoryBackend()
 
@@ -27,6 +20,8 @@ beforeEach(async () => {
   setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
   vi.clearAllMocks()
+  searchMusicMock.mockResolvedValue({ results: [], hasMore: false })
+  addMusicMock.mockResolvedValue(musicStub)
   resetTaskQueues()
 })
 
@@ -85,6 +80,13 @@ const musicStub = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
+const searchMusicMock = vi.fn<typeof import('@kobato/server/domains/music/query').searchMusic>(async () => ({
+  results: [],
+  hasMore: false,
+}))
+const addMusicMock = vi.fn<typeof import('@kobato/server/domains/music/mutate').addMusic>(async () => musicStub)
+const adminMusicRouter = createAdminMusicRouter({ searchMusic: searchMusicMock, addMusic: addMusicMock })
+
 describe('adminMusicRouter.list', () => {
   it('returns seeded musics, total and hasMore', async () => {
     const seeded = await seedMusic({ name: 'Song' })
@@ -104,7 +106,7 @@ describe('adminMusicRouter.list', () => {
 
 describe('adminMusicRouter.search', () => {
   it('returns search results', async () => {
-    searchMusic.mockResolvedValueOnce({
+    searchMusicMock.mockResolvedValueOnce({
       results: [
         {
           source: 'netease' as const,
@@ -127,7 +129,7 @@ describe('adminMusicRouter.search', () => {
 
 describe('adminMusicRouter.add', () => {
   it('returns the added music', async () => {
-    addMusic.mockResolvedValueOnce(musicStub)
+    addMusicMock.mockResolvedValueOnce(musicStub)
     const ctx = makeAuthedCtx({ db })
     const res = await call(adminMusicRouter.add, { source: 'netease', sourceId: '12345' }, { context: ctx })
     expect(res.music.id).toBe('1')
@@ -207,9 +209,4 @@ describe('adminMusicRouter.delete', () => {
       code: 'NOT_FOUND',
     })
   })
-})
-
-afterAll(() => {
-  searchMusic.mockRestore()
-  addMusic.mockRestore()
 })

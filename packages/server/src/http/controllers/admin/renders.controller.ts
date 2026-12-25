@@ -15,32 +15,36 @@ interface RenderMathOutput {
 
 const impl = implementForAccess(adminRendersContract, 'admin')
 
-const math = impl.math.handler(async ({ input }): Promise<RenderMathOutput> => {
-  if (input.tex.trim() === '') {
-    return { mathml: '', error: null }
-  }
-  try {
-    const mathml = katex.renderToString(input.tex, { ...KATEX_OPTIONS, displayMode: input.display ?? false })
-    return { mathml, error: null }
-  } catch (err) {
-    return {
-      mathml: '',
-      error:
-        err instanceof Error
-          ? descriptorFor('admin.editor.math.renderFailedDetail', { message: err.message })
-          : descriptorFor('admin.editor.math.renderFailed'),
+export function createAdminRendersRouter(renderToString: typeof katex.renderToString = katex.renderToString) {
+  const math = impl.math.handler(async ({ input }): Promise<RenderMathOutput> => {
+    if (input.tex.trim() === '') {
+      return { mathml: '', error: null }
     }
-  }
-})
+    try {
+      const mathml = renderToString(input.tex, { ...KATEX_OPTIONS, displayMode: input.display ?? false })
+      return { mathml, error: null }
+    } catch (err) {
+      return {
+        mathml: '',
+        error:
+          err instanceof Error
+            ? descriptorFor('admin.editor.math.renderFailedDetail', { message: err.message })
+            : descriptorFor('admin.editor.math.renderFailed'),
+      }
+    }
+  })
 
-const reindexSearch = impl.reindexSearch.handler(async ({ input, context }) => {
-  const result = await reindexSearchBatch(context.db, input)
-  return result
-})
+  const reindexSearch = impl.reindexSearch.handler(async ({ input, context }) => {
+    const result = await reindexSearchBatch(context.db, input)
+    return result
+  })
 
-const reprojectBodies = impl.reprojectBodies.handler(async ({ input, context }) => {
-  const result = await reprojectBodyHtmlBatch(context.db, context.settings, input)
-  return result
-})
+  const reprojectBodies = impl.reprojectBodies.handler(async ({ input, context }) => {
+    const result = await reprojectBodyHtmlBatch(context.db, context.settings, input)
+    return result
+  })
 
-export const adminRendersRouter = impl.router({ math, reindexSearch, reprojectBodies })
+  return impl.router({ math, reindexSearch, reprojectBodies })
+}
+
+export const adminRendersRouter = createAdminRendersRouter()

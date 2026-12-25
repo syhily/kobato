@@ -8,11 +8,32 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { requestResource } from '@kobato/server/tests/utils/resource-http'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 
-const drawSpy = vi.spyOn(await import('@kobato/server/render/og/render'), 'drawOpenGraph')
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
+
+const drawnTitles: string[] = []
+const baseRuntime = getTestRuntime()
+const ogRuntime = {
+  ...baseRuntime,
+  integrations: {
+    ...baseRuntime.integrations,
+    publicResources: {
+      drawOpenGraph: async ({ title }: { title: string }) => {
+        drawnTitles.push(title)
+        const hue = Array.from(title).reduce((acc, ch) => (acc + ch.charCodeAt(0) * 37) % 360, 0)
+        const r = (hue * 3) % 255
+        const g = (hue * 7) % 255
+        const b = (hue * 11) % 255
+        return sharp({ create: { width: 32, height: 32, channels: 3, background: { r, g, b } } })
+          .png()
+          .toBuffer()
+      },
+    },
+  },
+}
 
 const coverPng = await sharp({ create: { width: 200, height: 200, channels: 3, background: { r: 32, g: 64, b: 128 } } })
   .png()
@@ -20,7 +41,11 @@ const coverPng = await sharp({ create: { width: 200, height: 200, channels: 3, b
 const coverDataUri = `data:image/png;base64,${coverPng.toString('base64')}`
 
 beforeEach(async () => {
-  drawSpy.mockClear()
+  drawnTitles.length = 0
+  const { wipeCache } = await import('@kobato/server/infra/cache/file-store')
+  const { wipeMemoryCache } = await import('@kobato/server/infra/cache/memory-store')
+  await wipeCache()
+  wipeMemoryCache()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await clearAllTables(db)
 })
@@ -79,7 +104,7 @@ async function seedPage(opts: { slug: string; title?: string; publishedAt?: Date
 }
 
 async function requestOg(slug: string) {
-  return requestResource(`/images/og/${encodeURIComponent(slug)}.png`, { db })
+  return requestResource(`/images/og/${encodeURIComponent(slug)}.png`, { db, runtime: ogRuntime })
 }
 
 async function ogBytes(response: Response): Promise<Uint8Array | null> {
@@ -96,7 +121,7 @@ describe('OG image slug resolution', () => {
     const bytes = await ogBytes(await requestOg('hello'))
     expect(bytes).not.toBeNull()
     expect(Array.from(bytes!.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
-    expect(drawSpy.mock.calls[0]?.[0]).toMatchObject({ title: 'Hello' })
+    expect(drawnTitles).toEqual(['Hello'])
   })
 
   it('answers an ok PNG when slug matches a public page', async () => {
@@ -105,13 +130,13 @@ describe('OG image slug resolution', () => {
     const bytes = await ogBytes(await requestOg('about'))
     expect(bytes).not.toBeNull()
     expect(Array.from(bytes!.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
-    expect(drawSpy.mock.calls[0]?.[0]).toMatchObject({ title: 'About' })
+    expect(drawnTitles).toEqual(['About'])
   })
 
   it('falls back when slug matches neither post nor page', async () => {
     const answer = await requestOg('nonexistent')
     expect(answer.status).toBe(302)
-    expect(drawSpy).not.toHaveBeenCalled()
+    expect(drawnTitles).toEqual([])
   })
 
   it('falls back when post is not public', async () => {
@@ -134,8 +159,8 @@ describe('OG image slug resolution', () => {
 
     const bytes = await ogBytes(await requestOg('collision'))
     expect(bytes).not.toBeNull()
-    expect(drawSpy).toHaveBeenCalledTimes(1)
-    expect(drawSpy.mock.calls[0]?.[0]).toMatchObject({ title: 'Hello' })
+    expect(drawnTitles).toHaveLength(1)
+    expect(drawnTitles).toEqual(['Hello'])
   })
 
   it('falls back for an empty slug', async () => {

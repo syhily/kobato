@@ -1,24 +1,29 @@
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const publicUrlMock = await import('@kobato/server/infra/storage/public-url')
-vi.spyOn(publicUrlMock, 'resolveAssetUrl').mockImplementation(
-  (_settings: unknown, path: string) => `https://cdn.example.com/${path}`,
-)
-const safeResolveAssetUrl = vi
-  .spyOn(publicUrlMock, 'safeResolveAssetUrl')
-  .mockImplementation((_settings: unknown, path: string) => `https://cdn.example.com/${path}`)
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const { DEFAULT_MUSIC_COVER_URL, getMusicMetaForPlayer, getPublicMusicMetasByIds } =
   await import('@kobato/server/domains/music/query')
 
 const db = getTestDb()
 
+const cdnSettings = {
+  ...TEST_BLOG_SETTINGS_BUNDLE,
+  siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: 'https://cdn.example.com' },
+  assets: {
+    ...TEST_BLOG_SETTINGS_BUNDLE.assets!,
+    asset: { scheme: 'https' as const, host: 'cdn.example.com' },
+  },
+}
+
+const failingPaths = new Set<string>()
+const resolveAssetUrl = (_settings: unknown, path: string) =>
+  failingPaths.has(path) ? null : `https://cdn.example.com/${path}`
+
 beforeEach(async () => {
+  failingPaths.clear()
   await clearAllTables(db)
-  vi.clearAllMocks()
-  safeResolveAssetUrl.mockImplementation((_settings: unknown, path: string) => `https://cdn.example.com/${path}`)
 })
 
 async function seedMusic(overrides: Partial<typeof music.$inferInsert> = {}) {
@@ -51,37 +56,33 @@ describe('music/services/read — getMusicMetaForPlayer', () => {
     expect(await getMusicMetaForPlayer(db, 'unknown')).toBeNull()
   })
 
-  it('maps the row with both storage URLs built', async () => {
+  it('maps the row with real asset URLs built from settings', async () => {
     await seedMusic()
-    const meta = await getMusicMetaForPlayer(db, 'p1')
+    const meta = await getMusicMetaForPlayer(db, 'p1', cdnSettings)
     expect(meta).toEqual({
       id: 'p1',
       name: 'Song',
       artist: 'Artist',
       album: 'Album',
-      url: 'https://cdn.example.com/musics/a.mp3',
-      pic: 'https://cdn.example.com/musics/c.jpg',
+      url: 'https://cdn.example.com/storage/musics/a.mp3',
+      pic: 'https://cdn.example.com/storage/musics/c.jpg',
       lyric: '',
     })
   })
 
   it('falls back to the default cover when the cover URL is unbuildable', async () => {
     await seedMusic()
-    safeResolveAssetUrl.mockImplementation((_s: unknown, path: string) =>
-      path === 'musics/c.jpg' ? null : `https://cdn.example.com/${path}`,
-    )
-    const meta = await getMusicMetaForPlayer(db, 'p1')
+    failingPaths.add('musics/c.jpg')
+    const meta = await getMusicMetaForPlayer(db, 'p1', cdnSettings, resolveAssetUrl)
     expect(meta).not.toBeNull()
     expect(meta!.pic).toBe(DEFAULT_MUSIC_COVER_URL)
     expect(meta!.url).toBe('https://cdn.example.com/musics/a.mp3')
   })
 
-  it('returns null when the audio URL is unbuildable (unplayable ≠ coverless)', async () => {
+  it('returns null when the audio URL is unbuildable (unplayable != coverless)', async () => {
     await seedMusic()
-    safeResolveAssetUrl.mockImplementation((_s: unknown, path: string) =>
-      path === 'musics/a.mp3' ? null : `https://cdn.example.com/${path}`,
-    )
-    expect(await getMusicMetaForPlayer(db, 'p1')).toBeNull()
+    failingPaths.add('musics/a.mp3')
+    expect(await getMusicMetaForPlayer(db, 'p1', cdnSettings, resolveAssetUrl)).toBeNull()
   })
 })
 
@@ -99,28 +100,21 @@ describe('music/services/read — getPublicMusicMetasByIds', () => {
       audioStoragePath: 'musics/a2.mp3',
       coverStoragePath: 'musics/c2.jpg',
     })
-    const metas = await getPublicMusicMetasByIds(db, ['p1', 'p2', 'missing'])
+    const metas = await getPublicMusicMetasByIds(db, ['p1', 'p2', 'missing'], cdnSettings)
     expect([...metas.keys()]).toEqual(['p1', 'p2'])
     expect(metas.get('p2')?.name).toBe('Two')
   })
 
   it('keeps a coverless track playable with the default cover', async () => {
     await seedMusic()
-    safeResolveAssetUrl.mockImplementation((_s: unknown, path: string) =>
-      path === 'musics/c.jpg' ? null : `https://cdn.example.com/${path}`,
-    )
-    const metas = await getPublicMusicMetasByIds(db, ['p1'])
+    failingPaths.add('musics/c.jpg')
+    const metas = await getPublicMusicMetasByIds(db, ['p1'], cdnSettings, resolveAssetUrl)
     expect(metas.get('p1')?.pic).toBe(DEFAULT_MUSIC_COVER_URL)
   })
 
   it('drops entries whose audio URL is unbuildable', async () => {
     await seedMusic()
-    safeResolveAssetUrl.mockReturnValue(null)
-    const metas = await getPublicMusicMetasByIds(db, ['p1'])
+    const metas = await getPublicMusicMetasByIds(db, ['p1'], null, () => null)
     expect(metas.size).toBe(0)
   })
-})
-
-afterAll(() => {
-  vi.restoreAllMocks()
 })

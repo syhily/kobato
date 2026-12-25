@@ -222,8 +222,13 @@ describe('trace runtime lifecycle — stop cleanup isolation', () => {
 describe('trace runtime lifecycle — startup rollback', () => {
   it('rolls back every resource when the SQLite subscriber throws, and can restart', async () => {
     const monitor = fakeMonitor()
-    const reader = new TestMetricReader()
-    const readerShutdown = vi.spyOn(reader, 'shutdown')
+    let shutdownCalls = 0
+    class CountingShutdownReader extends TestMetricReader {
+      protected override async onShutdown(): Promise<void> {
+        shutdownCalls += 1
+      }
+    }
+    const reader = new CountingShutdownReader()
     const hookBaseline = getLifecycleContainer().hooks.length
 
     const handle = await startTraceRuntime({
@@ -247,7 +252,7 @@ describe('trace runtime lifecycle — startup rollback', () => {
     expect(isTraceActive()).toBe(false)
     expect(isSqliteQueryTraceSubscribed()).toBe(false)
     expect(monitor.disable).toHaveBeenCalledTimes(1)
-    expect(readerShutdown).toHaveBeenCalled()
+    expect(shutdownCalls).toBeGreaterThanOrEqual(1)
     expect(getLifecycleContainer().hooks).toHaveLength(hookBaseline)
 
     await handle.shutdown()
@@ -267,8 +272,13 @@ describe('trace runtime lifecycle — startup rollback', () => {
 
   it('unregisters a hook registered before a throwing registration and cleans the rest', async () => {
     const monitor = fakeMonitor()
-    const reader = new TestMetricReader()
-    const readerShutdown = vi.spyOn(reader, 'shutdown')
+    let shutdownCalls = 0
+    class CountingShutdownReader extends TestMetricReader {
+      protected override async onShutdown(): Promise<void> {
+        shutdownCalls += 1
+      }
+    }
+    const reader = new CountingShutdownReader()
     const hookBaseline = getLifecycleContainer().hooks.length
 
     const handle = await startTraceRuntime({
@@ -295,7 +305,7 @@ describe('trace runtime lifecycle — startup rollback', () => {
     expect(isTraceActive()).toBe(false)
     expect(isSqliteQueryTraceSubscribed()).toBe(false)
     expect(monitor.disable).toHaveBeenCalledTimes(1)
-    expect(readerShutdown).toHaveBeenCalled()
+    expect(shutdownCalls).toBeGreaterThanOrEqual(1)
     expect(getLifecycleContainer().hooks).toHaveLength(hookBaseline)
 
     const restarted = await startTraceRuntime({

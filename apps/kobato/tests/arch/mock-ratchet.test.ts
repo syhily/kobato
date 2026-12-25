@@ -47,7 +47,7 @@ const INTERNAL_MOCK_BASELINE: Record<string, number> = {
   'packages/server/tests/unit/server/infra/image/process-worker.test.ts': 1,
 }
 const MODULE_SPY_BASELINE: Record<string, number> = {
-  'apps/kobato/tests/arch/workspace-stub-seam.test.ts': 6,
+  'apps/kobato/tests/arch/workspace-stub-seam.test.ts': 4,
   'apps/kobato/tests/snaps/ui/audit/audit-branches.test.tsx': 1,
   'apps/kobato/tests/snaps/ui/images/images-branches.test.tsx': 1,
   'apps/kobato/tests/snaps/ui/music/music-detail-branches.test.tsx': 3,
@@ -92,24 +92,23 @@ const MODULE_SPY_BASELINE: Record<string, number> = {
   'packages/inkling/tests/unit/hooks/useCardMenu.test.tsx': 4,
   'packages/inkling/tests/unit/hooks/useCardWriter.test.ts': 1,
   'packages/inkling/tests/unit/hooks/useDropTarget.test.tsx': 1,
-  'packages/inkling/tests/unit/hooks/useFloatingPanel.test.tsx': 3,
+  'packages/inkling/tests/unit/hooks/useFloatingPanel.test.tsx': 2,
   'packages/inkling/tests/unit/hooks/useGalleryReorder.test.ts': 1,
   'packages/inkling/tests/unit/hooks/useHeaderBackgroundImage.test.ts': 1,
   'packages/inkling/tests/unit/hooks/useMediaCardUpload.test.tsx': 1,
   'packages/inkling/tests/unit/hooks/usePinturaEditor.test.ts': 1,
-  'packages/inkling/tests/unit/hooks/usePreviewLease.test.tsx': 2,
   'packages/inkling/tests/unit/hooks/useSlashCardMenuTrigger.test.tsx': 1,
-  'packages/inkling/tests/unit/nodes/AudioNodeComponent.test.tsx': 4,
+  'packages/inkling/tests/unit/nodes/AudioNodeComponent.test.tsx': 2,
   'packages/inkling/tests/unit/nodes/ButtonNodeComponent.test.tsx': 1,
   'packages/inkling/tests/unit/nodes/CalloutNodeComponent.test.tsx': 1,
   'packages/inkling/tests/unit/nodes/CodeBlockNodeComponent.test.tsx': 1,
   'packages/inkling/tests/unit/nodes/FileNodeComponent.test.tsx': 2,
-  'packages/inkling/tests/unit/nodes/GalleryNodeComponent.test.tsx': 3,
+  'packages/inkling/tests/unit/nodes/GalleryNodeComponent.test.tsx': 1,
   'packages/inkling/tests/unit/nodes/HeaderNodeComponent.test.tsx': 1,
   'packages/inkling/tests/unit/nodes/HtmlNodeComponent.test.tsx': 1,
-  'packages/inkling/tests/unit/nodes/ImageNodeComponent.test.tsx': 3,
+  'packages/inkling/tests/unit/nodes/ImageNodeComponent.test.tsx': 1,
   'packages/inkling/tests/unit/nodes/ToggleNodeComponent.test.tsx': 1,
-  'packages/inkling/tests/unit/nodes/VideoNodeComponent.test.tsx': 4,
+  'packages/inkling/tests/unit/nodes/VideoNodeComponent.test.tsx': 3,
   'packages/inkling/tests/unit/plugins/CardInsertPlugin.test.ts': 3,
   'packages/inkling/tests/unit/plugins/DragDropReorderPlugin.test.tsx': 2,
   'packages/inkling/tests/unit/plugins/EmojiPickerPlugin.test.tsx': 2,
@@ -126,6 +125,7 @@ const MODULE_SPY_BASELINE: Record<string, number> = {
   'packages/inkling/tests/unit/plugins/behaviour/card-menu-trigger.test.ts': 4,
   'packages/inkling/tests/unit/plugins/behaviour/clipboard-protocol.test.tsx': 1,
   'packages/inkling/tests/unit/plugins/behaviour/footnotes.test.ts': 1,
+  'packages/inkling/tests/unit/plugins/behaviour/image-lifecycle.test.ts': 2,
   'packages/inkling/tests/unit/plugins/behaviour/link-editing.test.ts': 1,
   'packages/inkling/tests/unit/plugins/behaviour/register-click-and-cut.test.ts': 1,
   'packages/inkling/tests/unit/plugins/behaviour/register-keyboard-navigation.test.ts': 2,
@@ -134,52 +134,18 @@ const MODULE_SPY_BASELINE: Record<string, number> = {
   'packages/inkling/tests/unit/plugins/behaviour/word-counter.test.ts': 2,
   'packages/inkling/tests/unit/utils/collaboration.test.ts': 1,
   'packages/inkling/tests/unit/utils/draggable-utils.test.ts': 1,
-  'packages/inkling/tests/unit/utils/preview-lease.test.ts': 4,
-  'packages/inkling/tests/unit/utils/upload-intent-audio.test.ts': 2,
+  'packages/inkling/tests/unit/utils/upload-intent-audio.test.ts': 1,
   'packages/inkling/tests/unit/utils/upload-intent-gallery.test.ts': 1,
   'packages/inkling/tests/unit/utils/upload-intent-header-background.test.ts': 1,
-  'packages/inkling/tests/unit/utils/upload-intent-image.test.ts': 2,
+  'packages/inkling/tests/unit/utils/upload-intent-image.test.ts': 1,
   'packages/inkling/tests/unit/utils/upload-intent-video.test.ts': 1,
-  'packages/inkling/tests/unit/utils/upload-intent.test.ts': 2,
   'packages/sdk/tests/unit/browser/use-notifications.test.ts': 1,
   'packages/sdk/tests/web/resumable-upload-store.test.ts': 3,
-  'packages/server/tests/it/server/domains/audit/archive.test.ts': 2,
-  'packages/server/tests/it/server/domains/backup/backup.test.ts': 1,
-  'packages/server/tests/it/server/domains/engagement/comments/comments-page-data.test.ts': 4,
-  'packages/server/tests/it/server/domains/media/fonts/render.test.ts': 1,
-  'packages/server/tests/it/server/domains/media/storage/s3-migration.test.ts': 1,
-  'packages/server/tests/it/server/domains/music/read.test.ts': 1,
-  'packages/server/tests/it/server/domains/music/services-and-providers.test.ts': 8,
-  'packages/server/tests/it/server/domains/notifications/email.test.ts': 1,
-  'packages/server/tests/it/server/domains/publishing/descriptor-and-services.test.ts': 1,
-  'packages/server/tests/it/server/domains/publishing/descriptor-mutations.test.ts': 4,
-  'packages/server/tests/it/server/domains/publishing/lifecycle.test.ts': 3,
-  'packages/server/tests/it/server/domains/publishing/services.test.ts': 1,
-  'packages/server/tests/it/server/http/controllers/admin/backup.test.ts': 3,
-  'packages/server/tests/it/server/http/controllers/admin/images.test.ts': 2,
-  'packages/server/tests/it/server/http/controllers/admin/renders.test.ts': 1,
-  'packages/server/tests/it/server/http/controllers/avatar.test.ts': 3,
-  'packages/server/tests/it/server/http/controllers/backup-download.test.ts': 2,
-  'packages/server/tests/it/server/http/controllers/feeds.controller.test.ts': 1,
-  'packages/server/tests/it/server/http/controllers/sitemap.controller.test.ts': 1,
-  'packages/server/tests/it/server/http/listing-etag.test.ts': 1,
-  'packages/server/tests/it/server/http/log-correlation.test.ts': 1,
-  'packages/server/tests/it/server/render/og/images-og-lookup.test.ts': 1,
-  'packages/server/tests/unit/server/domains/backup/restore-completion.test.ts': 3,
-  'packages/server/tests/unit/server/domains/media/branding/storage.test.ts': 2,
-  'packages/server/tests/unit/server/domains/settings/section-changes.test.ts': 1,
-  'packages/server/tests/unit/server/http/middlewares/request-context.test.ts': 2,
-  'packages/server/tests/unit/server/infra/config.test.ts': 12,
-  'packages/server/tests/unit/server/infra/logger/sink.test.ts': 1,
-  'packages/server/tests/unit/server/infra/trace/logs-runtime.test.ts': 1,
-  'packages/server/tests/unit/server/infra/trace/metrics.test.ts': 2,
-  'packages/server/tests/unit/server/infra/trace/runtime-lifecycle.test.ts': 2,
-  'packages/server/tests/unit/server/infra/trace/sqlite.test.ts': 2,
-  'packages/server/tests/unit/utils/lazy-app-accessors.test.ts': 3,
 }
 const REACT_ROUTER_MOCK_FILES: ReadonlySet<string> = new Set([
   'apps/kobato/tests/snaps/routes/admin/library/branding.test.tsx',
   'apps/kobato/tests/snaps/ui/auth/forms.test.tsx',
+  'apps/kobato/tests/snaps/ui/branding/branding.test.tsx',
   'apps/kobato/tests/snaps/ui/settings/forms.test.tsx',
   'apps/kobato/tests/snaps/ui/settings/medium-complexity.test.tsx',
   'apps/kobato/tests/snaps/ui/settings/storage/storage-cards.test.tsx',
@@ -207,8 +173,8 @@ const TEST_GLOBS_ROOTS = ['apps', 'packages', 'tools']
 const INTERNAL_MOCK_RE = /vi\.mock\(\s*['"]@kobato\//g
 const REACT_ROUTER_MOCK_RE = /vi\.mock\(\s*['"]react-router['"]/g
 const SONNER_MOCK_RE = /vi\.mock\(\s*['"]sonner['"]/g
-const MODULE_SPY_RE = /vi\.spyOn\(\s*([^,\n]+),\s*['"][A-Za-z_$][\w$]*['"]/g
-const EXTERNAL_SPY_TARGETS = new Set([
+const MODULE_SPY_RE = /\bvi\s*\.\s*spyOn\s*\(\s*([^,]+),/g
+const EXTERNAL_SPY_TARGET_PREFIXES = [
   'globalThis',
   'console',
   'process',
@@ -220,7 +186,7 @@ const EXTERNAL_SPY_TARGETS = new Set([
   'performance',
   'AbortSignal',
   'navigator',
-])
+]
 
 function countMatches(source: string, re: RegExp): number {
   return source.match(re)?.length ?? 0
@@ -234,7 +200,7 @@ export function countModuleSpies(source: string): number {
   let count = 0
   for (const match of source.matchAll(MODULE_SPY_RE)) {
     const target = match[1].trim()
-    if (!EXTERNAL_SPY_TARGETS.has(target)) {
+    if (!EXTERNAL_SPY_TARGET_PREFIXES.some((prefix) => target === prefix || target.startsWith(`${prefix}.`))) {
       count += 1
     }
   }
@@ -261,6 +227,8 @@ describe('test isolation — internal mock ratchet (may only decrease, never inc
     expect(countModuleSpies("vi.spyOn(fooModule, 'bar')")).toBe(1)
     expect(countModuleSpies("vi.spyOn(await import('@kobato/server/x'), 'run')")).toBe(1)
     expect(countModuleSpies("vi.spyOn(globalThis, 'fetch')")).toBe(0)
+    expect(countModuleSpies("vi\n  .spyOn(\n    fooModule,\n    'bar',\n  )")).toBe(1)
+    expect(countModuleSpies("vi.spyOn(process.stdout, 'write')")).toBe(0)
   })
 
   it('internal @kobato module vi.mock calls stay within the pinned file/count baseline and never spread', () => {

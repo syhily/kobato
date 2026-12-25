@@ -4,7 +4,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
-import { trackPageView } from '@kobato/server/domains/analytics/track'
+import { trackPageView as trackPageViewImpl } from '@kobato/server/domains/analytics/track'
 
 interface PublicReadPayload<T> {
   readonly etag: string | null
@@ -12,20 +12,25 @@ interface PublicReadPayload<T> {
   readonly payload: T
 }
 
+export type PublicReadTracker = typeof trackPageViewImpl
+
 export function servePublicRead<T>(
   context: HandlerContext,
   ifNoneMatch: string | undefined,
   load: () => Promise<PublicReadPayload<T>>,
+  trackPageView?: PublicReadTracker,
 ): Promise<ContentNotModifiedSignal | T>
 export function servePublicRead<T>(
   context: HandlerContext,
   ifNoneMatch: string | undefined,
   load: () => Promise<ContentRedirectSignal | PublicReadPayload<T>>,
+  trackPageView?: PublicReadTracker,
 ): Promise<ContentRedirectSignal | ContentNotModifiedSignal | T>
 export async function servePublicRead<T>(
   context: HandlerContext,
   ifNoneMatch: string | undefined,
   load: () => Promise<ContentRedirectSignal | PublicReadPayload<T>>,
+  trackPageView: PublicReadTracker = trackPageViewImpl,
 ): Promise<ContentRedirectSignal | ContentNotModifiedSignal | T> {
   const loaded = await load()
   if (isContentRedirectSignal(loaded)) {

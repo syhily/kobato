@@ -27,8 +27,9 @@ import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import z from 'zod'
 
 const rpcResultSchema2 = z.looseObject({
@@ -54,12 +55,12 @@ const rpcResultSchema5 = z.looseObject({
 })
 
 const runtimeMock = {
-  startTraceRuntime: vi
-    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
-    .mockImplementation(async () => testFixture<never>({ shutdown: async () => undefined })),
-  stopTraceRuntime: vi
-    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
-    .mockImplementation(async () => undefined),
+  startTraceRuntime: vi.fn(async () => ({
+    started: true,
+    shutdown: vi.fn(async () => undefined),
+    forceFlush: vi.fn(async () => undefined),
+  })),
+  stopTraceRuntime: vi.fn(async () => undefined),
 }
 
 vi.mock('node:dns/promises', () => ({
@@ -67,11 +68,6 @@ vi.mock('node:dns/promises', () => ({
 }))
 
 const db: Database = getTestDb()
-
-afterAll(() => {
-  runtimeMock.startTraceRuntime.mockRestore()
-  runtimeMock.stopTraceRuntime.mockRestore()
-})
 
 const SITE: ObservabilitySettingsSlice = {
   enabled: true,
@@ -168,6 +164,11 @@ async function storedObservability(): Promise<{
 }
 
 beforeEach(async () => {
+  getTestRuntime().integrations.observability = {
+    startTraceRuntime: runtimeMock.startTraceRuntime,
+    stopTraceRuntime: runtimeMock.stopTraceRuntime,
+    syncObservabilityRetention: async () => undefined,
+  }
   await clearAllTables(db)
   resetBlogSettingsForTests()
   resetObservabilityRuntime()

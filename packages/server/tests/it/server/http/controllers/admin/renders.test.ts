@@ -2,7 +2,9 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { content, postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { adminRendersRouter } from '@kobato/server/http/controllers/admin/renders.controller'
+import { createAdminRendersRouter } from '@kobato/server/http/controllers/admin/renders.controller'
+
+const adminRendersRouter = createAdminRendersRouter()
 import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -10,8 +12,7 @@ import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/le
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import katex from 'katex'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 
@@ -87,10 +88,10 @@ describe('adminRendersRouter.math', () => {
   it('uses the typed render-failed descriptor for a non-Error throw', async () => {
     const ctx = makeAuthedCtx({ db })
     const nonError: unknown = { reason: 'katex blew up without an Error' }
-    vi.spyOn(katex, 'renderToString').mockImplementationOnce(() => {
+    const nonErrorRouter = createAdminRendersRouter(() => {
       throw nonError
     })
-    const res = await call(adminRendersRouter.math, { tex: 'x^2' }, { context: ctx })
+    const res = await call(nonErrorRouter.math, { tex: 'x^2' }, { context: ctx })
     expect(res.error).toEqual({
       messageKey: 'admin.editor.math.renderFailed',
     })

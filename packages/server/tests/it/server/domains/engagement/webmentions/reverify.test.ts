@@ -18,7 +18,7 @@ import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 const mockFetch = installFetch()
 
@@ -331,24 +331,19 @@ describe('integration / manual re-verification (admin)', () => {
   it('answers an unexpected verification error through the typed descriptor and keeps the raw detail on the row', async () => {
     await seedLivePost()
     const id = await seedMention({ status: 'hidden', verificationStatus: 'failed', lastError: 'old error' })
-    const receive = await import('@kobato/server/domains/engagement/webmentions/receive')
-    const verifySource = vi
-      .spyOn(receive, 'verifyWebmentionSource')
-      .mockRejectedValueOnce(new TypeError('unexpected boom'))
-    try {
-      await expect(
-        reverifyWebmention(
-          db,
-          id.toString(),
-          requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
-        ),
-      ).rejects.toMatchObject({
-        code: 'BAD_REQUEST',
-        descriptor: { messageKey: 'webmentions.error.verifyFailed' },
-      })
-    } finally {
-      verifySource.mockRestore()
-    }
+    await expect(
+      reverifyWebmention(
+        db,
+        id.toString(),
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+        async () => {
+          throw new TypeError('unexpected boom')
+        },
+      ),
+    ).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+      descriptor: { messageKey: 'webmentions.error.verifyFailed' },
+    })
 
     const row = await rowOf(id)
     expect(row.lastError).toBe('unexpected boom')

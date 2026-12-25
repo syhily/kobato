@@ -46,6 +46,7 @@ export async function receiveWebmention(
   input: WebmentionReceiveInput,
   website: string,
   settings: BlogSettingsBundle | null,
+  effects: { sendNewWebmention?: typeof sendNewWebmention } = {},
 ): Promise<ReceiveWebmentionResult> {
   const env = emailEnvFromSettings(settings)
   const target = await resolveWebmentionTargetOrThrow(db, input.target, website)
@@ -71,7 +72,7 @@ export async function receiveWebmention(
   if (outcome !== 'updated') {
     if (env !== null) {
       fireAndForgetNotify(
-        sendNewWebmention(row, target, env, { updated: outcome === 'demoted' }),
+        (effects.sendNewWebmention ?? sendNewWebmention)(row, target, env, { updated: outcome === 'demoted' }),
         log,
         'new webmention',
       )

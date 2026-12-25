@@ -17,7 +17,7 @@ import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const mem = makeMemoryBackend()
 const db = getTestDb()
@@ -110,10 +110,17 @@ describe('backup service — storage_path validation (a restored DB can forge it
   it('refuses to stream a row whose path is not a backup key, without opening the object', async () => {
     await mem.backend.put({ key: ASSET_KEY, body: Buffer.from('asset-bytes'), contentType: 'image/jpeg' })
     await insertBackup(db, { timestamp: TIMESTAMP, storagePath: ASSET_KEY, storageDriver: 's3', byteSize: 11 })
-    const getStreamSpy = vi.spyOn(mem.backend, 'getStream')
+    let opened = false
+    setStorageBackend('s3', {
+      ...mem.backend,
+      getStream: async (key: string) => {
+        opened = true
+        return mem.backend.getStream(key)
+      },
+    })
 
     await expect(getBackupStream(db, TIMESTAMP, getTestRuntime())).rejects.toMatchObject({ status: 400 })
-    expect(getStreamSpy).not.toHaveBeenCalled()
+    expect(opened).toBe(false)
   })
 
   it('delete drops the forged row but never deletes the object it names', async () => {

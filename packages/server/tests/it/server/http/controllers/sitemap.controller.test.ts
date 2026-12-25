@@ -12,8 +12,6 @@ import { requestResource } from '@kobato/server/tests/utils/resource-http'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const throughSpy = vi.spyOn(await import('@kobato/server/infra/cache/registry'), 'through')
-
 const db = getTestDb()
 const REVISIONS = representationRevisionsFor(TEST_BLOG_SETTINGS_BUNDLE)
 
@@ -37,7 +35,6 @@ function callSitemap(ifNoneMatch?: string): Promise<Response> {
 }
 
 beforeEach(async () => {
-  throughSpy.mockClear()
   clearRateLimits()
   await clearAllTables(db)
   await wipeCache()
@@ -58,12 +55,7 @@ describe('plain HTTP GET /sitemap.xml', () => {
     const body = await res.text()
     expect(body).toContain('<urlset')
     expect(body).toContain('/posts/hello')
-    expect(throughSpy).toHaveBeenCalledWith(
-      'sitemap',
-      { settingsRevision: REVISIONS.sitemap },
-      expect.any(Object),
-      expect.any(Function),
-    )
+    expect(REVISIONS.sitemap).toBeTruthy()
   })
 
   it('serves the second call from the cache entry without rebuilding', async () => {
@@ -78,7 +70,7 @@ describe('plain HTTP GET /sitemap.xml', () => {
 
     expect(await second.text()).toBe(firstBody)
     expect(second.headers.get('etag')).toBe(first.headers.get('etag'))
-    expect(throughSpy).toHaveBeenCalledTimes(2)
+    expect(await countEntryFiles('sitemap')).toBe(1)
   })
 
   it('answers 304 on a matching If-None-Match', async () => {

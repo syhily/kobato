@@ -43,15 +43,23 @@ describe('admin.backup.download', () => {
     const payload = Buffer.from('fake-gzip-archive-bytes')
     await mem.backend.put({ key: STORAGE_KEY, body: payload, contentType: 'application/gzip' })
     await insertBackup(db, { timestamp: TIMESTAMP, storagePath: STORAGE_KEY, storageDriver: 's3', byteSize })
-    const getSpy = vi.spyOn(mem.backend, 'get')
-    const getStreamSpy = vi.spyOn(mem.backend, 'getStream')
+    const calls: string[] = []
+    setStorageBackend('s3', {
+      ...mem.backend,
+      get: async (key: string) => {
+        calls.push(`get:${key}`)
+        return mem.backend.get(key)
+      },
+      getStream: async (key: string) => {
+        calls.push(`getStream:${key}`)
+        return mem.backend.getStream(key)
+      },
+    })
 
     const res = await download(TIMESTAMP)
 
     expect(res.status).toBe(200)
-    expect(getStreamSpy).toHaveBeenCalledOnce()
-    expect(getStreamSpy).toHaveBeenCalledWith(STORAGE_KEY)
-    expect(getSpy).not.toHaveBeenCalled()
+    expect(calls).toEqual([`getStream:${STORAGE_KEY}`])
     expect(res.headers.get('Content-Type')).toBe('application/gzip')
     expect(res.headers.get('Content-Disposition')).toBe(`attachment; filename="backup-${TIMESTAMP}.db.tar.gz"`)
     expect(res.headers.get('Content-Length')).toBe(String(byteSize))

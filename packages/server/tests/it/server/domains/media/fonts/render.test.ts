@@ -3,10 +3,9 @@ import { font } from '@kobato/db/sqlite/schema/font'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { countingDatabaseOf } from '@kobato/server/tests/utils/counting-database'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const findFontsByIds = vi.spyOn(await import('@kobato/db/sqlite/operations/system/font'), 'findFontRowsByIds')
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const { resolveFontsForRender } = await import('@kobato/server/domains/media/fonts/render')
 
@@ -53,7 +52,6 @@ function seedSettings(website: string | null = 'https://site.example.com') {
 }
 
 beforeEach(async () => {
-  findFontsByIds.mockClear()
   seedSettings()
   await clearAllTables(db)
 })
@@ -91,9 +89,10 @@ describe('resolveFontsForRender — cssKey consumption', () => {
 
 describe('resolveFontsForRender — slot resolution', () => {
   it('returns EMPTY without touching the db when no slot references a font', async () => {
-    const resolved = await resolveFontsForRender(db, settings([]), true, getBlogSettingsBundleSync())
+    const { db: counting, queries } = countingDatabaseOf()
+    const resolved = await resolveFontsForRender(counting, settings([]), true, getBlogSettingsBundleSync())
     expect(resolved).toEqual({ global: [], post: [], code: [] })
-    expect(findFontsByIds).not.toHaveBeenCalled()
+    expect(queries).toEqual([])
   })
 
   it('drops stale ids that no longer resolve to a row', async () => {
@@ -109,8 +108,4 @@ describe('resolveFontsForRender — slot resolution', () => {
     const on = await resolveFontsForRender(db, settings([], ['font-1']), true)
     expect(on.post).toHaveLength(1)
   })
-})
-
-afterAll(() => {
-  findFontsByIds.mockRestore()
 })

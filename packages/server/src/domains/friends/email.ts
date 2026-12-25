@@ -7,7 +7,11 @@ import { sendAdminNotification } from '@kobato/server/infra/email/admin-notifica
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { createElement } from 'react'
 
-export async function sendNewFriendApplication(friend: FriendRow, env: EmailEnv): Promise<SendResult> {
+export async function sendNewFriendApplication(
+  friend: FriendRow,
+  env: EmailEnv,
+  notify: typeof sendAdminNotification = sendAdminNotification,
+): Promise<SendResult> {
   const { site, t } = env
   const rows: AdminNotificationRow[] = [
     { label: t.format('email.friendApplication.rowWebsite'), value: friend.website },
@@ -17,7 +21,7 @@ export async function sendNewFriendApplication(friend: FriendRow, env: EmailEnv)
       : []),
     ...(friend.rssUrl !== null ? [{ label: t.format('email.friendApplication.rowRss'), value: friend.rssUrl }] : []),
   ]
-  return sendAdminNotification({
+  return notify({
     env,
     subject: t.format('email.friendApplication.subjectSuffix'),
     element: createElement(AdminNotificationEmail, {
