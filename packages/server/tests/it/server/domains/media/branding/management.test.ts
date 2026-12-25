@@ -12,10 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mem = makeMemoryBackend()
 
-const generateFaviconPackMock = vi.hoisted(() => vi.fn())
-vi.mock('@kobato/server/domains/media/branding/generate', () => ({
-  generateFaviconPack: generateFaviconPackMock,
-}))
+const generateFaviconPackMock = vi.fn()
 
 const { uploadBrandingAsset, clearBrandingAsset } = await import('@kobato/server/domains/media/branding/management')
 
@@ -72,7 +69,7 @@ afterEach(() => {
 
 describe('uploadBrandingAsset', () => {
   it('uploads a single binary slot and writes an ObjectRef to the settings row', async () => {
-    const ref = await uploadBrandingAsset(db, 'appleTouchIcon', PNG_BYTES, getTestRuntime())
+    const ref = await uploadBrandingAsset(db, 'appleTouchIcon', PNG_BYTES, getTestRuntime(), generateFaviconPackMock)
 
     expect(ref.contentType).toBe('image/png')
     expect(ref.etag).toMatch(/^[a-f0-9]{64}$/)
@@ -88,7 +85,7 @@ describe('uploadBrandingAsset', () => {
   })
 
   it('regenerates and uploads the full favicon pack on faviconSvg upload', async () => {
-    await uploadBrandingAsset(db, 'faviconSvg', SVG_BYTES, getTestRuntime())
+    await uploadBrandingAsset(db, 'faviconSvg', SVG_BYTES, getTestRuntime(), generateFaviconPackMock)
 
     expect(generateFaviconPackMock).toHaveBeenCalledTimes(1)
     expect([...mem.store.keys()].sort()).toEqual(
@@ -111,7 +108,9 @@ describe('uploadBrandingAsset', () => {
   it('rolls back backend puts and skips the settings write when the pack regen fails', async () => {
     generateFaviconPackMock.mockRejectedValue(new Error('sharp failed'))
 
-    await expect(uploadBrandingAsset(db, 'faviconSvg', SVG_BYTES, getTestRuntime())).rejects.toThrow('sharp failed')
+    await expect(
+      uploadBrandingAsset(db, 'faviconSvg', SVG_BYTES, getTestRuntime(), generateFaviconPackMock),
+    ).rejects.toThrow('sharp failed')
 
     expect(mem.deletedKeys).toContain('branding/favicon.svg')
     expect(mem.store.has('branding/favicon.svg')).toBe(false)
@@ -119,13 +118,17 @@ describe('uploadBrandingAsset', () => {
   })
 
   it('rejects mismatched content for a binary slot', async () => {
-    await expect(uploadBrandingAsset(db, 'faviconIco', PNG_BYTES, getTestRuntime())).rejects.toThrow(/image\/x-icon/)
+    await expect(
+      uploadBrandingAsset(db, 'faviconIco', PNG_BYTES, getTestRuntime(), generateFaviconPackMock),
+    ).rejects.toThrow(/image\/x-icon/)
     expect(mem.store.size).toBe(0)
   })
 
   it('rejects an SVG that contains a script tag', async () => {
     const hostile = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', 'utf8')
-    await expect(uploadBrandingAsset(db, 'logoSvg', hostile, getTestRuntime())).rejects.toMatchObject({
+    await expect(
+      uploadBrandingAsset(db, 'logoSvg', hostile, getTestRuntime(), generateFaviconPackMock),
+    ).rejects.toMatchObject({
       descriptor: { messageKey: 'assets.error.svgScript' },
     })
     expect(mem.store.size).toBe(0)

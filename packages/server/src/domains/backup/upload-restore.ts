@@ -1,5 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { StagedBackup } from '@kobato/server/domains/backup/restore'
+import type { RestoreWorkflowPorts } from '@kobato/server/infra/runtime'
 
 import {
   claimEncryptedUploadForDecrypt,
@@ -13,7 +14,11 @@ import {
   restoreFromStagedBackup,
   stageBackup,
 } from '@kobato/server/domains/backup/restore'
-import { withRestoreClaim } from '@kobato/server/domains/backup/restore-machine'
+import {
+  consumeRestoreJobReport,
+  peekRestoreJobPhase,
+  withRestoreClaim,
+} from '@kobato/server/domains/backup/restore-machine'
 import {
   beginStagingProgress,
   endStagingProgress,
@@ -200,4 +205,13 @@ export async function decryptParkedUploadAndRestore(
       releaseEncryptedUpload(token)
     }
   }
+}
+
+export const defaultRestoreWorkflowPorts: RestoreWorkflowPorts = {
+  peekRestoreJobPhase: () => peekRestoreJobPhase(),
+  consumeRestoreJobReport: () => consumeRestoreJobReport(),
+  stageUploadedBackup: (file, options) => stageUploadedBackup(file, options),
+  startRestoreFromStaged: (staged, fileName, options) => startRestoreFromStaged(staged, fileName, options),
+  restoreSetupUploadedBackup: (staged, fileName, afterReopen) =>
+    restoreSetupUploadedBackup(staged, fileName, afterReopen),
 }

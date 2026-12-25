@@ -17,11 +17,7 @@ import {
   restoreFromStagedBackup,
   stageBackup,
 } from '@kobato/server/domains/backup/restore'
-import {
-  consumeRestoreJobReport,
-  peekRestoreJobPhase,
-  withRestoreClaim,
-} from '@kobato/server/domains/backup/restore-machine'
+import { consumeRestoreJobReport, withRestoreClaim } from '@kobato/server/domains/backup/restore-machine'
 import {
   beginStagingProgress,
   endStagingProgress,
@@ -30,8 +26,7 @@ import {
 } from '@kobato/server/domains/backup/restore-progress'
 import {
   decryptParkedUploadAndRestore,
-  stageUploadedBackup,
-  startRestoreFromStaged,
+  defaultRestoreWorkflowPorts,
 } from '@kobato/server/domains/backup/upload-restore'
 import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
@@ -70,8 +65,8 @@ function assertValidBackupKey(key: string): void {
   }
 }
 
-function assertRestoreNotRunning(): void {
-  const phase = peekRestoreJobPhase().phase
+function assertRestoreNotRunning(ports: typeof defaultRestoreWorkflowPorts): void {
+  const phase = ports.peekRestoreJobPhase().phase
   if (phase === 'draining' || phase === 'restoring') {
     throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
   }
@@ -191,19 +186,23 @@ const uploadRestoreDecrypt = decryptImpl.uploadRestoreDecrypt.handler(async ({ i
 })
 
 const uploadRestore = uploadImpl.uploadRestore.handler(async ({ input, context, signal }) => {
-  assertRestoreNotRunning()
+  const restorePorts = context.runtime.integrations.restore ?? defaultRestoreWorkflowPorts
+  assertRestoreNotRunning(restorePorts)
   const { staged, fileName } = await claimStagedUpload(
     context,
     { id: input.uploadId, scope: 'admin', kind: 'backup', ownerKey: context.viewer.id, signal },
     async (claimed) => {
       const file = await claimedFile(claimed)
-      return { staged: await stageUploadedBackup(file, { allowAnalyticsOnly: true }), fileName: claimed.fileName }
+      return {
+        staged: await restorePorts.stageUploadedBackup(file, { allowAnalyticsOnly: true }),
+        fileName: claimed.fileName,
+      }
     },
   )
   if ('encrypted' in staged) {
     return staged
   }
-  const outcome = await startRestoreFromStaged(staged, fileName, {
+  const outcome = await restorePorts.startRestoreFromStaged(staged, fileName, {
     afterReopen: recordRestoredAudit(context),
   })
   if (outcome === 'busy') {

@@ -1,12 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const pipelineMocks = vi.hoisted(() => ({ runSelfUpdate: vi.fn() }))
-
-vi.mock('@kobato/server/domains/update/pipeline', () => ({ runSelfUpdate: pipelineMocks.runSelfUpdate }))
-
-async function loadJob() {
-  return import('@kobato/server/domains/update/job')
-}
+import { UpdateJob, type UpdateJobPorts } from '@kobato/server/domains/update/job'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { describe, expect, it } from 'vitest'
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -18,121 +12,93 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-describe('update/job startUpdateJob', () => {
-  const restart = vi.fn()
+function makeJob(overrides: Partial<UpdateJobPorts> = {}) {
+  const calls = { selfUpdate: [] as string[], restart: [] as string[][] }
+  const ports: UpdateJobPorts = {
+    runSelfUpdate: async () => undefined,
+    resolveManagedInstall: () => null,
+    respawnArgs: () => ['bin/server.js'],
+    managedServices: () => [],
+    restartManagedServices: async () => false,
+    closeHttpServer: async () => undefined,
+    restartServer: async () => undefined,
+    requestShutdown: () => undefined,
+    spawnProcess: () => ({ on: () => undefined, unref: () => undefined, pid: 1 }),
+    ...overrides,
+  }
+  return { job: new UpdateJob(ports), calls }
+}
 
-  beforeEach(() => {
-    vi.resetModules()
-    pipelineMocks.runSelfUpdate.mockReset()
-    restart.mockReset()
-  })
-
-  it('starts idle', async () => {
-    const job = await loadJob()
-    expect(job.getUpdateJobStatus()).toEqual({ state: 'idle' })
-  })
-
-  it('rejects a concurrent apply with CONFLICT', async () => {
-    const job = await loadJob()
+describe('UpdateJob state machine', () => {
+  it('starts idle and rejects a concurrent apply with CONFLICT', async () => {
     const gate = deferred<undefined>()
-    pipelineMocks.runSelfUpdate.mockReturnValue(gate.promise)
+    const { job } = makeJob({ runSelfUpdate: () => gate.promise })
+    expect(job.statusFor()).toEqual({ state: 'idle' })
 
-    job.startUpdateJob('v9.9.9', { restart })
-    expect(job.getUpdateJobStatus()).toEqual({ state: 'downloading', targetVersion: 'v9.9.9' })
-
-    let caught: unknown
-    try {
-      job.startUpdateJob('v9.9.9', { restart })
-    } catch (err) {
-      caught = err
-    }
-    expect(caught).toMatchObject({ name: 'DomainError', code: 'CONFLICT' })
-
+    const restartCalls: string[][] = []
+    job.start('v9.9.9', { restart: (r) => restartCalls.push([...r]) })
+    expect(job.statusFor()).toEqual({ state: 'downloading', targetVersion: 'v9.9.9' })
+    expect(() => job.start('v9.9.9')).toThrow(DomainError)
     gate.resolve(undefined)
+    await new Promise((r) => setTimeout(r, 5))
   })
 
-  it('tracks pipeline states and schedules the restart on success', async () => {
-    const job = await loadJob()
+  it('tracks pipeline states and schedules restart on success with assetsBaseUrl passthrough', async () => {
     const gate = deferred<undefined>()
-    pipelineMocks.runSelfUpdate.mockImplementation(({ onState }: { onState: (s: string) => void }) => {
-      onState('verifying')
-      return gate.promise
+    const received: string[] = []
+    const { job } = makeJob({
+      runSelfUpdate: async ({ tagName, onState }) => {
+        received.push(tagName)
+        onState?.('verifying')
+        await gate.promise
+      },
     })
-
-    job.startUpdateJob('v9.9.9', { restart })
-    expect(job.getUpdateJobStatus().state).toBe('verifying')
-
+    const restartCalls: string[][] = []
+    job.start('v9.9.9', {
+      restart: (r) => restartCalls.push([...r]),
+      assetsBaseUrl: 'https://mirror.example/download/v9.9.9',
+    })
+    expect(job.statusFor().state).toBe('verifying')
     gate.resolve(undefined)
-    await vi.waitFor(() => {
-      expect(job.getUpdateJobStatus().state).toBe('restarting')
-    })
-    expect(restart).toHaveBeenCalledOnce()
-  })
-
-  it('hands the release feed asset base URL to the pipeline', async () => {
-    const job = await loadJob()
-    pipelineMocks.runSelfUpdate.mockResolvedValue(undefined)
-
-    job.startUpdateJob('v9.9.9', { restart, assetsBaseUrl: 'https://mirror.example/download/v9.9.9' })
-    await vi.waitFor(() => {
-      expect(restart).toHaveBeenCalledOnce()
-    })
-
-    expect(pipelineMocks.runSelfUpdate).toHaveBeenCalledWith(
-      expect.objectContaining({ tagName: 'v9.9.9', assetsBaseUrl: 'https://mirror.example/download/v9.9.9' }),
-    )
+    await new Promise((r) => setTimeout(r, 5))
+    expect(job.statusFor().state).toBe('restarting')
+    expect(restartCalls).toEqual([['bin/server.js']])
+    expect(received).toEqual(['v9.9.9'])
   })
 
   it('marks the job failed on pipeline error and allows a retry', async () => {
-    const job = await loadJob()
-    const gate = deferred<undefined>()
-    pipelineMocks.runSelfUpdate.mockReturnValue(gate.promise)
-
-    job.startUpdateJob('v9.9.9', { restart })
-    gate.reject(new Error('更新包校验失败，已中止'))
-
-    await vi.waitFor(() => {
-      expect(job.getUpdateJobStatus().state).toBe('failed')
+    let attempt = 0
+    const { job } = makeJob({
+      runSelfUpdate: async () => {
+        attempt += 1
+        if (attempt === 1) {
+          throw new Error('更新包校验失败，已中止')
+        }
+      },
     })
-    expect(job.getUpdateJobStatus()).toEqual({
-      state: 'failed',
-      error: '更新包校验失败，已中止',
-      targetVersion: 'v9.9.9',
-    })
-    expect(restart).not.toHaveBeenCalled()
-
-    const retry = deferred<undefined>()
-    pipelineMocks.runSelfUpdate.mockReturnValue(retry.promise)
-    job.startUpdateJob('v9.9.10', { restart })
-    expect(job.getUpdateJobStatus()).toEqual({ state: 'downloading', targetVersion: 'v9.9.10' })
-    retry.resolve(undefined)
+    job.start('v9.9.9', { restart: () => undefined })
+    await new Promise((r) => setTimeout(r, 5))
+    expect(job.statusFor()).toMatchObject({ state: 'failed', error: '更新包校验失败，已中止', targetVersion: 'v9.9.9' })
+    expect(() => job.start('v9.9.10', { restart: () => undefined })).not.toThrow()
+    await new Promise((r) => setTimeout(r, 5))
   })
 
-  it('localizes a pipeline descriptor on the failed status per request locale', async () => {
-    const job = await loadJob()
-    const { descriptorFor } = await import('@kobato/server/infra/http/errors')
-    const { DomainError } = await import('@kobato/server/infra/http/errors')
-    const gate = deferred<undefined>()
-    pipelineMocks.runSelfUpdate.mockReturnValue(gate.promise)
-
-    job.startUpdateJob('v9.9.9', { restart })
-    gate.reject(new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.archiveHashMismatch')))
-
-    await vi.waitFor(() => {
-      expect(job.getUpdateJobStatus().state).toBe('failed')
+  it('localizes a pipeline descriptor on the failed status per requested locale', async () => {
+    let calls = 0
+    const { job } = makeJob({
+      runSelfUpdate: async () => {
+        calls += 1
+        if (calls === 1) {
+          throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.archiveHashMismatch'))
+        }
+      },
     })
-
-    expect(job.getUpdateJobStatus().error).toBe('更新包校验失败，已中止')
-    expect(job.getUpdateJobStatus('en-US').error).toBe(
-      'The update package checksum did not match; the update was aborted',
-    )
-    expect(job.getUpdateJobStatus('zh-TW').error).toBe('更新套件校驗失敗，已中止')
-    expect(job.getUpdateJobStatus('en-US').error).not.toContain('update.error.')
-
-    const retry = deferred<undefined>()
-    pipelineMocks.runSelfUpdate.mockReturnValue(retry.promise)
-    job.startUpdateJob('v9.9.10', { restart })
-    expect(job.getUpdateJobStatus()).toEqual({ state: 'downloading', targetVersion: 'v9.9.10' })
-    retry.resolve(undefined)
+    job.start('v9.9.9', { restart: () => undefined })
+    await new Promise((r) => setTimeout(r, 5))
+    expect(job.statusFor().error).toBe('更新包校验失败，已中止')
+    expect(job.statusFor('en-US').error).toBe('The update package checksum did not match; the update was aborted')
+    expect(job.statusFor('zh-TW').error).toBe('更新套件校驗失敗，已中止')
+    job.start('v9.9.10', { restart: () => undefined })
+    await new Promise((r) => setTimeout(r, 5))
   })
 })

@@ -51,6 +51,45 @@ export interface AppRuntime {
 export type SectionChangeHandler = () => void | Promise<void>
 export type SectionChangeTable = Readonly<Partial<Record<SettingsSection, SectionChangeHandler>>>
 
+export interface OgWarmTarget {
+  slug: string
+  title: string
+  summary: string
+  cover: string
+}
+
+export interface StagedBackupDescriptor {
+  dir: string
+  content: string | null
+  analytics: string | null
+  config: string | null
+}
+
+export interface RestoreClaimJobLike {
+  restoreFn: () => Promise<unknown>
+  afterReopenFn?: (db: Database) => Promise<void>
+  onFailureFn?: () => void
+}
+
+export interface RestoreWorkflowPorts {
+  peekRestoreJobPhase: () => { phase: string }
+  consumeRestoreJobReport: () => unknown
+  stageUploadedBackup: (
+    file: File,
+    options: { allowAnalyticsOnly: boolean; password?: string; parkEncrypted?: boolean },
+  ) => Promise<StagedBackupDescriptor | { encrypted: true; token: string }>
+  startRestoreFromStaged: (
+    staged: StagedBackupDescriptor,
+    fileName: string,
+    options: { withAnalytics?: boolean; afterReopen?: (db: Database, fileName: string) => Promise<void> | void },
+  ) => Promise<'started' | 'busy'>
+  restoreSetupUploadedBackup: (
+    staged: StagedBackupDescriptor,
+    fileName: string,
+    afterReopen: (db: Database) => Promise<void> | void,
+  ) => Promise<{ accepted: true }>
+}
+
 export interface AppRuntimeIntegrations {
   backup: {
     snapshotAnalyticsTo: (stagingPath: string) => Promise<boolean>
@@ -63,6 +102,8 @@ export interface AppRuntimeIntegrations {
   }
   jobFailureNotice: (notice: { taskKey: string; error: string | null }) => void
   sectionChanges?: SectionChangeTable
+  warmContent?: (og: OgWarmTarget) => void
+  restore?: RestoreWorkflowPorts
 }
 
 export interface AppRuntimeOptions {
@@ -144,6 +185,8 @@ export function createAppRuntime(options: AppRuntimeOptions): AppRuntime {
       },
       jobFailureNotice: options.integrations?.jobFailureNotice ?? (() => undefined),
       sectionChanges: options.integrations?.sectionChanges,
+      restore: options.integrations?.restore,
+      warmContent: options.integrations?.warmContent,
     },
   }
   return runtime

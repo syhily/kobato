@@ -28,8 +28,8 @@ import {
   decideEmailGate,
 } from '@kobato/server/domains/engagement/comments/policy'
 import { findEntityTargetByKey } from '@kobato/server/domains/publishing/query'
-import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
-import { requireEmailEnv } from '@kobato/server/infra/email/env'
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
+import { requireEmailEnv, type EmailEnv } from '@kobato/server/infra/email/env'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createHash } from 'node:crypto'
@@ -158,18 +158,30 @@ async function notifyCommentCreated(
   info: CommentAndUser,
   target: EntityTarget,
   settings: BlogSettingsBundle | null,
+  transport?: EmailEnv['transport'],
 ): Promise<void> {
+  const resolveTransport = transport ?? getActiveRuntime()?.mail.resolveTransport
+  const sends: Promise<unknown>[] = []
   if (info.email !== requireBlogSettingsSection('siteIdentity', settings).author.email) {
-    fireAndForgetNotify(sendNewComment(db, info, target, requireEmailEnv(settings)), log, 'new comment')
+    sends.push(
+      sendNewComment(db, info, target, requireEmailEnv(settings, resolveTransport)).catch((error: unknown) => {
+        log.error('Failed to send new comment notification email', { error })
+      }),
+    )
   }
   if (info.rid !== 0) {
     const source = await findCommentWithSourceUser(db, idFromString(info.rid))
     if (source) {
-      void sendNewReply(db, source.user, source.comment, info, target, requireEmailEnv(settings)).catch((error) => {
-        log.error('failed to send new reply email', { error })
-      })
+      sends.push(
+        sendNewReply(db, source.user, source.comment, info, target, requireEmailEnv(settings, resolveTransport)).catch(
+          (error: unknown) => {
+            log.error('failed to send new reply email', { error })
+          },
+        ),
+      )
     }
   }
+  await Promise.all(sends)
 }
 
 export async function createComment(
@@ -179,9 +191,10 @@ export async function createComment(
   clientAddress: string,
   session: BlogSession,
   settings: BlogSettingsBundle | null,
+  transport?: EmailEnv['transport'],
 ): Promise<CommentAndUser> {
   const sub = await validateSubmission(db, commentReq, facts, clientAddress, session)
   const info = await persistComment(db, commentReq, sub, facts.userAgent, clientAddress)
-  await notifyCommentCreated(db, info, sub.target, settings)
+  await notifyCommentCreated(db, info, sub.target, settings, transport)
   return info
 }

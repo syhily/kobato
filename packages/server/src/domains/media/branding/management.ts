@@ -32,6 +32,7 @@ export async function uploadBrandingAsset(
   slot: BrandingSlot,
   buffer: Buffer,
   runtime: AppRuntime,
+  faviconPackFn: typeof generateFaviconPack = generateFaviconPack,
 ): Promise<BrandingObjectRef> {
   ensureMatchesSlot(slot, buffer)
   const { driver } = runtime.storage.activeBackend()
@@ -41,7 +42,7 @@ export async function uploadBrandingAsset(
     uploaded.push(slot)
 
     if (slot === 'faviconSvg') {
-      const pack = await generateFaviconPack(buffer.toString('utf8'))
+      const pack = await faviconPackFn(buffer.toString('utf8'))
       const refs: Partial<Record<BinarySlot, BrandingObjectRef>> = {}
       for (const derived of FAVICON_DERIVED_SLOTS) {
         refs[derived] = await putBrandingObject(derived, pack[derived], runtime)

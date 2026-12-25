@@ -79,10 +79,6 @@ export const BOOT_STEPS: readonly BootStep[] = [
     run: (ctx) => hydrateBlogSettings(ctx.db),
   },
   {
-    name: 'render-warmup',
-    run: loadContentRenderWarmup,
-  },
-  {
     name: 'observability-runtime',
     run: () => syncObservabilityRuntime(getBlogSettingsBundleSync()),
   },
@@ -147,10 +143,6 @@ export const BOOT_STEPS: readonly BootStep[] = [
 
 const RESTART_REPLAY_STEP_NAMES = ['job-registry', 'observability-runtime', 'observability-retention'] as const
 
-async function loadContentRenderWarmup(): Promise<void> {
-  await import('@kobato/server/render/warmup/content-cache')
-}
-
 export const RESTART_REPLAY_STEPS: readonly RestartReplayStep[] = [
   ...RESTART_REPLAY_STEP_NAMES.map((name) => {
     const step = BOOT_STEPS.find((candidate) => candidate.name === name)
@@ -168,7 +160,6 @@ export const RESTART_REPLAY_STEPS: readonly RestartReplayStep[] = [
 export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env>> {
   installProcessLifecycleListeners()
   await bootDatabase()
-  await loadContentRenderWarmup()
 
   const app = createKobatoApp({
     mount: options.mount,

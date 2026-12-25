@@ -57,7 +57,6 @@ const RENDER_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   ],
   'og/assets.ts': ['domains/media/branding/routes'],
   'seo/listing-seo.ts': ['domains/publishing/model'],
-  'warmup/content-cache.ts': ['domains/publishing/render-warmup', 'domains/publishing/types'],
 }
 
 const ALLOWED_CROSS_DOMAIN_IMPORTS: Record<string, readonly string[]> = {

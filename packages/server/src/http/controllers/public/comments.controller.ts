@@ -61,6 +61,7 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
     clientAddress,
     session,
     context.settings,
+    context.runtime.mail.resolveTransport,
   )
   recordAuditEventFromContext(context, {
     action: 'comment_created',

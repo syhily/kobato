@@ -18,7 +18,16 @@ const log = getLogger('lexical.prerender')
 type MathNodeView = Extract<LexicalNodeJson, { type: 'math' | 'math-inline' }>
 type CodeblockNodeView = Extract<LexicalNodeJson, { type: 'codeblock' }>
 
-export async function prerenderLexicalEditorState(state: LexicalEditorState): Promise<LexicalEditorState> {
+export interface LexicalPrerenderPorts {
+  renderMath?: (tex: string, options: { displayMode: boolean }) => string
+  loadHighlighter?: () => Promise<Awaited<ReturnType<typeof createShikiHighlighter>>>
+  supportedLanguages?: ReadonlySet<string>
+}
+
+export async function prerenderLexicalEditorState(
+  state: LexicalEditorState,
+  ports: LexicalPrerenderPorts = {},
+): Promise<LexicalEditorState> {
   const mathBlocks: MathNodeView[] = []
   const mathInlines: MathNodeView[] = []
   const codeblocks: CodeblockNodeView[] = []
@@ -47,21 +56,25 @@ export async function prerenderLexicalEditorState(state: LexicalEditorState): Pr
     return state
   }
 
-  runKatexPasses(mathBlocks, mathInlines)
-  await runShikiPasses(codeblocks)
+  runKatexPasses(mathBlocks, mathInlines, ports.renderMath)
+  await runShikiPasses(codeblocks, ports.loadHighlighter, ports.supportedLanguages ?? SHIKI_SUPPORTED_LANGUAGES)
 
   return state
 }
 
 const getShikiHighlighter = createPromiseMemo(() => createShikiHighlighter())
 
-async function runShikiPasses(blocks: CodeblockNodeView[]): Promise<void> {
+async function runShikiPasses(
+  blocks: CodeblockNodeView[],
+  loadHighlighter: LexicalPrerenderPorts['loadHighlighter'],
+  supportedLanguages: ReadonlySet<string>,
+): Promise<void> {
   if (blocks.length === 0) {
     return
   }
   let highlighter: Awaited<ReturnType<typeof createShikiHighlighter>>
   try {
-    highlighter = await getShikiHighlighter()
+    highlighter = await (loadHighlighter ?? getShikiHighlighter)()
   } catch {
     return
   }
@@ -69,7 +82,7 @@ async function runShikiPasses(blocks: CodeblockNodeView[]): Promise<void> {
     blocks.map(async (block) => {
       try {
         block.highlightedHtml = highlighter.codeToHtml(block.code, {
-          lang: block.language !== '' && SHIKI_SUPPORTED_LANGUAGES.has(block.language) ? block.language : 'text',
+          lang: block.language !== '' && supportedLanguages.has(block.language) ? block.language : 'text',
           themes: SHIKI_THEMES,
           defaultColor: false,
           transformers: shikiTransformers(),
@@ -81,20 +94,28 @@ async function runShikiPasses(blocks: CodeblockNodeView[]): Promise<void> {
   )
 }
 
-function runKatexPasses(blocks: MathNodeView[], inlines: MathNodeView[]): void {
+function runKatexPasses(
+  blocks: MathNodeView[],
+  inlines: MathNodeView[],
+  renderMath?: LexicalPrerenderPorts['renderMath'],
+): void {
   if (blocks.length === 0 && inlines.length === 0) {
     return
   }
   for (const node of blocks) {
     try {
-      node.mathml = katex.renderToString(node.tex, { ...KATEX_OPTIONS, displayMode: true })
+      node.mathml = renderMath
+        ? renderMath(node.tex, { displayMode: true })
+        : katex.renderToString(node.tex, { ...KATEX_OPTIONS, displayMode: true })
     } catch (err) {
       log.warn('katex block render failed', { error: String(err) })
     }
   }
   for (const node of inlines) {
     try {
-      node.mathml = katex.renderToString(node.tex, { ...KATEX_OPTIONS, displayMode: false })
+      node.mathml = renderMath
+        ? renderMath(node.tex, { displayMode: false })
+        : katex.renderToString(node.tex, { ...KATEX_OPTIONS, displayMode: false })
     } catch (err) {
       log.warn('katex inline render failed', { error: String(err) })
     }

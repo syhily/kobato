@@ -11,29 +11,43 @@ import {
   SESSION_MAX_AGE,
 } from '@kobato/server/domains/identity/session-storage'
 import { serverConfig } from '@kobato/server/infra/config'
-import { drizzle } from 'drizzle-orm/node-sqlite'
+import { getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { sql } from 'drizzle-orm'
 import { createCookie, createSessionStorage, type Cookie } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
-const rows = vi.hoisted(() => new Map<string, { data: unknown; expires: Date | undefined }>())
+const mockDb = getTestDb()
 
-vi.mock('@kobato/db/sqlite/operations/identity/session', () => ({
-  readLiveSessionData: async (_db: unknown, id: string) => {
-    const row = rows.get(id)
-    if (!row || (row.expires !== undefined && row.expires.getTime() <= Date.now())) {
-      return null
+const rows = {
+  set(id: string, value: { data: unknown; expires: Date | undefined }) {
+    const expiresAt = value.expires ?? new Date(Date.now() + 60_000)
+    const dataStr = JSON.stringify(value.data)
+    mockDb.run(
+      sql`INSERT INTO session (id, data, expires_at) VALUES (${id}, ${dataStr}, ${expiresAt.getTime()}) ON CONFLICT(id) DO UPDATE SET data = ${dataStr}, expires_at = ${expiresAt.getTime()}`,
+    )
+  },
+  get(id: string) {
+    const r = mockDb.get<{ data: string; expires_at: number }>(
+      sql`SELECT data, expires_at FROM session WHERE id = ${id}`,
+    )
+    if (!r) {
+      return undefined
     }
-    return row.data
+    return { data: testFixture<unknown>(JSON.parse(r.data)), expires: new Date(r.expires_at) }
   },
-  upsertSession: async (_db: unknown, values: { id: string; data: unknown; expiresAt: Date }) => {
-    rows.set(values.id, { data: values.data, expires: values.expiresAt })
+  has(id: string) {
+    return this.get(id) !== undefined
   },
-  deleteSessionById: async (_db: unknown, id: string) => {
-    rows.delete(id)
+  delete(id: string) {
+    mockDb.run(sql`DELETE FROM session WHERE id = ${id}`)
   },
-}))
-
-const mockDb = drizzle.mock()
+  keys(): string[] {
+    return mockDb.all<{ id: string }>(sql`SELECT id FROM session`).map((r) => r.id)
+  },
+  clear() {
+    mockDb.run(sql`DELETE FROM session`)
+  },
+}
 
 beforeEach(() => {
   rows.clear()

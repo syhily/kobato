@@ -5,14 +5,17 @@ import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/document/headless/artifacts'
 import { DomainError, descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/errors'
-import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
+import { prerenderLexicalEditorState, type LexicalPrerenderPorts } from '@kobato/server/infra/lexical/lexical-prerender'
 import z from 'zod'
 
-export async function canonicalizeLexicalEditorState(input: unknown): Promise<LexicalEditorState> {
+export async function canonicalizeLexicalEditorState(
+  input: unknown,
+  ports?: LexicalPrerenderPorts,
+): Promise<LexicalEditorState> {
   try {
     const state = lexicalEditorStateSchema.parse(input)
     stripServerFilledFields(state)
-    await prerenderLexicalEditorState(state)
+    await prerenderLexicalEditorState(state, ports)
     return state
   } catch (error) {
     throw new DomainError('BAD_REQUEST', descriptorFor('content.error.invalidBody'), extractZodIssues(error))

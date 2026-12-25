@@ -20,9 +20,10 @@ export function createKobatoApp(options: KobatoAppOptions = {}): Hono<Env> {
   return app
 }
 
-export function listenKobato(app: Hono<Env>): ServerType {
+export function listenKobato(app: Hono<Env>, options: { port?: number } = {}): ServerType {
   return listenHono({
     app,
+    port: options.port,
     onListening: (info) => {
       root.info({ port: info.port }, '🚀 Backend server started')
       root.info({ url: `http://127.0.0.1:${info.port}` }, '🌍 Local server URL')

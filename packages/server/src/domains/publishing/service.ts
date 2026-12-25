@@ -1,11 +1,17 @@
-import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
+import type { OgWarmTarget } from '@kobato/server/infra/runtime'
 
-import { warmContentRenderCaches } from '@kobato/server/domains/publishing/render-warmup'
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { bumpCounter, clear } from '@kobato/server/infra/cache/registry'
 
 type ContentInvalidationEvent = { entity: 'post' } | { entity: 'page' } | { entity: 'category' } | { entity: 'tag' }
 
-export function invalidateContent(event: ContentInvalidationEvent, og?: OgWarmTarget | null): void {
+export type ContentWarmupFn = (og: OgWarmTarget) => void
+
+export function invalidateContent(
+  event: ContentInvalidationEvent,
+  og?: OgWarmTarget | null,
+  warmup?: ContentWarmupFn,
+): void {
   switch (event.entity) {
     case 'post':
       clear('feed')
@@ -24,5 +30,5 @@ export function invalidateContent(event: ContentInvalidationEvent, og?: OgWarmTa
   if (og === undefined || og === null) {
     return
   }
-  warmContentRenderCaches(og)
+  ;(warmup ?? getActiveRuntime()?.integrations.warmContent)?.(og)
 }

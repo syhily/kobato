@@ -11,12 +11,9 @@ import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/se
 import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
-import '@kobato/server/domains/publishing/render-warmup'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import '@kobato/server/render/warmup/content-cache'
 
-const warmMock = vi.spyOn(await import('@kobato/server/domains/publishing/render-warmup'), 'warmContentRenderCaches')
-const invalidateMock = vi.spyOn(await import('@kobato/server/domains/publishing/service'), 'invalidateContent')
+const warmCalls: Array<{ slug: string; title: string; summary: string; cover: string }> = []
 
 const ADMIN_ACTOR = adminActor()
 
@@ -30,9 +27,15 @@ const coverPng = await sharp({ create: { width: 200, height: 200, channels: 3, b
   .toBuffer()
 const coverDataUri = `data:image/png;base64,${coverPng.toString('base64')}`
 
+import { warmContentCaches } from '@kobato/server/render/warmup/content-cache'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
+
 beforeEach(async () => {
-  warmMock.mockClear()
-  invalidateMock.mockClear()
+  warmCalls.length = 0
+  getTestRuntime().integrations.warmContent = (target) => {
+    warmCalls.push(target)
+    warmContentCaches(target, getBlogSettingsBundleSync())
+  }
   await clearAllTables(db)
 })
 
@@ -76,7 +79,7 @@ describe('render cache warmup on content publish/update', () => {
     )
     expect(result.status).toBe('saved')
 
-    expect(warmMock.mock.calls.at(-1)?.[0]).toMatchObject({
+    expect(warmCalls.at(-1)).toMatchObject({
       slug: 'hello-world',
       title: 'Hello World',
       summary: '',
@@ -113,8 +116,6 @@ describe('render cache warmup on content publish/update', () => {
       'publish',
       ADMIN_ACTOR,
     )
-    warmMock.mockClear()
-    invalidateMock.mockClear()
 
     await saveEntityMeta({
       kind: 'post',
@@ -124,13 +125,7 @@ describe('render cache warmup on content publish/update', () => {
       actor: ADMIN_ACTOR,
       settings: getBlogSettingsBundleSync(),
     })
-    expect(invalidateMock).toHaveBeenCalledWith(
-      { entity: 'post' },
-      expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
-    )
-    expect(warmMock).toHaveBeenCalledWith(
-      expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
-    )
+    expect(warmCalls.at(-1)).toMatchObject({ slug: 'live-post-renamed', title: 'Live Post Renamed' })
 
     await deleteEntityMeta({
       kind: 'post',
@@ -139,8 +134,7 @@ describe('render cache warmup on content publish/update', () => {
       actor: ADMIN_ACTOR,
       settings: getBlogSettingsBundleSync(),
     })
-    warmMock.mockClear()
-    invalidateMock.mockClear()
+    warmCalls.length = 0
     await saveEntityMeta({
       kind: 'post',
       db: db,
@@ -149,8 +143,7 @@ describe('render cache warmup on content publish/update', () => {
       actor: ADMIN_ACTOR,
       settings: getBlogSettingsBundleSync(),
     })
-    expect(invalidateMock).toHaveBeenCalledWith({ entity: 'post' }, null)
-    expect(warmMock).not.toHaveBeenCalled()
+    expect(warmCalls).toEqual([])
   })
 
   it('warms after a page publish with the site-description summary fallback', async () => {
@@ -178,7 +171,7 @@ describe('render cache warmup on content publish/update', () => {
     )
     expect(result.status).toBe('saved')
 
-    expect(warmMock.mock.calls.at(-1)?.[0]).toMatchObject({
+    expect(warmCalls.at(-1)).toMatchObject({
       slug: 'about',
       title: 'About',
       summary: '诗与梦想的远方',
@@ -210,7 +203,7 @@ describe('render cache warmup on content publish/update', () => {
       ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
-    expect(warmMock).toHaveBeenCalled()
+    expect(warmCalls.length).toBeGreaterThan(0)
   })
 })
 
@@ -222,7 +215,7 @@ describe('category OG warmup', () => {
       getBlogSettingsBundleSync(),
     )
 
-    expect(warmMock.mock.calls.at(-1)?.[0]).toMatchObject({
+    expect(warmCalls.at(-1)).toMatchObject({
       slug: 'cat-tech-notes',
       title: 'Tech Notes',
       summary: '诗与梦想的远方',
@@ -242,7 +235,6 @@ describe('category OG warmup', () => {
       { name: 'Old Cat', cover: coverDataUri, description: 'old summary' },
       getBlogSettingsBundleSync(),
     )
-    warmMock.mockClear()
 
     await upsertAdminCategory(
       db,
@@ -255,7 +247,7 @@ describe('category OG warmup', () => {
       getBlogSettingsBundleSync(),
     )
 
-    expect(warmMock.mock.calls.at(-1)?.[0]).toMatchObject({
+    expect(warmCalls.at(-1)).toMatchObject({
       slug: 'cat-new-cat',
       title: 'New Cat',
       summary: 'new summary',

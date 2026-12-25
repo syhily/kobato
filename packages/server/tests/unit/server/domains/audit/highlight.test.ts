@@ -1,63 +1,45 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
+import { highlightAuditLogDetails } from '@kobato/server/domains/audit/highlight'
+import { SHIKI_THEMES, type createShikiHighlighter } from '@kobato/server/infra/lexical/shiki'
+import { describe, expect, it, vi } from 'vitest'
 
-const codeToHtmlMock = vi.fn<() => string>()
-const createHighlighterMock = vi.fn(() =>
-  Promise.resolve({
-    codeToHtml: codeToHtmlMock,
-  }),
-)
+type HighlighterInstance = Awaited<ReturnType<typeof createShikiHighlighter>>
 
-vi.mock('@kobato/server/infra/lexical/shiki', () => ({
-  SHIKI_THEMES: { light: 'solarized-light', dark: 'solarized-dark' },
-  createShikiHighlighter: createHighlighterMock,
-}))
+function fakeLoader(html = '<pre>html</pre>') {
+  const codeToHtml = vi.fn(() => html)
+  const loader = vi.fn(async () => testFixture<HighlighterInstance>({ codeToHtml }))
+  return { loader, codeToHtml }
+}
 
 describe('highlightAuditLogDetails', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    vi.resetModules()
-    createHighlighterMock.mockResolvedValue({ codeToHtml: codeToHtmlMock })
-  })
-
-  it('returns null for null details', async () => {
-    const { highlightAuditLogDetails } = await import('@kobato/server/domains/audit/highlight')
-    expect(await highlightAuditLogDetails(null)).toBeNull()
-    expect(createHighlighterMock).not.toHaveBeenCalled()
+  it('returns null for null details without loading the highlighter', async () => {
+    const { loader } = fakeLoader()
+    expect(await highlightAuditLogDetails(null, loader)).toBeNull()
+    expect(loader).not.toHaveBeenCalled()
   })
 
   it('highlights JSON details with Shiki', async () => {
-    codeToHtmlMock.mockReturnValue('<pre>html</pre>')
-
-    const { highlightAuditLogDetails } = await import('@kobato/server/domains/audit/highlight')
-    const result = await highlightAuditLogDetails({ user: 'alice', action: 'login' })
-
-    expect(result).toBe('<pre>html</pre>')
-    expect(createHighlighterMock).toHaveBeenCalledTimes(1)
-    expect(createHighlighterMock).toHaveBeenCalledWith()
-    expect(codeToHtmlMock).toHaveBeenCalledWith(JSON.stringify({ user: 'alice', action: 'login' }, null, 2), {
+    const { loader, codeToHtml } = fakeLoader('<pre>html</pre>')
+    expect(await highlightAuditLogDetails({ user: 'alice', action: 'login' }, loader)).toBe('<pre>html</pre>')
+    expect(codeToHtml).toHaveBeenCalledWith(JSON.stringify({ user: 'alice', action: 'login' }, null, 2), {
       lang: 'json',
-      themes: { light: 'solarized-light', dark: 'solarized-dark' },
+      themes: SHIKI_THEMES,
       defaultColor: false,
     })
   })
 
   it('returns null when Shiki throws', async () => {
-    createHighlighterMock.mockRejectedValue(new Error('shiki failed'))
-
-    const { highlightAuditLogDetails } = await import('@kobato/server/domains/audit/highlight')
-    const result = await highlightAuditLogDetails({ user: 'alice' })
-
-    expect(result).toBeNull()
+    const loader = vi.fn(async () => {
+      throw new Error('shiki failed')
+    })
+    expect(await highlightAuditLogDetails({ user: 'alice' }, loader)).toBeNull()
   })
 
-  it('shares the highlighter promise across calls', async () => {
-    codeToHtmlMock.mockReturnValue('<pre>x</pre>')
-
-    const { highlightAuditLogDetails } = await import('@kobato/server/domains/audit/highlight')
-    await highlightAuditLogDetails({ a: 1 })
-    await highlightAuditLogDetails({ b: 2 })
-
-    expect(createHighlighterMock).toHaveBeenCalledTimes(1)
-    expect(codeToHtmlMock).toHaveBeenCalledTimes(2)
+  it('uses the provided loader across calls without internal caching of fake loader', async () => {
+    const codeToHtml = vi.fn(() => '<pre>x</pre>')
+    const loader = vi.fn(async () => testFixture<HighlighterInstance>({ codeToHtml }))
+    await highlightAuditLogDetails({ a: 1 }, loader)
+    await highlightAuditLogDetails({ b: 2 }, loader)
+    expect(codeToHtml).toHaveBeenCalledTimes(2)
   })
 })

@@ -1,8 +1,8 @@
 import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distribution/layout'
 import { join } from 'node:path'
 
-export function clientAssetsRoot(): string {
-  const released = releaseResource(RELEASE_LAYOUT.client)
+export function clientAssetsRoot(resolveRelease: typeof releaseResource = releaseResource): string {
+  const released = resolveRelease(RELEASE_LAYOUT.client)
   if (released !== null) {
     return released
   }

@@ -1,31 +1,28 @@
+import type { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
+
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('@kobato/server/infra/lexical/lexical-prerender', () => ({
-  prerenderLexicalEditorState: vi.fn(async (state: unknown) => state),
-}))
-
 import { canonicalizeCommentBody } from '@kobato/server/domains/engagement/comments/canonicalize'
 import { MAX_COMMENT_LENGTH } from '@kobato/server/domains/engagement/comments/policy'
-import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
+import { describe, expect, it, vi } from 'vitest'
 
-describe('comments/services/canonicalize — pre-render length gate', () => {
+type PrerenderFn = typeof prerenderLexicalEditorState
+
+describe('comments/services/canonicalize — pre-render length gate via explicit port', () => {
   it('rejects an over-length state before paying for the prerender', async () => {
-    vi.mocked(prerenderLexicalEditorState).mockClear()
-
-    await expect(canonicalizeCommentBody(makeCommentBody('a'.repeat(MAX_COMMENT_LENGTH + 1)))).rejects.toMatchObject({
+    const prerender = vi.fn<PrerenderFn>(async (state) => state)
+    await expect(
+      canonicalizeCommentBody(makeCommentBody('a'.repeat(MAX_COMMENT_LENGTH + 1)), prerender),
+    ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'comments.error.contentTooLong', params: { max: MAX_COMMENT_LENGTH } },
     })
-    expect(prerenderLexicalEditorState).not.toHaveBeenCalled()
+    expect(prerender).not.toHaveBeenCalled()
   })
 
   it('lets a body under the cap reach the prerender', async () => {
-    vi.mocked(prerenderLexicalEditorState).mockClear()
-
-    const result = await canonicalizeCommentBody(makeCommentBody('hello'))
-
-    expect(prerenderLexicalEditorState).toHaveBeenCalledTimes(1)
+    const prerender = vi.fn<PrerenderFn>(async (state) => state)
+    const result = await canonicalizeCommentBody(makeCommentBody('hello'), prerender)
+    expect(prerender).toHaveBeenCalledTimes(1)
     expect(result.content).toContain('hello')
   })
 })

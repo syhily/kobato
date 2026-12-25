@@ -1,6 +1,3 @@
-export interface OgWarmTarget {
-  slug: string
-  title: string
-  summary: string
-  cover: string
-}
+import type { OgWarmTarget as RuntimeOgWarmTarget } from '@kobato/server/infra/runtime'
+
+export type OgWarmTarget = RuntimeOgWarmTarget

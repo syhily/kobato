@@ -5,27 +5,21 @@ import { user } from '@kobato/db/sqlite/schema/user'
 import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { createMailOutbox } from '@kobato/server/tests/utils/mail-outbox'
 import { eq } from 'drizzle-orm'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-const emailModule = await import('@kobato/server/domains/engagement/comments/email')
-vi.spyOn(emailModule, 'sendApprovedComment')
-vi.spyOn(emailModule, 'sendNewComment')
-vi.spyOn(emailModule, 'sendNewReply')
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const { canonicalizeCommentBody } = await import('@kobato/server/domains/engagement/comments/canonicalize')
-const emails = emailModule
-const sendNewCommentCalls = () => vi.mocked(emailModule.sendNewComment).mock.calls
+const outbox = createMailOutbox()
+
+const testEmailEnv = (settings = requireBlogSettingsBundle()) => requireEmailEnv(settings, outbox.resolveTransport)
 const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
 
 const db = getTestDb()
 
 beforeEach(async () => {
+  outbox.clear()
   await clearAllTables(db)
-  vi.clearAllMocks()
 })
 
 async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {
@@ -90,13 +84,13 @@ describe('applyOwnCommentEdit — decision wiring', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, createdAt: tenMinutesAgo, isPending: false })
     const expected = await canonicalizeCommentBody(NEW_BODY)
 
-    const result = await applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle()))
+    const result = await applyOwnCommentEdit(db, id, NEW_BODY, testEmailEnv())
 
     const stored = await readRow(id)
     expect(stored?.content).toBe(expected.content)
     expect(stored?.body).toEqual(expected.body)
     expect(stored?.isPending).toBe(false)
-    expect(emails.sendNewComment).not.toHaveBeenCalled()
+    expect(outbox.messages).toHaveLength(0)
     expect(result).not.toBeNull()
     expect(result?.isPending).toBe(false)
   })
@@ -108,16 +102,16 @@ describe('applyOwnCommentEdit — decision wiring', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, createdAt: hourAgo, isPending: false })
     const expected = await canonicalizeCommentBody(NEW_BODY)
 
-    const result = await applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle()))
+    const result = await applyOwnCommentEdit(db, id, NEW_BODY, testEmailEnv())
 
     const stored = await readRow(id)
     expect(stored?.content).toBe(expected.content)
     expect(stored?.body).toEqual(expected.body)
     expect(stored?.isPending).toBe(true)
-    expect(emails.sendNewComment).toHaveBeenCalledTimes(1)
-    const [, commentArg, targetArg] = sendNewCommentCalls()[0]
-    expect(commentArg.isPending).toBe(true)
-    expect(targetArg).toEqual({ type: 'post', ownerId: pid })
+    expect(outbox.messages).toHaveLength(1)
+    expect(outbox.last()?.subject).toContain('新评论')
+    const rowAfter = await readRow(id)
+    expect(rowAfter.isPending).toBe(true)
     expect(result?.isPending).toBe(true)
   })
 })
@@ -131,8 +125,8 @@ describe('applyOwnCommentEdit — persistence edges', () => {
 
     const OTHER_BODY = makeCommentBody('edited concurrently')
     const results = await Promise.allSettled([
-      applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle())),
-      applyOwnCommentEdit(db, id, OTHER_BODY, requireEmailEnv(requireBlogSettingsBundle())),
+      applyOwnCommentEdit(db, id, NEW_BODY, testEmailEnv()),
+      applyOwnCommentEdit(db, id, OTHER_BODY, testEmailEnv()),
     ])
 
     const rejected = results.filter((r) => r.status === 'rejected')
@@ -146,14 +140,12 @@ describe('applyOwnCommentEdit — persistence edges', () => {
 
     const stored = await readRow(id)
     expect(['edited', 'edited concurrently']).toContain(stored?.body)
-    expect(emails.sendNewComment).not.toHaveBeenCalled()
+    expect(outbox.messages).toHaveLength(0)
   })
 
   it('throws NOT_FOUND and skips writes when the row vanished mid-edit', async () => {
-    await expect(
-      applyOwnCommentEdit(db, 9999, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle())),
-    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
-    expect(emails.sendNewComment).not.toHaveBeenCalled()
+    await expect(applyOwnCommentEdit(db, 9999, NEW_BODY, testEmailEnv())).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    expect(outbox.messages).toHaveLength(0)
     const rows = await db.select({ id: comment.id }).from(comment)
     expect(rows).toHaveLength(0)
   })

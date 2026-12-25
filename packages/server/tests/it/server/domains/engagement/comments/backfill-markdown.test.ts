@@ -3,22 +3,15 @@ import type { Mock } from 'vitest'
 
 import { updateCommentBodyIfUnchanged } from '@kobato/db/sqlite/operations/engagement/comment'
 import { comment } from '@kobato/db/sqlite/schema/comment'
+import { toCommentMarkdown } from '@kobato/server/domains/engagement/comments/comment-body'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/server/domains/engagement/comments/comment-body', async (importOriginal) => {
-  const original = await importOriginal<typeof import('@kobato/server/domains/engagement/comments/comment-body')>()
-  return {
-    ...original,
-    toCommentMarkdown: vi.fn((body: string): string => original.toCommentMarkdown(body)),
-  }
-})
-
 const { backfillCommentMarkdown } = await import('@kobato/server/domains/engagement/comments/backfill-markdown')
-const commentBody = await import('@kobato/server/domains/engagement/comments/comment-body')
 
 const db = getTestDb()
+let convertFn: (body: string) => string = toCommentMarkdown
 
 const LEGACY_BODY = JSON.stringify({
   root: {
@@ -72,6 +65,7 @@ async function readBody(id: number): Promise<{ body: string; content: string | n
 }
 
 beforeEach(async () => {
+  convertFn = toCommentMarkdown
   await clearAllTables(db)
   vi.stubEnv('VITEST', 'false')
   vi.clearAllMocks()
@@ -97,7 +91,7 @@ describe('backfillCommentMarkdown', () => {
     const markdownId = await seedComment('already **markdown**', '<p>already <strong>markdown</strong></p>')
     const log = makeLogger()
 
-    await backfillCommentMarkdown(db, log)
+    await backfillCommentMarkdown(db, log, convertFn)
 
     expect(await readBody(legacyId)).toEqual({ body: '**legacy**', content: '<p><strong>legacy</strong></p>' })
     expect(await readBody(markdownId)).toEqual({
@@ -112,8 +106,8 @@ describe('backfillCommentMarkdown', () => {
     const id = await seedComment(LEGACY_BODY, '<p>legacy</p>')
     const log = makeLogger()
 
-    await backfillCommentMarkdown(db, log)
-    await backfillCommentMarkdown(db, log)
+    await backfillCommentMarkdown(db, log, convertFn)
+    await backfillCommentMarkdown(db, log, convertFn)
 
     const awaited2 = await readBody(id)
     expect(awaited2.body).toBe('**legacy**')
@@ -122,13 +116,17 @@ describe('backfillCommentMarkdown', () => {
 
   it('does not overwrite a body that changed between the page read and the update', async () => {
     const id = await seedComment(LEGACY_BODY, '<p>legacy</p>')
-    vi.mocked(commentBody.toCommentMarkdown).mockImplementationOnce((body: string): string => {
-      void updateCommentBodyIfUnchanged(db, id, body, 'concurrent **edit**')
+    let hooked = false
+    convertFn = (body) => {
+      if (!hooked) {
+        hooked = true
+        void updateCommentBodyIfUnchanged(db, id, body, 'concurrent **edit**')
+      }
       return '**legacy**'
-    })
+    }
     const log = makeLogger()
 
-    await backfillCommentMarkdown(db, log)
+    await backfillCommentMarkdown(db, log, convertFn)
 
     expect(await readBody(id)).toEqual({ body: 'concurrent **edit**', content: '<p>legacy</p>' })
     expect(log.info).toHaveBeenCalledWith('Comment body markdown backfill finished', { converted: 0 })

@@ -1,17 +1,14 @@
 import {
   FontSplitRejectedError,
-  fontSplit,
+  fontSplit as rawFontSplit,
   fontSplitAlgorithmVersion,
 } from '@kobato/server/domains/media/fonts/vendor/napi-split'
 import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const addon = vi.hoisted(() => ({ fontSplit: vi.fn(), fontSplitAlgorithmVersion: vi.fn(() => 'fingerprint') }))
-
-vi.mock('@kobato/server/infra/distribution/native-require', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/infra/distribution/native-require')>()
-  return { ...actual, nativeRequire: vi.fn(() => addon) }
-})
+const addon = { fontSplit: vi.fn(), fontSplitAlgorithmVersion: vi.fn(() => 'fingerprint') }
+const loadNative = () => addon
+const fontSplitWithNative = (props: Parameters<typeof rawFontSplit>[0]) => rawFontSplit(props, loadNative)
 
 const FILES = [
   { name: 'result.css', data: Buffer.from('@font-face{}') },
@@ -31,7 +28,10 @@ describe('fontSplit — native binding seam', () => {
   it('hands the font and the stringified CSS options to the addon and returns the files', async () => {
     addon.fontSplit.mockResolvedValue({ files: FILES, warnings: [] })
 
-    const result = await fontSplit({ input: new Uint8Array([1, 2, 3]), css: { fontFamily: 'Barlow', fontWeight: 700 } })
+    const result = await fontSplitWithNative({
+      input: new Uint8Array([1, 2, 3]),
+      css: { fontFamily: 'Barlow', fontWeight: 700 },
+    })
 
     expect(addon.fontSplit).toHaveBeenCalledWith(Buffer.from([1, 2, 3]), {
       css: { fontFamily: 'Barlow', fontWeight: '700' },
@@ -46,7 +46,7 @@ describe('fontSplit — native binding seam', () => {
     const warning = 'failed to read the GSUB table (offset=4096, size=812): boom'
     addon.fontSplit.mockResolvedValue({ files: FILES, warnings: [warning] })
 
-    const result = await fontSplit({ input: new Uint8Array([1]) })
+    const result = await fontSplitWithNative({ input: new Uint8Array([1]) })
 
     expect(result).toHaveLength(2)
     expect(capturedLogs()).toEqual([
@@ -57,11 +57,11 @@ describe('fontSplit — native binding seam', () => {
   it('wraps a native rejection as FontSplitRejectedError', async () => {
     addon.fontSplit.mockRejectedValue(new Error('font split failed: unreadable cmap'))
 
-    await expect(fontSplit({ input: new Uint8Array([1]) })).rejects.toBeInstanceOf(FontSplitRejectedError)
+    await expect(fontSplitWithNative({ input: new Uint8Array([1]) })).rejects.toBeInstanceOf(FontSplitRejectedError)
     expect(capturedLogs()).toEqual([])
   })
 
   it('reads the algorithm version from the same binding', () => {
-    expect(fontSplitAlgorithmVersion()).toBe('fingerprint')
+    expect(fontSplitAlgorithmVersion(loadNative)).toBe('fingerprint')
   })
 })

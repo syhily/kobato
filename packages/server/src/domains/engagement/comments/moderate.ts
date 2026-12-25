@@ -22,7 +22,6 @@ import { sendApprovedComment, sendNewComment } from '@kobato/server/domains/enga
 import { decideOwnEdit } from '@kobato/server/domains/engagement/comments/policy'
 import { isCommentOwner } from '@kobato/server/domains/identity/types'
 import { toEntityTarget } from '@kobato/server/domains/publishing/query'
-import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
@@ -49,7 +48,7 @@ export async function approveComment(db: Database, commentId: number, env: Email
   if (c) {
     const target = toEntityTarget(c.comment.type, c.comment.ownerId)
     if (target) {
-      void sendApprovedComment(db, c.comment, c.user, target, env).catch((error) => {
+      await sendApprovedComment(db, c.comment, c.user, target, env).catch((error: unknown) => {
         adminLog.error('failed to send approved comment email', { error })
       })
     }
@@ -90,7 +89,9 @@ async function persistOwnCommentEdit(
   if (decision === 're-pend') {
     if (r.type !== null && r.ownerId !== null) {
       const target = { type: r.type, ownerId: r.ownerId }
-      fireAndForgetNotify(sendNewComment(db, r, target, env), adminLog, 'new comment (own edit)')
+      await sendNewComment(db, r, target, env).catch((error: unknown) => {
+        adminLog.error('failed to send new comment email after own edit', { error })
+      })
     } else {
       adminLog.warn('skipping new-comment email after own edit: missing target', { commentId: id })
     }

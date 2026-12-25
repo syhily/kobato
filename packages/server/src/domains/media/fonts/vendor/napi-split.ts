@@ -39,7 +39,7 @@ interface NativeFontSplitResult {
   warnings: string[]
 }
 
-interface NativeBinding {
+export interface NativeBinding {
   fontSplit(input: Buffer, options?: NativeFontSplitOptions): Promise<NativeFontSplitResult>
   fontSplitAlgorithmVersion(): string
 }
@@ -51,6 +51,8 @@ function isNativeBinding(value: unknown): value is NativeBinding {
     isRecord(value) && typeof value.fontSplit === 'function' && typeof value.fontSplitAlgorithmVersion === 'function'
   )
 }
+
+export type NativeFontLoader = () => NativeBinding
 
 function loadBinding(): NativeBinding {
   if (cached !== null) {
@@ -70,8 +72,8 @@ function loadBinding(): NativeBinding {
   return cached
 }
 
-export async function fontSplit(props: FontSplitProps): Promise<FontSplitOutputFile[]> {
-  const native = loadBinding()
+export async function fontSplit(props: FontSplitProps, loadNative?: NativeFontLoader): Promise<FontSplitOutputFile[]> {
+  const native = loadNative ? loadNative() : loadBinding()
   const input = props.input instanceof ArrayBuffer ? new Uint8Array(props.input) : props.input
   const options: NativeFontSplitOptions = {
     css: props.css
@@ -93,6 +95,6 @@ export async function fontSplit(props: FontSplitProps): Promise<FontSplitOutputF
   return result.files.map((file) => ({ name: file.name, data: new Uint8Array(file.data) }))
 }
 
-export function fontSplitAlgorithmVersion(): string {
-  return loadBinding().fontSplitAlgorithmVersion()
+export function fontSplitAlgorithmVersion(loadNative?: NativeFontLoader): string {
+  return (loadNative ? loadNative() : loadBinding()).fontSplitAlgorithmVersion()
 }

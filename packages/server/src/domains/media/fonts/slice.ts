@@ -12,6 +12,8 @@ interface SliceOptions {
   fontFamily?: string
 }
 
+export type FontSplitFn = typeof fontSplit
+
 interface SliceResult {
   css: Uint8Array
   chunks: FontSplitOutputFile[]
@@ -19,8 +21,12 @@ interface SliceResult {
   totalBytes: number
 }
 
-export async function sliceFont(sourceBuffer: Uint8Array, options: SliceOptions = {}): Promise<SliceResult> {
-  const outputs = await split(sourceBuffer, options)
+export async function sliceFont(
+  sourceBuffer: Uint8Array,
+  options: SliceOptions = {},
+  splitFn: FontSplitFn = fontSplit,
+): Promise<SliceResult> {
+  const outputs = await split(sourceBuffer, options, splitFn)
 
   log.info('fontSplit returned', { outputCount: outputs.length, names: outputs.map((f) => f.name) })
 
@@ -38,9 +44,13 @@ export async function sliceFont(sourceBuffer: Uint8Array, options: SliceOptions 
   return { css: css.data, chunks, chunkCount: chunks.length, totalBytes }
 }
 
-async function split(sourceBuffer: Uint8Array, options: SliceOptions): Promise<FontSplitOutputFile[]> {
+async function split(
+  sourceBuffer: Uint8Array,
+  options: SliceOptions,
+  splitFn: FontSplitFn,
+): Promise<FontSplitOutputFile[]> {
   try {
-    return await fontSplit({
+    return await splitFn({
       input: sourceBuffer,
       css: { commentBase: false, ...(options.fontFamily ? { fontFamily: options.fontFamily } : {}) },
     })

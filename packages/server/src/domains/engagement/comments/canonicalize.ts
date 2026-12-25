@@ -28,7 +28,10 @@ async function parseCommentMarkdown(markdown: string): Promise<CommentEditorStat
   }
 }
 
-export async function previewCommentContent(markdown: string): Promise<string> {
+export async function previewCommentContent(
+  markdown: string,
+  prerender: typeof prerenderLexicalEditorState = prerenderLexicalEditorState,
+): Promise<string> {
   const parsed = await parseCommentMarkdown(markdown)
 
   if (parsed.root.children.length > COMMENT_MAX_BLOCKS) {
@@ -48,7 +51,7 @@ export async function previewCommentContent(markdown: string): Promise<string> {
 
   stripServerFilledFields(parsed)
 
-  const body = await prerenderLexicalEditorState(parsed)
+  const body = await prerender(parsed)
   const revalidated = commentEditorStateSchema.safeParse(body)
   if (!revalidated.success) {
     throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.prerenderInvalid'))
@@ -61,8 +64,11 @@ export async function previewCommentContent(markdown: string): Promise<string> {
   }
 }
 
-export async function canonicalizeCommentBody(markdown: string): Promise<{ body: string; content: string }> {
-  const content = await previewCommentContent(markdown)
+export async function canonicalizeCommentBody(
+  markdown: string,
+  prerender?: typeof prerenderLexicalEditorState,
+): Promise<{ body: string; content: string }> {
+  const content = await previewCommentContent(markdown, prerender)
   return { body: markdown, content }
 }
 

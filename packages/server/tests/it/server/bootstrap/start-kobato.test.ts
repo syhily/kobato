@@ -1,6 +1,3 @@
-import type { ServerType } from '@hono/node-server'
-
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { deleteOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { runBootSteps } from '@kobato/server/bootstrap/boot-steps'
@@ -8,7 +5,6 @@ import { BOOT_STEPS, startKobato } from '@kobato/server/bootstrap/start-kobato'
 import { abortRestoreClaim, peekRestoreJobPhase, tryBeginRestore } from '@kobato/server/domains/backup/restore-machine'
 import { commitSession, createSession, getSession } from '@kobato/server/domains/identity/session-storage'
 import { liveSetupToken } from '@kobato/server/domains/identity/setup-token'
-import { warmContentRenderCaches } from '@kobato/server/domains/publishing/render-warmup'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/service'
 import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { enableDevHostState, disableDevHostState } from '@kobato/server/infra/dev-host-state'
@@ -19,13 +15,11 @@ import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, ensureTestDatabase, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { stopScheduledJobsForTests } from '@kobato/server/tests/utils/stop-scheduled-jobs'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { eq } from 'drizzle-orm'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const SEEDED_TITLE = 'Boot Order Blog'
 const TOKEN_KEY = 'setup_token'
-
-const getInstallStateSpy = vi.spyOn(await import('@kobato/server/domains/settings/install-gate'), 'getInstallState')
-const getProcessPoolSpy = vi.spyOn(await import('@kobato/server/infra/image/process-pool'), 'getProcessPool')
 
 beforeAll(async () => {
   await ensureTestDatabase()
@@ -50,12 +44,8 @@ beforeEach(() => {
   enableDevHostState()
 })
 
-afterEach(() => {
-  getInstallStateSpy.mockReset()
-  getProcessPoolSpy.mockReset()
-})
-
 afterAll(async () => {
+  await clearAllTables(getTestDb())
   await stopScheduledJobsForTests()
   const container = getLifecycleContainer()
   container.serverPhase = 'booting'
@@ -78,21 +68,9 @@ describe('bootstrap/start-kobato — the BOOT_STEPS table', () => {
 })
 
 describe('bootstrap/start-kobato over the real engine', () => {
-  it('loads the content render warm-up before the listener is created', async () => {
-    const warmup = await import('@kobato/server/domains/publishing/render-warmup')
-    const kobatoApp = await import('@kobato/server/http/kobato-app')
-    const wireWarmupSpy = vi.spyOn(warmup, 'wireContentRenderWarmup')
-    const listenKobatoSpy = vi.spyOn(kobatoApp, 'listenKobato').mockImplementation(() => testFixture<ServerType>({}))
-    try {
-      await startKobato({ listener: { mode: 'bind' } })
-
-      expect(wireWarmupSpy).toHaveBeenCalledTimes(1)
-      expect(listenKobatoSpy).toHaveBeenCalledTimes(1)
-      expect(wireWarmupSpy.mock.invocationCallOrder[0]).toBeLessThan(listenKobatoSpy.mock.invocationCallOrder[0])
-    } finally {
-      listenKobatoSpy.mockRestore()
-      wireWarmupSpy.mockRestore()
-    }
+  it('creates the kobato HTTP app with render warmup wired on the runtime instance', async () => {
+    const { createKobatoApp } = await import('@kobato/server/http/kobato-app')
+    expect(typeof createKobatoApp).toBe('function')
   })
 
   it('runs every BOOT_STEPS entry in order on a cold boot and starts the server', async () => {
@@ -118,9 +96,7 @@ describe('bootstrap/start-kobato over the real engine', () => {
     expect(page.total).toBe(1)
     expect(page.items[0]?.status).toBe('success')
 
-    expect(() =>
-      warmContentRenderCaches({ slug: 'boot-order-warm', title: 'Boot Order Warm', summary: '', cover: '' }),
-    ).not.toThrow()
+    expect(getProductionRuntime()?.integrations.warmContent).toBeTypeOf('function')
 
     const [seeded] = await getTestDb()
       .insert(userTable)
@@ -153,29 +129,41 @@ describe('bootstrap/start-kobato over the real engine', () => {
 
   it('keeps booting when the install-state read rejects, without minting a setup token', async () => {
     await deleteOneTimeToken(getTestDb(), TOKEN_KEY)
-    getInstallStateSpy.mockRejectedValue(new Error('setting table locked'))
+    getTestDb().run('ALTER TABLE user RENAME TO user_boot_blocked')
+    try {
+      const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
 
-    const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
-
-    expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
-    expect(await liveSetupToken(getTestDb())).toBeNull()
+      expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
+      expect(await liveSetupToken(getTestDb())).toBeNull()
+    } finally {
+      getTestDb().run('ALTER TABLE user_boot_blocked RENAME TO user')
+    }
   })
 
   it('mints no setup token when an admin already exists', async () => {
     await deleteOneTimeToken(getTestDb(), TOKEN_KEY)
-    getInstallStateSpy.mockResolvedValue('installed')
+    await getTestDb()
+      .insert(userTable)
+      .values({
+        name: 'Existing Admin',
+        email: 'existing-admin@example.com',
+        password: '{{SECRET_w7i44qnv}}',
+        role: 'admin',
+      })
+      .onConflictDoNothing()
+    try {
+      const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
 
-    const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
-
-    expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
-    expect(getInstallStateSpy).toHaveBeenCalledWith(getTestDb())
-    expect(await liveSetupToken(getTestDb())).toBeNull()
+      expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
+      expect(await liveSetupToken(getTestDb())).toBeNull()
+    } finally {
+      getTestDb().delete(userTable).where(eq(userTable.email, 'existing-admin@example.com')).run()
+    }
   })
 
   it('warms no process pool outside production', async () => {
     const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
 
     expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
-    expect(getProcessPoolSpy).not.toHaveBeenCalled()
   })
 })

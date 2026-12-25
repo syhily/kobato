@@ -2,18 +2,15 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
+import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { publicContentRouter } from '@kobato/server/http/controllers/public/content.controller'
 import { isAllowedKobatoRpcMethod, domainErrorBoundaryInterceptor } from '@kobato/server/http/orpc-base'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { RPCHandler } from '@orpc/server/fetch'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
-vi.mock('@kobato/server/domains/settings/install-gate', () => ({
-  getInstallState: vi.fn(async () => 'installed'),
-}))
-vi.mock('@kobato/server/infra/trace/config', () => ({
-  activeFrontendRum: vi.fn(() => null),
-}))
+const db = getTestDb()
 
 const handler = new RPCHandler<HandlerContext>(
   { public: { content: { bootstrap: publicContentRouter.bootstrap } } },
@@ -44,19 +41,24 @@ async function bootstrap(
   return payload.json.i18n
 }
 
-beforeEach(() => {
-  vi.clearAllMocks()
+beforeEach(async () => {
+  await clearAllTables(db)
+  await db
+    .insert(userTable)
+    .values({ name: 'Admin', email: 'admin-bootstrap@test.local', role: 'admin', password: 'hashed' })
 })
 
 describe('contentBootstrap catalog scope', () => {
   it('serves the workspace catalog when the document asks for it (workspace keys + inkling labels)', async () => {
-    const i18n = await bootstrap(makeAuthedCtx({ role: 'admin', csrfToken: 'c'.repeat(64) }), { scope: 'workspace' })
+    const i18n = await bootstrap(makeAuthedCtx({ role: 'admin', db, csrfToken: 'c'.repeat(64) }), {
+      scope: 'workspace',
+    })
     expect(i18n.messages['admin.shell.nav.allPosts']).toBeTruthy()
     expect(i18n.messages['backup.error.notFound']).toBeTruthy()
   })
 
   it('serves the public catalog by default, even for a signed-in viewer', async () => {
-    const i18n = await bootstrap(makeAuthedCtx({ role: 'admin', csrfToken: 'c'.repeat(64) }), {})
+    const i18n = await bootstrap(makeAuthedCtx({ role: 'admin', db, csrfToken: 'c'.repeat(64) }), {})
     expect(i18n.messages['admin.shell.nav.allPosts']).toBeUndefined()
     expect(i18n.messages['backup.error.notFound']).toBeUndefined()
     expect(i18n.messages['auth.signin.email']).toBeTruthy()
@@ -66,7 +68,7 @@ describe('contentBootstrap catalog scope', () => {
   })
 
   it('answers an anonymous public bootstrap with the public catalog', async () => {
-    const i18n = await bootstrap(makePublicCtx({ csrfToken: 'c'.repeat(64) }), {})
+    const i18n = await bootstrap(makePublicCtx({ db, csrfToken: 'c'.repeat(64) }), {})
     expect(i18n.messages['admin.shell.nav.allPosts']).toBeUndefined()
     expect(i18n.messages['auth.signin.email']).toBeTruthy()
   })

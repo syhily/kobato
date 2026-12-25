@@ -1,54 +1,49 @@
+import type { processImageBuffer } from '@kobato/server/infra/image/process'
+
 import { image } from '@kobato/db/sqlite/schema/media'
 import { buildObjectKey } from '@kobato/server/domains/media/images/key'
+import { type UploadImagePorts } from '@kobato/server/domains/media/images/upload'
+import { checkImageUpload, uploadImage as rawUploadImage } from '@kobato/server/domains/media/images/upload'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
-import { randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const processImageBufferMock = vi.hoisted(() => vi.fn())
+const processImageMock = vi.fn<typeof processImageBuffer>(async ({ buffer }) => ({
+  buffer,
+  width: 100,
+  height: 100,
+  byteSize: buffer.length,
+  thumbhash: 'AA==',
+}))
 
-vi.mock('@kobato/server/infra/image/process', () => ({ processImageBuffer: processImageBufferMock }))
+const defaultProcessImpl = processImageMock.getMockImplementation()!
 
-vi.mock('@kobato/db/sqlite/operations/content/image', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/db/sqlite/operations/content/image')>()
-  return {
-    ...actual,
-    insertImage: vi.fn(actual.insertImage),
-    upsertImageByStoragePath: vi.fn(actual.upsertImageByStoragePath),
-  }
-})
-
-vi.mock('node:crypto', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('node:crypto')>()
-  return { ...actual, randomBytes: vi.fn(actual.randomBytes) }
-})
-
-const randomBytesMock = vi.mocked(randomBytes)
-const passthroughRandomBytes = randomBytesMock.getMockImplementation()!
+let activePorts: Partial<UploadImagePorts> = {}
+function uploadImage(
+  db: Parameters<typeof rawUploadImage>[0],
+  input: Parameters<typeof rawUploadImage>[1],
+  settings?: Parameters<typeof rawUploadImage>[2],
+  runtime?: Parameters<typeof rawUploadImage>[3],
+) {
+  return rawUploadImage(db, input, settings ?? null, runtime ?? getTestRuntime(), {
+    processImage: processImageMock,
+    ...activePorts,
+  })
+}
 
 const mem = makeMemoryBackend()
-
-const { checkImageUpload, uploadImage } = await import('@kobato/server/domains/media/images/upload')
-const { upsertImageByStoragePath, insertImage } = await import('@kobato/db/sqlite/operations/content/image')
-const upsertImageByStoragePathMock = vi.mocked(upsertImageByStoragePath)
-const insertImageMock = vi.mocked(insertImage)
-
 const db = getTestDb()
 
 beforeEach(async () => {
   setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
   vi.clearAllMocks()
-  processImageBufferMock.mockImplementation(async ({ buffer }: { buffer: Buffer }) => ({
-    buffer,
-    width: 100,
-    height: 100,
-    byteSize: buffer.length,
-    thumbhash: Buffer.from([0]),
-  }))
+  processImageMock.mockReset()
+  processImageMock.mockImplementation(defaultProcessImpl)
+  activePorts = {}
 })
 
 afterEach(() => {
@@ -179,7 +174,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
 
     it('accepts JPEG', async () => {
       await expect(run(jpeg())).resolves.toBeDefined()
-      expect(processImageBufferMock).toHaveBeenCalled()
+      expect(processImageMock).toHaveBeenCalled()
     })
     it('accepts PNG', async () => expect(run(png())).resolves.toBeDefined())
     it('accepts GIF', async () => expect(run(gif())).resolves.toBeDefined())
@@ -206,17 +201,17 @@ describe('images/services/upload — pure validation + mime detection', () => {
           getTestRuntime(),
         ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.tooLarge' } })
-      expect(processImageBufferMock).not.toHaveBeenCalled()
+      expect(processImageMock).not.toHaveBeenCalled()
     })
 
     it('throws when the re-encoded buffer exceeds maxBytes', async () => {
       const original = png()
-      processImageBufferMock.mockResolvedValue({
+      processImageMock.mockResolvedValueOnce({
         buffer: Buffer.alloc(original.length + 100),
         width: 1,
         height: 1,
         byteSize: original.length + 100,
-        thumbhash: Buffer.from([0]),
+        thumbhash: 'AA==',
       })
       await expect(
         uploadImage(
@@ -261,47 +256,44 @@ describe('images/services/upload — pure validation + mime detection', () => {
       expect(mem.store.has(rows[0].storagePath)).toBe(true)
     })
 
-    it('swallows a duplicate-key insert failure into a friendly DomainError', async () => {
-      vi.useFakeTimers()
-      randomBytesMock.mockImplementation((size: number) => Buffer.alloc(size, 0xde))
-      try {
-        vi.setSystemTime(new Date('2026-07-30T12:34:56.789Z'))
-        const key = buildObjectKey({ kind: 'generic', now: new Date() })
-        await db.insert(image).values({
-          storagePath: key,
-          storageDriver: 's3',
-          mimeType: 'image/jpeg',
-          width: 1,
-          height: 1,
-          byteSize: 1,
-        })
-        await expect(
-          uploadImage(
-            db,
-            {
-              kind: { kind: 'generic' },
-              buffer: jpeg(),
-              maxBytes: 1000,
-              jpegQuality: 80,
-              locale: 'zh-CN',
-              uploader: null,
-            },
-            undefined,
-            getTestRuntime(),
-          ),
-        ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.metadataWriteFailed' } })
-        expect(await allImageRows()).toHaveLength(1)
-        expect(mem.putKeys).toContain(key)
-        expect(mem.deletedKeys).not.toContain(key)
-        expect(mem.store.has(key)).toBe(true)
-      } finally {
-        randomBytesMock.mockImplementation(passthroughRandomBytes)
-        vi.useRealTimers()
-      }
+    it('swallows a duplicate-key insert failure into a friendly DomainError on a real unique constraint collision', async () => {
+      const key = buildObjectKey({ kind: 'generic', now: new Date('2026-07-30T12:34:56.789Z') })
+      await db.insert(image).values({
+        storagePath: key,
+        storageDriver: 's3',
+        mimeType: 'image/jpeg',
+        width: 1,
+        height: 1,
+        byteSize: 1,
+      })
+      activePorts = { buildObjectKey: () => key }
+      await expect(
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'generic' },
+            buffer: jpeg(),
+            maxBytes: 1000,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
+      ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.metadataWriteFailed' } })
+      expect(await allImageRows()).toHaveLength(1)
+      expect(mem.putKeys).toContain(key)
+      expect(mem.deletedKeys).not.toContain(key)
+      expect(mem.store.has(key)).toBe(true)
     })
 
     it('deletes the orphaned object when the failed insert left no claiming row', async () => {
-      insertImageMock.mockRejectedValueOnce(new Error('db gone'))
+      activePorts = {
+        insertRow: async () => {
+          throw new Error('db gone')
+        },
+      }
       await expect(
         uploadImage(
           db,
@@ -324,7 +316,11 @@ describe('images/services/upload — pure validation + mime detection', () => {
     })
 
     it('rolls back the uploaded object when the state-key upsert fails', async () => {
-      upsertImageByStoragePathMock.mockRejectedValueOnce(new Error('db gone'))
+      activePorts = {
+        upsertRow: async () => {
+          throw new Error('db gone')
+        },
+      }
       await expect(
         uploadImage(
           db,

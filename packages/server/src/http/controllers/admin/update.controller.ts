@@ -1,17 +1,20 @@
+import type { UpdateJob } from '@kobato/server/domains/update/job'
+import type { UpdateService } from '@kobato/server/domains/update/service'
+
 import { adminUpdateContract } from '@kobato/api/rpc/admin/update'
-import { getUpdateJobStatus } from '@kobato/server/domains/update/job'
-import { applyUpdate, checkForUpdate } from '@kobato/server/domains/update/service'
+import { productionUpdateJob } from '@kobato/server/domains/update/job'
+import { defaultUpdateService } from '@kobato/server/domains/update/service'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 
-const impl = implementForAccess(adminUpdateContract, 'admin')
+export function createAdminUpdateRouter(deps: { service?: UpdateService; job?: UpdateJob } = {}) {
+  const impl = implementForAccess(adminUpdateContract, 'admin')
+  const service = deps.service ?? defaultUpdateService()
+  const job = deps.job ?? productionUpdateJob
 
-const check = impl.check.handler(() => checkForUpdate())
+  const check = impl.check.handler(() => service.checkForUpdate())
+  const start = impl.start.handler(() => service.applyUpdate())
+  const status = impl.status.handler(({ context }) => job.statusFor(context.localization.locale))
+  return impl.router({ check, start, status })
+}
 
-const start = impl.start.handler(async () => {
-  const result = await applyUpdate()
-  return result
-})
-
-const status = impl.status.handler(({ context }) => getUpdateJobStatus(context.localization.locale))
-
-export const adminUpdateRouter = impl.router({ check, start, status })
+export const adminUpdateRouter = createAdminUpdateRouter()

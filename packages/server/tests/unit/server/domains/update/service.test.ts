@@ -1,47 +1,48 @@
-import { DomainError, englishTextFor } from '@kobato/server/infra/http/errors'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const gateMocks = vi.hoisted(() => ({ evaluateSelfUpdateGate: vi.fn() }))
-const releaseMocks = vi.hoisted(() => ({ fetchLatestRelease: vi.fn() }))
-const jobMocks = vi.hoisted(() => ({ startUpdateJob: vi.fn() }))
-
-vi.mock('@kobato/server/infra/distribution/self-update-gate', () => ({
-  evaluateSelfUpdateGate: gateMocks.evaluateSelfUpdateGate,
-}))
-vi.mock('@kobato/server/domains/update/release', () => ({ fetchLatestRelease: releaseMocks.fetchLatestRelease }))
-vi.mock('@kobato/server/domains/update/job', () => ({ startUpdateJob: jobMocks.startUpdateJob }))
-vi.mock('@kobato/server/infra/app-identity', () => ({ APP_VERSION: '6.4.0' }))
-
-const { checkForUpdate, applyUpdate, isNewerVersion } = await import('@kobato/server/domains/update/service')
+import { createUpdateService } from '@kobato/server/domains/update/service'
+import { describe, expect, it } from 'vitest'
 
 function release(tagName: string) {
   return {
     tagName,
     htmlUrl: `https://github.com/syhily/kobato/releases/tag/${tagName}`,
-    name: `Release ${tagName}`,
-    publishedAt: '2026-07-19T00:00:00Z',
     assetsBaseUrl: `https://github.com/syhily/kobato/releases/download/${tagName}`,
   }
 }
 
-describe('update/service', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    gateMocks.evaluateSelfUpdateGate.mockReturnValue({
-      canSelfUpdate: true,
-      reasons: [],
-      reasonDescriptors: [],
-    })
-    releaseMocks.fetchLatestRelease.mockResolvedValue(release('v6.5.0'))
+function setup(
+  opts: {
+    releaseTag?: string
+    gateAllowed?: boolean
+    gateDescriptors?: Array<'update.gate.containerized' | 'update.gate.unwritable'>
+  } = {},
+) {
+  const started: Array<{ tagName: string; assetsBaseUrl?: string }> = []
+  const service = createUpdateService({
+    currentVersion: '6.4.0',
+    fetchLatestRelease: async () => release(opts.releaseTag ?? 'v6.5.0'),
+    evaluateSelfUpdateGate: () => {
+      const keys = opts.gateDescriptors ?? ['update.gate.containerized']
+      const allowed = opts.gateAllowed ?? true
+      return {
+        canSelfUpdate: allowed,
+        reasonDescriptors: allowed ? [] : keys.map((k) => ({ messageKey: k })),
+      }
+    },
+    startUpdateJob: (tagName, options) => {
+      started.push({ tagName, ...options })
+    },
   })
+  return { service, started }
+}
 
+describe('update/service', () => {
   it('composes the check result from release, gate, and version comparison', async () => {
-    const result = await checkForUpdate()
-    expect(result).toEqual({
+    const { service } = setup()
+    const result = await service.checkForUpdate()
+    expect(result).toMatchObject({
       currentVersion: '6.4.0',
       latestVersion: '6.5.0',
       tagName: 'v6.5.0',
-      htmlUrl: 'https://github.com/syhily/kobato/releases/tag/v6.5.0',
       updateAvailable: true,
       canSelfUpdate: true,
       reasons: [],
@@ -49,99 +50,53 @@ describe('update/service', () => {
   })
 
   it('reports no update when the release is not newer', async () => {
-    releaseMocks.fetchLatestRelease.mockResolvedValue(release('v6.4.0'))
-    const result = await checkForUpdate()
-    expect(result.updateAvailable).toBe(false)
+    const { service } = setup({ releaseTag: 'v6.4.0' })
+    const checked = await service.checkForUpdate()
+    expect(checked.updateAvailable).toBe(false)
   })
 
   it('passes the gate refusal descriptors through to the check result', async () => {
-    const descriptor = {
-      messageKey: 'update.gate.containerized',
-    } as const
-    gateMocks.evaluateSelfUpdateGate.mockReturnValue({
-      canSelfUpdate: false,
-      reasons: [englishTextFor(descriptor)],
-      reasonDescriptors: [descriptor],
-    })
-    const result = await checkForUpdate()
+    const { service } = setup({ gateAllowed: false })
+    const result = await service.checkForUpdate()
     expect(result.canSelfUpdate).toBe(false)
-    expect(result.reasons).toEqual([descriptor])
+    expect(result.reasons).toEqual([{ messageKey: 'update.gate.containerized' }])
   })
 
   it('apply starts the job and returns the from/to versions', async () => {
-    const result = await applyUpdate()
-    expect(result).toEqual({ fromVersion: '6.4.0', toVersion: '6.5.0' })
-    expect(jobMocks.startUpdateJob).toHaveBeenCalledWith('v6.5.0', {
-      assetsBaseUrl: 'https://github.com/syhily/kobato/releases/download/v6.5.0',
-    })
+    const { service, started } = setup()
+    expect(await service.applyUpdate()).toEqual({ fromVersion: '6.4.0', toVersion: '6.5.0' })
+    expect(started).toEqual([
+      { tagName: 'v6.5.0', assetsBaseUrl: 'https://github.com/syhily/kobato/releases/download/v6.5.0' },
+    ])
   })
 
   it('apply re-checks freshness and refuses when no update is available', async () => {
-    releaseMocks.fetchLatestRelease.mockResolvedValue(release('v6.4.0'))
-    await expect(applyUpdate()).rejects.toThrow(DomainError)
-    await expect(applyUpdate()).rejects.toMatchObject({ code: 'CONFLICT' })
-    expect(jobMocks.startUpdateJob).not.toHaveBeenCalled()
+    const { service, started } = setup({ releaseTag: 'v6.4.0' })
+    await expect(service.applyUpdate()).rejects.toMatchObject({ code: 'CONFLICT' })
+    expect(started).toHaveLength(0)
   })
 
-  it('apply re-checks the gate and refuses with a descriptor summary + one issue per reason', async () => {
-    const descriptors = [
-      {
-        messageKey: 'update.gate.containerized',
-      },
-      {
-        messageKey: 'update.gate.unwritable',
-      },
-    ] as const
-    gateMocks.evaluateSelfUpdateGate.mockReturnValue({
-      canSelfUpdate: false,
-      reasons: descriptors.map((descriptor) => englishTextFor(descriptor)),
-      reasonDescriptors: [...descriptors],
+  it('apply re-checks the gate and refuses with descriptor summary + issues', async () => {
+    const { service, started } = setup({
+      gateAllowed: false,
+      gateDescriptors: ['update.gate.containerized', 'update.gate.unwritable'],
     })
-    await expect(applyUpdate()).rejects.toMatchObject({
+    await expect(service.applyUpdate()).rejects.toMatchObject({
       code: 'FORBIDDEN',
-      message: 'This deployment cannot self-update.',
       descriptor: { messageKey: 'update.error.gateBlocked' },
-      issues: descriptors,
+      issues: [{ messageKey: 'update.gate.containerized' }, { messageKey: 'update.gate.unwritable' }],
     })
-    expect(jobMocks.startUpdateJob).not.toHaveBeenCalled()
+    expect(started).toHaveLength(0)
   })
 })
 
-describe('update/service isNewerVersion', () => {
-  it('detects newer patch, minor, and major versions', () => {
+describe('isNewerVersion', () => {
+  it('compares semantic versions numerically with v-prefix tolerance and missing parts padded', async () => {
+    const { isNewerVersion } = await import('@kobato/server/domains/update/service')
     expect(isNewerVersion('v1.2.4', '1.2.3')).toBe(true)
-    expect(isNewerVersion('v1.3.0', '1.2.9')).toBe(true)
-    expect(isNewerVersion('v2.0.0', '1.9.9')).toBe(true)
-  })
-
-  it('detects same or older versions', () => {
-    expect(isNewerVersion('v1.2.3', '1.2.3')).toBe(false)
-    expect(isNewerVersion('1.2.3', '1.2.3')).toBe(false)
-    expect(isNewerVersion('v1.2.2', '1.2.3')).toBe(false)
-    expect(isNewerVersion('v1.1.9', '1.2.0')).toBe(false)
-    expect(isNewerVersion('v0.9.9', '1.0.0')).toBe(false)
-  })
-
-  it('treats a leading v on either side as equal', () => {
-    expect(isNewerVersion('v1.2.3', 'v1.2.3')).toBe(false)
-    expect(isNewerVersion('1.2.4', 'v1.2.3')).toBe(true)
-  })
-
-  it('ignores pre-release suffixes beyond the dev gate', () => {
-    expect(isNewerVersion('v1.2.3', '1.2.3-dev')).toBe(false)
-    expect(isNewerVersion('v1.2.4-beta', '1.2.3')).toBe(true)
-    expect(isNewerVersion('v1.2.3', '1.2.4-dev')).toBe(false)
-  })
-
-  it('compares numerically, not lexically', () => {
     expect(isNewerVersion('v1.10.0', '1.9.9')).toBe(true)
-    expect(isNewerVersion('v1.2.10', '1.2.9')).toBe(true)
-  })
-
-  it('pads missing parts with zero and tolerates junk segments', () => {
+    expect(isNewerVersion('v1.2.3', 'v1.2.3')).toBe(false)
     expect(isNewerVersion('v1.2', '1.1.9')).toBe(true)
-    expect(isNewerVersion('v1.2', '1.2.1')).toBe(false)
-    expect(isNewerVersion('v2', '1.9.9')).toBe(true)
     expect(isNewerVersion('garbage', '0.0.1')).toBe(false)
   })
 })

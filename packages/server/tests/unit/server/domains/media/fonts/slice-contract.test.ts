@@ -1,15 +1,6 @@
 import { sliceFont } from '@kobato/server/domains/media/fonts/slice'
-import {
-  FontSplitRejectedError,
-  fontSplit,
-  type FontSplitOutputFile,
-} from '@kobato/server/domains/media/fonts/vendor/napi-split'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('@kobato/server/domains/media/fonts/vendor/napi-split', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/domains/media/fonts/vendor/napi-split')>()
-  return { ...actual, fontSplit: vi.fn() }
-})
+import { FontSplitRejectedError, type FontSplitOutputFile } from '@kobato/server/domains/media/fonts/vendor/napi-split'
+import { describe, expect, it } from 'vitest'
 
 function slicedPackage(): FontSplitOutputFile[] {
   return [
@@ -19,44 +10,41 @@ function slicedPackage(): FontSplitOutputFile[] {
   ]
 }
 
-beforeEach(() => {
-  vi.mocked(fontSplit).mockReset()
-})
-
-describe('sliceFont — addon contract', () => {
+describe('sliceFont — addon contract via explicit split port', () => {
   it('asks for a reproducible stylesheet and forwards the family', async () => {
-    vi.mocked(fontSplit).mockResolvedValue(slicedPackage())
-    const source = new Uint8Array([1, 2, 3])
-
-    const result = await sliceFont(source, { fontFamily: 'Barlow' })
-
-    expect(fontSplit).toHaveBeenCalledWith({ input: source, css: { commentBase: false, fontFamily: 'Barlow' } })
+    const seen: unknown[] = []
+    const result = await sliceFont(new Uint8Array([1, 2, 3]), { fontFamily: 'Barlow' }, async (props) => {
+      seen.push(props)
+      return slicedPackage()
+    })
+    expect(seen).toEqual([{ input: new Uint8Array([1, 2, 3]), css: { commentBase: false, fontFamily: 'Barlow' } }])
     expect(result.chunkCount).toBe(2)
     expect(result.totalBytes).toBe(result.css.length + 8)
   })
 
   it('omits the family when none is given', async () => {
-    vi.mocked(fontSplit).mockResolvedValue(slicedPackage())
-
-    await sliceFont(new Uint8Array([1]))
-
-    expect(fontSplit).toHaveBeenCalledWith({ input: new Uint8Array([1]), css: { commentBase: false } })
+    const seen: unknown[] = []
+    await sliceFont(new Uint8Array([1]), {}, async (props) => {
+      seen.push(props)
+      return slicedPackage()
+    })
+    expect(seen).toEqual([{ input: new Uint8Array([1]), css: { commentBase: false } }])
   })
 
   it('reports a package without result.css as a contract drift, not as a bad font', async () => {
-    vi.mocked(fontSplit).mockResolvedValue(slicedPackage().filter((file) => file.name !== 'result.css'))
-
-    await expect(sliceFont(new Uint8Array([1]))).rejects.toThrow('did not emit result.css')
+    await expect(
+      sliceFont(new Uint8Array([1]), {}, async () => slicedPackage().filter((f) => f.name !== 'result.css')),
+    ).rejects.toThrow('did not emit result.css')
   })
 })
 
 describe('sliceFont — failures', () => {
   it('turns an addon rejection into a BAD_REQUEST that names the unreadable-font message', async () => {
-    vi.mocked(fontSplit).mockRejectedValue(
-      new FontSplitRejectedError({ cause: new Error('font split failed: unreadable cmap') }),
-    )
-
-    await expect(sliceFont(new Uint8Array([1]))).rejects.toMatchObject({
+    await expect(
+      sliceFont(new Uint8Array([1]), {}, async () => {
+        throw new FontSplitRejectedError({ cause: new Error('font split failed: unreadable cmap') })
+      }),
+    ).rejects.toMatchObject({
       name: 'DomainError',
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'fonts.error.unreadable' },
@@ -64,13 +52,12 @@ describe('sliceFont — failures', () => {
   })
 
   it('does not disguise an unavailable addon as a bad font', async () => {
-    vi.mocked(fontSplit).mockRejectedValue(new Error('fonts native addon is unavailable'))
-
-    const rejection = await sliceFont(new Uint8Array([1])).then(
+    const rejection = await sliceFont(new Uint8Array([1]), {}, async () => {
+      throw new Error('fonts native addon is unavailable')
+    }).then(
       () => undefined,
       (error: unknown) => error,
     )
-
     expect(rejection).toBeInstanceOf(Error)
     expect(rejection).not.toBeInstanceOf(FontSplitRejectedError)
     expect(rejection).toMatchObject({ message: 'fonts native addon is unavailable' })

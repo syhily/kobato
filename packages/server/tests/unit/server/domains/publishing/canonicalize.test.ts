@@ -1,32 +1,27 @@
+import type { LexicalPrerenderPorts } from '@kobato/server/infra/lexical/lexical-prerender'
+
 import { MAX_TREE_DEPTH } from '@kobato/api/floor/lexical/schema'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('katex', () => ({
-  default: {
-    renderToString: (tex: string) => `<math>server:${tex}</math>`,
-  },
-}))
-vi.mock('katex/contrib/mhchem', () => ({}))
-vi.mock('@kobato/server/infra/lexical/shiki', () => ({
-  SHIKI_THEMES: { light: 'github-light', dark: 'github-dark' },
-  SHIKI_SUPPORTED_LANGUAGES: new Set(['typescript', 'text']),
-  createShikiHighlighter: () =>
-    Promise.resolve({
-      codeToHtml: (code: string) => `<pre>server:${code}</pre>`,
-    }),
-  shikiTransformers: () => [],
-}))
-
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { canonicalizeLexicalEditorState } from '@kobato/server/domains/publishing/canonicalize'
 import { DomainError, toWireError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
   lexicalMusicPlayer,
   lexicalParagraph,
 } from '@kobato/server/tests/utils/lexical'
+import { describe, expect, it } from 'vitest'
+
+const ports: LexicalPrerenderPorts = {
+  renderMath: (tex) => `<math>server:${tex}</math>`,
+  supportedLanguages: new Set(['typescript', 'text']),
+  loadHighlighter: async () =>
+    testFixture<Awaited<ReturnType<NonNullable<LexicalPrerenderPorts['loadHighlighter']>>>>({
+      codeToHtml: (code: string) => `<pre>server:${code}</pre>`,
+    }),
+}
 
 describe('content/services/lexical/canonicalize — canonicalizeLexicalEditorState', () => {
   it('returns the validated state for valid input', async () => {
@@ -127,6 +122,7 @@ describe('content/services/lexical/canonicalize — canonicalizeLexicalEditorSta
           { type: 'math', version: 1, tex: 'x^2', mathml: '<math>client-mathml</math>', svg: '<svg>client-svg</svg>' },
           { type: 'math-inline', version: 1, tex: 'y', mathml: '<math>client-inline</math>', svg: '<svg>c</svg>' },
         ]),
+        ports,
       )
 
       const [code, math, inline] = state.root.children as Record<string, unknown>[]
@@ -154,6 +150,7 @@ describe('content/services/lexical/canonicalize — canonicalizeLexicalEditorSta
     it('recomputes even when the client passed empty slots', async () => {
       const state = await canonicalizeLexicalEditorState(
         lexicalBodyWith([{ type: 'math', version: 1, tex: 'a+b', mathml: '', svg: '' }]),
+        ports,
       )
       expect((state.root.children[0] as Record<string, unknown>).mathml).toBe('<math>server:a+b</math>')
     })

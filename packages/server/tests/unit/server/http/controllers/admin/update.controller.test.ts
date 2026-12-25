@@ -1,135 +1,141 @@
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
+import type { UpdateService } from '@kobato/server/domains/update/service'
+
+import { auditLog } from '@kobato/db/sqlite/schema/config'
+import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { UpdateJob } from '@kobato/server/domains/update/job'
+import { createAdminUpdateRouter } from '@kobato/server/http/controllers/admin/update.controller'
 import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
-import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import z from 'zod'
 
 const rpcResultSchema1 = z.looseObject({ updateAvailable: z.boolean(), canSelfUpdate: z.boolean() })
-const rpcResultSchema2 = z.looseObject({ state: verbatimStringSchema, targetVersion: verbatimStringSchema })
-const rpcResultSchema3 = z.looseObject({ fromVersion: verbatimStringSchema, toVersion: verbatimStringSchema })
+const rpcResultSchema2 = z.looseObject({ state: z.string().trim(), targetVersion: z.optional(z.string().trim()) })
+const rpcResultSchema3 = z.looseObject({ fromVersion: z.string().trim(), toVersion: z.string().trim() })
 
-const serviceMocks = {
-  checkForUpdate: vi
-    .spyOn(await import('@kobato/server/domains/update/service'), 'checkForUpdate')
-    .mockResolvedValue(testFixture<never>({ updateAvailable: false })),
-  applyUpdate: vi
-    .spyOn(await import('@kobato/server/domains/update/service'), 'applyUpdate')
-    .mockResolvedValue(testFixture<never>({ fromVersion: '6.4.0', toVersion: '6.5.0' })),
-}
-const jobMocks = {
-  getUpdateJobStatus: vi
-    .spyOn(await import('@kobato/server/domains/update/job'), 'getUpdateJobStatus')
-    .mockReturnValue(testFixture<never>({ state: 'idle', targetVersion: null })),
+const db = getTestDb()
+let failWith: DomainError | null = null
+let serviceCalls: string[] = []
+
+const service: UpdateService = {
+  async checkForUpdate() {
+    serviceCalls.push('check')
+    return {
+      currentVersion: '6.4.0',
+      latestVersion: '6.5.0',
+      tagName: 'v6.5.0',
+      htmlUrl: 'https://example.com',
+      updateAvailable: true,
+      canSelfUpdate: true,
+      reasons: [],
+    }
+  },
+  async applyUpdate() {
+    serviceCalls.push('apply')
+    if (failWith !== null) {
+      throw failWith
+    }
+    return { fromVersion: '6.4.0', toVersion: '6.5.0' }
+  },
 }
 
+const job = new UpdateJob({
+  runSelfUpdate: async () => undefined,
+  resolveManagedInstall: () => null,
+  respawnArgs: () => ['bin/server.js'],
+  managedServices: () => [],
+  restartManagedServices: async () => false,
+  closeHttpServer: async () => undefined,
+  restartServer: async () => undefined,
+  requestShutdown: () => undefined,
+  spawnProcess: () => ({ on: () => undefined, unref: () => undefined, pid: 1 }),
+})
+
+const adminUpdateRouter = createAdminUpdateRouter({ service, job })
 const { RPCHandler } = await import('@orpc/server/fetch')
-const { adminUpdateRouter } = await import('@kobato/server/http/controllers/admin/update.controller')
-const auditModule = await import('@kobato/server/domains/audit/service')
-const recordAuditSpy = vi.spyOn(auditModule, 'recordAuditEventFromContext')
 const handler = new RPCHandler(adminUpdateRouter)
 
-async function call(path: string, input: unknown, ctx = makeAuthedCtx({ role: 'admin' })) {
-  const result = await handler.handle(
-    new Request(`http://localhost/rpc${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ json: input }),
-    }),
-    { prefix: '/rpc', context: ctx },
-  )
+async function call(path: string, input: unknown, ctx?: Parameters<typeof makeAuthedCtx>[0]) {
+  const request = new Request(`http://localhost/rpc${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ json: input }),
+  })
+  const context = makeAuthedCtx({ role: 'admin', ...ctx })
+  context.request = request
+  const result = await handler.handle(request, { prefix: '/rpc', context })
   if (!result.matched) {
-    throw new Error(`No route matched for ${path}`)
+    throw new Error(`no route matched for ${path}`)
   }
   return result.response
 }
 
-describe('admin update controller', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    serviceMocks.checkForUpdate.mockResolvedValue({
-      currentVersion: '6.4.0',
-      latestVersion: '6.5.0',
-      tagName: 'v6.5.0',
-      htmlUrl: 'https://github.com/syhily/kobato/releases/tag/v6.5.0',
-      updateAvailable: true,
-      canSelfUpdate: true,
-      reasons: [],
-    })
-    serviceMocks.applyUpdate.mockResolvedValue({ fromVersion: '6.4.0', toVersion: '6.5.0' })
-    jobMocks.getUpdateJobStatus.mockReturnValue({ state: 'downloading', targetVersion: 'v6.5.0' })
-    resetTaskQueues()
-  })
+beforeEach(async () => {
+  await clearAllTables(db)
+  failWith = null
+  serviceCalls = []
+})
 
-  afterEach(async () => {
-    resetTaskQueues()
-  })
-
+describe('admin update controller (injected ports + real contract middleware)', () => {
   it('check returns the update check result for admins', async () => {
     const response = await call('/check', {})
     expect(response.status).toBe(200)
     const body = await parseRpcJson(response, rpcResultSchema1)
-    expect(body.updateAvailable).toBe(true)
-    expect(body.canSelfUpdate).toBe(true)
+    expect(body).toMatchObject({ updateAvailable: true, canSelfUpdate: true })
   })
 
-  it('status returns the current job status', async () => {
+  it('status returns the job status from the injected UpdateJob instance', async () => {
     const response = await call('/status', {})
     expect(response.status).toBe(200)
-    const body = await parseRpcJson(response, rpcResultSchema2)
-    expect(body).toEqual({ state: 'downloading', targetVersion: 'v6.5.0' })
+    expect(await parseRpcJson(response, rpcResultSchema2)).toMatchObject({ state: 'idle' })
   })
 
-  it('apply returns the versions and records a system_updated audit event', async () => {
-    const response = await call('/start', {})
+  it('apply returns the versions and persists a system_updated audit event through contract meta', async () => {
+    const ctxOpts = { userId: '1', role: 'admin' as const, db }
+    await db
+      .insert(userTable)
+      .values({
+        id: 1,
+        name: 'Admin',
+        email: 'a@b.co',
+        password: 'hashed',
+        role: 'admin',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .onConflictDoNothing()
+    const response = await call('/start', {}, ctxOpts)
+    await drainRuntimeTasks()
     expect(response.status).toBe(200)
-    const body = await parseRpcJson(response, rpcResultSchema3)
-    expect(body).toEqual({ fromVersion: '6.4.0', toVersion: '6.5.0' })
-    expect(recordAuditSpy).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({
-        action: 'system_updated',
-        resourceType: 'system',
-        details: { fromVersion: '6.4.0', toVersion: '6.5.0' },
-      }),
-    )
+    expect(await parseRpcJson(response, rpcResultSchema3)).toEqual({ fromVersion: '6.4.0', toVersion: '6.5.0' })
+    const audits = await db.select().from(auditLog)
+    expect(audits.some((row) => row.action === 'system_updated')).toBe(true)
   })
 
-  it('apply translates a CONFLICT DomainError to 409', async () => {
-    serviceMocks.applyUpdate.mockRejectedValue(
-      new DomainError('CONFLICT', rawMessageDescriptor('已有更新任务正在进行中')),
-    )
-    const response = await call('/start', {})
+  it('apply translates a CONFLICT DomainError to 409 without an audit row', async () => {
+    failWith = new DomainError('CONFLICT', rawMessageDescriptor('已有更新任务正在进行中'))
+    const response = await call('/start', {}, { db })
+    await drainRuntimeTasks()
     expect(response.status).toBe(409)
-    expect(recordAuditSpy).not.toHaveBeenCalled()
+    expect(await db.select().from(auditLog)).toHaveLength(0)
   })
 
   it('apply translates a gate refusal to 403', async () => {
-    serviceMocks.applyUpdate.mockRejectedValue(
-      new DomainError('FORBIDDEN', rawMessageDescriptor('Docker 部署请拉取新镜像升级')),
-    )
-    const response = await call('/start', {})
+    failWith = new DomainError('FORBIDDEN', rawMessageDescriptor('Docker 部署请拉取新镜像升级'))
+    const response = await call('/start', {}, { db })
     expect(response.status).toBe(403)
   })
 
-  it('rejects non-admin roles on every procedure', async () => {
-    const authorCtx = makeAuthedCtx({ role: 'author' })
-    const awaited1 = await call('/check', {}, authorCtx)
-    expect(awaited1.status).toBe(403)
-    const awaited2 = await call('/start', {}, authorCtx)
-    expect(awaited2.status).toBe(403)
-    const awaited3 = await call('/status', {}, authorCtx)
-    expect(awaited3.status).toBe(403)
-    expect(serviceMocks.checkForUpdate).not.toHaveBeenCalled()
-    expect(serviceMocks.applyUpdate).not.toHaveBeenCalled()
+  it('rejects non-admin roles on every procedure before invoking the update service', async () => {
+    const r1 = await call('/check', {}, { role: 'author', db })
+    const r2 = await call('/start', {}, { role: 'author', db })
+    const r3 = await call('/status', {}, { role: 'author', db })
+    expect(r1.status).toBe(403)
+    expect(r2.status).toBe(403)
+    expect(r3.status).toBe(403)
+    expect(serviceCalls).toEqual([])
   })
-})
-
-afterAll(() => {
-  serviceMocks.checkForUpdate.mockRestore()
-  serviceMocks.applyUpdate.mockRestore()
-  jobMocks.getUpdateJobStatus.mockRestore()
-  recordAuditSpy.mockRestore()
 })

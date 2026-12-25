@@ -6,8 +6,7 @@ import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
 import { findFirstAdminUser } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
-import { peekRestoreJobPhase } from '@kobato/server/domains/backup/restore-machine'
-import { restoreSetupUploadedBackup, stageUploadedBackup } from '@kobato/server/domains/backup/upload-restore'
+import { defaultRestoreWorkflowPorts } from '@kobato/server/domains/backup/upload-restore'
 import { signUpAdminSchema } from '@kobato/server/domains/identity/schema'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/identity/setup'
 import { getSetupToken, liveSetupToken, verifySetupToken } from '@kobato/server/domains/identity/setup-token'
@@ -107,7 +106,8 @@ const restoreImpl = implementForAccess({ restore: accountSetupContract.restore }
   .use(rateLimitByIp('setup-restore', { windowSeconds: 3600, maxAttempts: 5 }))
 
 const restore = restoreImpl.restore.handler(async ({ input, context, signal }) => {
-  const restorePhase = peekRestoreJobPhase().phase
+  const ports = context.runtime.integrations.restore ?? defaultRestoreWorkflowPorts
+  const restorePhase = ports.peekRestoreJobPhase().phase
   if (restorePhase === 'draining' || restorePhase === 'restoring') {
     throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
   }
@@ -118,7 +118,7 @@ const restore = restoreImpl.restore.handler(async ({ input, context, signal }) =
     async (claimed) => {
       const file = await claimedFile(claimed)
       return {
-        staged: await stageUploadedBackup(file, {
+        staged: await ports.stageUploadedBackup(file, {
           allowAnalyticsOnly: false,
           password: rawPassword === '' ? undefined : rawPassword,
           parkEncrypted: false,
@@ -130,7 +130,7 @@ const restore = restoreImpl.restore.handler(async ({ input, context, signal }) =
   if ('encrypted' in staged) {
     throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.passwordMissingUpload'))
   }
-  return restoreSetupUploadedBackup(staged, fileName, async (db) => {
+  return ports.restoreSetupUploadedBackup(staged, fileName, async (db) => {
     const admin = await findFirstAdminUser(db)
     if (!admin) {
       log.warn('Setup restore completed without an admin row; audit skipped', { fileName })

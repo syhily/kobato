@@ -18,6 +18,7 @@ import {
 } from '@kobato/server/infra/runtime'
 import { getSettingsReader, getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
 import { type SettingsStore } from '@kobato/server/infra/settings-store'
+import { warmContentCaches } from '@kobato/server/render/warmup/content-cache'
 
 export interface RuntimeAssemblyInput {
   handle: DatabaseHandle
@@ -84,6 +85,7 @@ export function assembleRuntime(input: RuntimeAssemblyInput): AppRuntime {
           await backfillStorageAssetUrls(db, settingsStore.bundle())
         },
       },
+      warmContent: (og) => warmContentCaches(og, settingsStore.bundle()),
       sectionChanges: {
         ...SECTION_CHANGE_HANDLERS,
         observability: async () => {

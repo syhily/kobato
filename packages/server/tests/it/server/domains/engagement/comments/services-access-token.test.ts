@@ -7,26 +7,21 @@ import { user } from '@kobato/db/sqlite/schema/user'
 import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { createMailOutbox } from '@kobato/server/tests/utils/mail-outbox'
 import { randomUUID } from 'node:crypto'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-const emailModule = await import('@kobato/server/domains/engagement/comments/email')
-vi.spyOn(emailModule, 'sendApprovedComment')
-vi.spyOn(emailModule, 'sendNewComment')
-vi.spyOn(emailModule, 'sendNewReply')
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const { canonicalizeCommentBody } = await import('@kobato/server/domains/engagement/comments/canonicalize')
 
 const db = getTestDb()
+const outbox = createMailOutbox()
+const testEmailEnv = (settings = requireBlogSettingsBundle()) => requireEmailEnv(settings, outbox.resolveTransport)
 
 const NEW_BODY = makeCommentBody('edited')
 
 beforeEach(async () => {
+  outbox.clear()
   await clearAllTables(db)
-  vi.clearAllMocks()
 })
 
 async function seedUser(): Promise<number> {
@@ -72,7 +67,7 @@ describe('comments/services/moderate — approveComment', () => {
     const id = await seedComment({ userId: u1, isPending: true })
 
     const { approveComment } = await import('@kobato/server/domains/engagement/comments/moderate')
-    await approveComment(db, id, requireEmailEnv(requireBlogSettingsBundle()))
+    await approveComment(db, id, testEmailEnv())
 
     const rows = await db.select({ isPending: comment.isPending }).from(comment)
     expect(rows[0]?.isPending).toBe(false)
@@ -111,31 +106,40 @@ describe('comments/services/moderate — updateComment', () => {
 describe('comments/services/moderate — updateOwnComment', () => {
   it('throws NOT_FOUND when the comment does not exist', async () => {
     const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
-    await expect(
-      applyOwnCommentEdit(db, 9999, makeCommentBody('x'), requireEmailEnv(requireBlogSettingsBundle())),
-    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(applyOwnCommentEdit(db, 9999, makeCommentBody('x'), testEmailEnv())).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
   })
   it('edits inside the grace window without re-pending', async () => {
     const u1 = await seedUser()
     const now = new Date()
     const id = await seedComment({ userId: u1, updatedAt: now, createdAt: now })
     const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
-    const r = await applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle()))
+    const r = await applyOwnCommentEdit(db, id, NEW_BODY, testEmailEnv())
     expect(r).not.toBeNull()
     const rows = await db.select({ isPending: comment.isPending }).from(comment)
     expect(rows[0]?.isPending).toBe(false)
   })
   it('re-pends and emails when editing outside the grace window', async () => {
     const u1 = await seedUser()
+    const [targetPost] = await db
+      .insert(post)
+      .values({
+        slug: 'own-edit-email-target',
+        title: 'Own Edit Target',
+        summary: '',
+        published: true,
+        publishedRevisionId: 1,
+      })
+      .returning({ id: post.id })
     const old = new Date(Date.now() - 60 * 60 * 1000)
-    const id = await seedComment({ userId: u1, createdAt: old, updatedAt: old })
+    const id = await seedComment({ userId: u1, ownerId: targetPost.id, createdAt: old, updatedAt: old })
     const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
-    const r = await applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle()))
+    const r = await applyOwnCommentEdit(db, id, NEW_BODY, testEmailEnv())
     expect(r).not.toBeNull()
     const rows = await db.select({ isPending: comment.isPending }).from(comment)
     expect(rows[0]?.isPending).toBe(true)
-    const { sendNewComment } = await import('@kobato/server/domains/engagement/comments/email')
-    expect(sendNewComment).toHaveBeenCalled()
+    expect(outbox.messages.length).toBe(1)
   })
 })
 

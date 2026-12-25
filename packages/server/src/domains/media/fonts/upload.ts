@@ -4,7 +4,7 @@ import type { AppRuntime } from '@kobato/server/infra/runtime'
 import { adminFontDto, type AdminFontDto, FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { insertFont, updateFontPackage, findFontByHash } from '@kobato/db/sqlite/operations/system/font'
 import { toAdminFontDto } from '@kobato/server/domains/media/fonts/read'
-import { sliceFont } from '@kobato/server/domains/media/fonts/slice'
+import { type FontSplitFn, sliceFont } from '@kobato/server/domains/media/fonts/slice'
 import {
   deleteStaleFontPackage,
   fontCssKey,
@@ -71,7 +71,12 @@ interface UploadFontInput {
   familyName: string
 }
 
-export async function uploadFont(db: Database, input: UploadFontInput, runtime: AppRuntime): Promise<AdminFontDto> {
+export async function uploadFont(
+  db: Database,
+  input: UploadFontInput,
+  runtime: AppRuntime,
+  options: { splitFn?: FontSplitFn; algorithmVersion?: string } = {},
+): Promise<AdminFontDto> {
   const { buffer, familyName } = input
 
   const trimmedFamily = familyName.trim()
@@ -90,7 +95,11 @@ export async function uploadFont(db: Database, input: UploadFontInput, runtime: 
   validateFontTableBounds(buffer)
 
   const hash = sha256Hex(buffer)
-  return uploadInflight.run(hash, () => uploadFontExclusive(db, input, trimmedFamily, hash, runtime), adminFontDto)
+  return uploadInflight.run(
+    hash,
+    () => uploadFontExclusive(db, input, trimmedFamily, hash, runtime, options),
+    adminFontDto,
+  )
 }
 
 async function uploadFontExclusive(
@@ -99,15 +108,16 @@ async function uploadFontExclusive(
   trimmedFamily: string,
   hash: string,
   runtime: AppRuntime,
+  options: { splitFn?: FontSplitFn; algorithmVersion?: string },
 ): Promise<AdminFontDto> {
-  const algorithmVersion = fontSplitAlgorithmVersion()
+  const algorithmVersion = options.algorithmVersion ?? fontSplitAlgorithmVersion()
 
   const existing = await findFontByHash(db, hash)
   if (existing && existing.cssKey === fontCssKey(hash, algorithmVersion) && existing.familyName === trimmedFamily) {
     return toAdminFontDto(existing)
   }
 
-  const sliced = await sliceFont(Buffer.from(input.buffer), { fontFamily: trimmedFamily })
+  const sliced = await sliceFont(Buffer.from(input.buffer), { fontFamily: trimmedFamily }, options.splitFn)
 
   const files: FontPackageFile[] = [
     { name: 'result.css', body: Buffer.from(sliced.css), contentType: 'text/css; charset=utf-8' },

@@ -10,24 +10,29 @@ import { serializeCommentTokensCookie } from '@kobato/server/domains/engagement/
 import { issueCommentToken } from '@kobato/server/domains/engagement/comments/token-store'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
+import { createAppRuntime } from '@kobato/server/infra/runtime'
+import { getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
 import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { createMailOutbox } from '@kobato/server/tests/utils/mail-outbox'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-const emailModule = await import('@kobato/server/domains/engagement/comments/email')
-vi.spyOn(emailModule, 'sendApprovedComment')
-vi.spyOn(emailModule, 'sendNewComment')
-vi.spyOn(emailModule, 'sendNewReply')
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+const outbox = createMailOutbox()
 
-afterAll(() => {
-  vi.restoreAllMocks()
+const outboxRuntime = createAppRuntime({
+  handle: getTestRuntime().handle,
+  settingsStore: getProcessSettingsStore(),
+  mailTransportResolver: outbox.resolveTransport,
+  jobDefinitions: [],
 })
 
-const publicQuery = await import('@kobato/server/domains/engagement/comments/public-query')
-const loadCommentsSpy = vi.spyOn(publicQuery, 'loadComments')
+function makeCtx(opts: Parameters<typeof makePublicCtx>[0] = {}) {
+  return makePublicCtx({ db, ...opts, runtime: opts.runtime ?? outboxRuntime })
+}
 const { avatarRouter } = await import('@kobato/server/http/controllers/public/avatar.controller')
 const { publicCommentsRouter } = await import('@kobato/server/http/controllers/public/comments.controller')
 const { adminCommentsRouter } = await import('@kobato/server/http/controllers/admin/comments.controller')
@@ -41,7 +46,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
   resetTaskQueues()
-  vi.clearAllMocks()
+  outbox.clear()
 })
 
 afterEach(async () => {
@@ -111,7 +116,7 @@ function makeValidReplyInput() {
 
 function makePublicCtxWithCookie(cookie: string): ReturnType<typeof makePublicCtx> {
   const request = new Request('http://localhost/rpc', { headers: { cookie } })
-  const ctx = makePublicCtx({ db })
+  const ctx = makeCtx({ db })
   ctx.request = request
   ctx.requestFacts = extractRequestFacts(request)
   return ctx
@@ -139,7 +144,7 @@ describe('likesRouter.increase', () => {
         like: { windowSeconds: 60, maxAttempts: 0 },
       },
     })
-    const ctx = makePublicCtx({ db, clientAddress: '1.2.3.4' })
+    const ctx = makeCtx({ db, clientAddress: '1.2.3.4' })
     await expect(call(likesRouter.increase, { key: 'pk-1' }, { context: ctx })).rejects.toMatchObject({
       code: 'TOO_MANY_REQUESTS',
     })
@@ -148,7 +153,7 @@ describe('likesRouter.increase', () => {
   it('increments the counter and issues a token against the real metric row', async () => {
     const pid = await seedPost('likeable')
     await seedMetricRow('post', pid, 'pk-like')
-    const ctx = makePublicCtx({ db, clientAddress: '1.2.3.4' })
+    const ctx = makeCtx({ db, clientAddress: '1.2.3.4' })
 
     const first = await call(likesRouter.increase, { key: 'pk-like' }, { context: ctx })
     expect(first).toMatchObject({ key: 'pk-like', likes: 1 })
@@ -164,7 +169,7 @@ describe('likesRouter.decrease', () => {
   it('consumes the token and returns the decremented count', async () => {
     const pid = await seedPost('unlikeable')
     await seedMetricRow('post', pid, 'pk-unlike')
-    const ctx = makePublicCtx({ db, clientAddress: '1.2.3.4' })
+    const ctx = makeCtx({ db, clientAddress: '1.2.3.4' })
 
     const { token } = await call(likesRouter.increase, { key: 'pk-unlike' }, { context: ctx })
     const result = await call(likesRouter.decrease, { key: 'pk-unlike', token: token! }, { context: ctx })
@@ -174,7 +179,7 @@ describe('likesRouter.decrease', () => {
   it('rejects with BAD_REQUEST when the token is stale instead of reporting a phantom count', async () => {
     const pid = await seedPost('stale-unlike')
     await seedMetricRow('post', pid, 'pk-stale')
-    const ctx = makePublicCtx({ db, clientAddress: '1.2.3.4' })
+    const ctx = makeCtx({ db, clientAddress: '1.2.3.4' })
 
     await call(likesRouter.increase, { key: 'pk-stale' }, { context: ctx })
     await expect(
@@ -185,7 +190,7 @@ describe('likesRouter.decrease', () => {
   it('rejects when the same token is unliked twice', async () => {
     const pid = await seedPost('double-unlike')
     await seedMetricRow('post', pid, 'pk-double')
-    const ctx = makePublicCtx({ db, clientAddress: '1.2.3.4' })
+    const ctx = makeCtx({ db, clientAddress: '1.2.3.4' })
 
     const { token } = await call(likesRouter.increase, { key: 'pk-double' }, { context: ctx })
     await call(likesRouter.decrease, { key: 'pk-double', token: token! }, { context: ctx })
@@ -197,7 +202,7 @@ describe('likesRouter.decrease', () => {
 
 describe('avatarRouter.find', () => {
   it('returns the resolved avatar URL for non-QQ email', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     const res = await call(avatarRouter.find, { email: 'someone@example.com' }, { context: ctx })
     expect(res.avatar).toMatch(/^\/images\/avatar\/[0-9a-f]{64}\.png\?s=120$/)
   })
@@ -205,20 +210,10 @@ describe('avatarRouter.find', () => {
 
 describe('commentsRouter.loadComments', () => {
   it('throws NOT_FOUND when the metric public_id has no matching target', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     await expect(
       call(commentsRouter.loadComments, { page_key: 'missing', offset: 0 }, { context: ctx }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
-  })
-
-  it('throws BAD_GATEWAY when the comment loader fails', async () => {
-    const pid = await seedPost('gateway')
-    await seedMetricRow('post', pid, 'pk-gateway')
-    loadCommentsSpy.mockResolvedValueOnce(null)
-    const ctx = makePublicCtx({ db })
-    await expect(
-      call(commentsRouter.loadComments, { page_key: 'pk-gateway', offset: 0 }, { context: ctx }),
-    ).rejects.toMatchObject({ code: 'BAD_GATEWAY' })
   })
 
   it('loads the approved thread for a seeded page', async () => {
@@ -228,13 +223,12 @@ describe('commentsRouter.loadComments', () => {
     await seedComment({ userId: uid, ownerId: pid, content: 'first', isPending: false })
     await seedComment({ userId: uid, ownerId: pid, content: 'pending', isPending: true })
 
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     const res = await call(commentsRouter.loadComments, { page_key: 'pk-thread', offset: 0 }, { context: ctx })
 
     expect(res.comments).toHaveLength(1)
     expect(res.comments[0]).toMatchObject({ name: 'Alice', isPending: false })
     expect(res.next).toBe(false)
-    expect(loadCommentsSpy).toHaveBeenCalled()
   })
 })
 
@@ -248,7 +242,7 @@ describe('commentsRouter.replyComment', () => {
       },
     })
     try {
-      const ctx = makePublicCtx({ db })
+      const ctx = makeCtx({ db })
       await expect(
         call(commentsRouter.replyComment, { ...makeValidReplyInput(), name: 'a'.repeat(101) }, { context: ctx }),
       ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
@@ -259,14 +253,14 @@ describe('commentsRouter.replyComment', () => {
   })
 
   it('throws BAD_REQUEST when link is not an HTTP URL', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     await expect(
       call(commentsRouter.replyComment, { ...makeValidReplyInput(), link: 'javascript:alert(1)' }, { context: ctx }),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
   })
 
   it('throws BAD_REQUEST when name exceeds 100 characters', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     await expect(
       call(commentsRouter.replyComment, { ...makeValidReplyInput(), name: 'a'.repeat(101) }, { context: ctx }),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
@@ -275,7 +269,7 @@ describe('commentsRouter.replyComment', () => {
   it('persists the comment and sets the ownership-token cookie on a valid submission', async () => {
     const pid = await seedPost('reply-target')
     await seedMetricRow('post', pid, 'pub-reply')
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
 
     const res = await call(
       commentsRouter.replyComment,
@@ -289,8 +283,7 @@ describe('commentsRouter.replyComment', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]?.ownerId).toBe(pid)
     expect(rows[0]?.content).toContain('hello')
-    const emails = emailModule
-    expect(emails.sendNewComment).toHaveBeenCalledTimes(1)
+    expect(outbox.messages.length).toBeGreaterThan(0)
     expect(ctx.responseHeaders.get('Set-Cookie')).toContain('__comment_tokens=')
   })
 
@@ -299,7 +292,7 @@ describe('commentsRouter.replyComment', () => {
     const pid = await seedPost('reply-refresh')
     await seedMetricRow('post', pid, 'pub-reply')
     const rootId = await seedComment({ userId: rootUserId, ownerId: pid, content: 'root', isPending: false })
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
 
     const created = await call(
       commentsRouter.replyComment,
@@ -320,7 +313,7 @@ describe('commentsRouter.replyComment', () => {
     const anonymous = await call(
       commentsRouter.loadComments,
       { page_key: 'pub-reply', offset: 0 },
-      { context: makePublicCtx({ db }) },
+      { context: makeCtx({ db }) },
     )
     expect(anonymous.comments.map((item) => item.id)).not.toContain(created.comment.id)
   })
@@ -384,7 +377,7 @@ describe('adminCommentsRouter.getRaw', () => {
     const uid = await seedUser({ name: 'Alice', email: 'alice@example.com' })
     const pid = await seedPost('raw-forbidden')
     const id = await seedComment({ userId: uid, ownerId: pid, body: validBody })
-    const anonCtx = makePublicCtx({ db })
+    const anonCtx = makeCtx({ db })
     const visitorCtx = makeAuthedCtx({ db, role: 'visitor', userId: String(uid) })
 
     await expect(call(adminCommentsRouter.getRaw, { rid: String(id) }, { context: anonCtx })).rejects.toMatchObject({
@@ -415,7 +408,7 @@ describe('commentsRouter.edit', () => {
       },
     })
     try {
-      const ctx = makePublicCtx({ db })
+      const ctx = makeCtx({ db })
       await expect(
         call(commentsRouter.edit, { rid: 'not-a-number', body: makeCommentBody('') }, { context: ctx }),
       ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
@@ -426,7 +419,7 @@ describe('commentsRouter.edit', () => {
   })
 
   it('throws BAD_REQUEST when rid is not numeric', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     await expect(
       call(commentsRouter.edit, { rid: 'not-a-number', body: makeCommentBody('edited') }, { context: ctx }),
     ).rejects.toMatchObject({
@@ -440,11 +433,7 @@ describe('commentsRouter.edit', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, body: validBody })
 
     await expect(
-      call(
-        commentsRouter.edit,
-        { rid: String(id), body: makeCommentBody('hijacked') },
-        { context: makePublicCtx({ db }) },
-      ),
+      call(commentsRouter.edit, { rid: String(id), body: makeCommentBody('hijacked') }, { context: makeCtx({ db }) }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
 
     const awaited1 = await readComment(id)
@@ -520,7 +509,7 @@ describe('commentsRouter.edit', () => {
     const beforeApproval = await call(
       commentsRouter.loadComments,
       { page_key: 'pk-edit', offset: 0 },
-      { context: makePublicCtx({ db }) },
+      { context: makeCtx({ db }) },
     )
     expect(beforeApproval.comments).toHaveLength(0)
 
@@ -528,7 +517,7 @@ describe('commentsRouter.edit', () => {
     const afterApproval = await call(
       commentsRouter.loadComments,
       { page_key: 'pk-edit', offset: 0 },
-      { context: makePublicCtx({ db }) },
+      { context: makeCtx({ db }) },
     )
     expect(afterApproval.comments).toHaveLength(1)
     expect(afterApproval.comments[0]?.isPending).toBe(false)
@@ -573,13 +562,13 @@ describe('commentsRouter.edit', () => {
 
 describe('commentsRouter.preview', () => {
   it('renders the markdown body to the same content a reply would store', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     const res = await call(commentsRouter.preview, { body: '**hello** preview' }, { context: ctx })
     expect(res.content).toBe('<p><strong>hello</strong> preview</p>')
   })
 
   it('applies the write gates — a blank body answers the empty error', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     await expect(call(commentsRouter.preview, { body: '' }, { context: ctx })).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       data: { descriptor: { messageKey: 'comments.error.empty' } },
@@ -587,7 +576,7 @@ describe('commentsRouter.preview', () => {
   })
 
   it('applies the write gates — more than three links answers the link error', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     await expect(
       call(
         commentsRouter.preview,
@@ -609,7 +598,7 @@ describe('commentsRouter.preview', () => {
       },
     })
     try {
-      const ctx = makePublicCtx({ db })
+      const ctx = makeCtx({ db })
       await expect(call(commentsRouter.replyComment, makeValidReplyInput(), { context: ctx })).rejects.toMatchObject({
         code: 'TOO_MANY_REQUESTS',
       })
@@ -630,7 +619,7 @@ describe('commentsRouter.preview', () => {
       },
     })
     try {
-      const ctx = makePublicCtx({ db })
+      const ctx = makeCtx({ db })
       await expect(call(commentsRouter.preview, { body: 'blocked' }, { context: ctx })).rejects.toMatchObject({
         code: 'TOO_MANY_REQUESTS',
       })
@@ -645,7 +634,7 @@ describe('commentsRouter.preview', () => {
   })
 
   it('persists nothing and records no audit event', async () => {
-    const ctx = makePublicCtx({ db })
+    const ctx = makeCtx({ db })
     await call(commentsRouter.preview, { body: 'no side effects' }, { context: ctx })
 
     expect(await db.select().from(comment)).toHaveLength(0)

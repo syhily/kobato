@@ -4,6 +4,8 @@ import type { TransformImageFormat } from '@kobato/server/infra/image/process-wo
 
 import { through } from '@kobato/server/infra/cache/registry'
 import { transformImageBuffer } from '@kobato/server/infra/image/process'
+
+type TransformFn = typeof transformImageBuffer
 import { TRANSFORM_CONTENT_TYPE } from '@kobato/server/infra/image/process-worker'
 import { getLogger } from '@kobato/server/infra/logger'
 import { Buffer } from 'node:buffer'
@@ -73,6 +75,7 @@ export async function resolveImageVariant(
   key: string,
   request: StorageTransformRequest,
   accept: string | undefined,
+  transformFn: TransformFn = transformImageBuffer,
 ): Promise<ImageVariantResolution> {
   const sourceFormat = sourceImageFormat(key)
   if (sourceFormat === null) {
@@ -83,7 +86,7 @@ export async function resolveImageVariant(
   const variant = `${source.etag}:${request.width}x${request.height}:${quality}:${format}:v${IMAGE_VARIANT_PIPELINE_VERSION}`
   try {
     const cached = await through('imageVariant', { source: key, variant }, imageVariantBufferSchema, async () => {
-      const transformed = await transformImageBuffer(
+      const transformed = await transformFn(
         { buffer: await readFile(source.absPath), width: request.width, height: request.height, quality, format },
         'storage.variant',
       )

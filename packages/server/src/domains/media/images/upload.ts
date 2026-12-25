@@ -115,13 +115,28 @@ function isValidImageBuffer(buffer: Buffer): boolean {
   return mime !== null && ALLOWED_IMAGE_MIME_TYPES.has(mime)
 }
 
+export interface UploadImagePorts {
+  processImage: typeof processImageBuffer
+  buildObjectKey: (spec: ImageKindSpec) => string
+  insertRow: typeof insertImage
+  upsertRow: typeof upsertImageByStoragePath
+}
+
+export const defaultUploadImagePorts: UploadImagePorts = {
+  processImage: processImageBuffer,
+  buildObjectKey,
+  insertRow: insertImage,
+  upsertRow: upsertImageByStoragePath,
+}
+
 export async function uploadImage(
   db: Database,
   input: UploadImageInputs,
   settings: BlogSettingsBundle | null = null,
-
   runtime: AppRuntime,
+  ports: Partial<UploadImagePorts> = {},
 ): Promise<AdminImageDto> {
+  const resolvedPorts: UploadImagePorts = { ...defaultUploadImagePorts, ...ports }
   if (input.buffer.byteLength > input.maxBytes) {
     throw new DomainError(
       'BAD_REQUEST',
@@ -135,7 +150,7 @@ export async function uploadImage(
     throw new DomainError('BAD_REQUEST', descriptorFor('images.error.unsupportedFormat'))
   }
 
-  const processed = await processImageBuffer(
+  const processed = await resolvedPorts.processImage(
     {
       buffer: input.buffer,
       jpegQuality: input.jpegQuality,
@@ -153,7 +168,7 @@ export async function uploadImage(
   }
 
   const keySpec = toKeySpec(input.kind)
-  const objectKey = buildObjectKey(keySpec)
+  const objectKey = resolvedPorts.buildObjectKey(keySpec)
 
   const { backend, driver } = runtime.storage.activeBackend()
   await backend.put({ key: objectKey, body: processed.buffer, contentType: 'image/jpeg', visibility: 'public' })
@@ -164,7 +179,7 @@ export async function uploadImage(
   let row: ImageRow
   if (input.kind.kind === 'generic') {
     try {
-      row = await insertImage(db, {
+      row = await resolvedPorts.insertRow(db, {
         storagePath: objectKey,
         storageDriver: driver,
         mimeType: 'image/jpeg',
@@ -186,7 +201,7 @@ export async function uploadImage(
     }
   } else {
     try {
-      row = await upsertImageByStoragePath(db, {
+      row = await resolvedPorts.upsertRow(db, {
         storagePath: objectKey,
         storageDriver: driver,
         mimeType: 'image/jpeg',

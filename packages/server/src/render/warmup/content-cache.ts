@@ -1,11 +1,10 @@
-import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { OgWarmTarget } from '@kobato/server/infra/runtime'
 
-import { wireContentRenderWarmup } from '@kobato/server/domains/publishing/render-warmup'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { format } from 'date-fns'
@@ -16,12 +15,11 @@ const renderedImageBufferSchema = z.instanceof(Buffer)
 
 const log = getLogger('render.warmup')
 
-function warmContentCaches(og: OgWarmTarget): void {
-  const snapshot = getBlogSettingsSnapshotSync()
-  const localization = resolveAppLocalization(snapshot)
+export function warmContentCaches(og: OgWarmTarget, settings: BlogSettingsBundle | null): void {
+  const localization = resolveAppLocalization({ bundle: settings, revision: 'warmup' })
 
   void through('og', { ...og, settingsRevision: localization.revisions.og }, renderedImageBufferSchema, () =>
-    drawOpenGraph(og, snapshot.bundle),
+    drawOpenGraph(og, settings),
   ).catch((err: unknown) => {
     log.warn('OG render warmup failed', {
       slug: og.slug,
@@ -42,7 +40,7 @@ function warmContentCaches(og: OgWarmTarget): void {
         settingsRevision: localization.revisions.calendar,
       },
       renderedImageBufferSchema,
-      () => renderCalendar(today, theme, localization.locale, snapshot.bundle),
+      () => renderCalendar(today, theme, localization.locale, settings),
     ).catch((err: unknown) => {
       log.warn('calendar render warmup failed', {
         date,
@@ -52,5 +50,3 @@ function warmContentCaches(og: OgWarmTarget): void {
     })
   }
 }
-
-wireContentRenderWarmup(warmContentCaches)

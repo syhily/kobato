@@ -14,6 +14,7 @@ export const HTTP_SERVER_OPTIONS = Object.freeze({
 
 interface ListenHonoOptions<E extends BlankEnv> {
   app: Hono<E>
+  port?: number
   onListening: (info: AddressInfo) => void
 }
 
@@ -21,7 +22,7 @@ export function listenHono<E extends BlankEnv>(options: ListenHonoOptions<E>): S
   return serve(
     {
       fetch: options.app.fetch.bind(options.app),
-      port: serverConfig.server.port,
+      port: options.port ?? serverConfig.server.port,
       hostname: serverConfig.server.host,
       overrideGlobalObjects: false,
       serverOptions: HTTP_SERVER_OPTIONS,

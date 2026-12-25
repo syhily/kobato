@@ -1,19 +1,14 @@
+import type { transformImageBuffer } from '@kobato/server/infra/image/process'
+
 import { Buffer } from 'node:buffer'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-interface TransformCall {
-  input: { width: number; height: number; quality: number; format: string }
-  output: Promise<{ kind: 'image'; buffer: Buffer } | { kind: 'passthrough' }>
-}
+type TransformFn = typeof transformImageBuffer
 
-const transformMock = vi.hoisted(() => ({
-  transformImageBuffer: vi.fn<(input: TransformCall['input'], operation: string) => TransformCall['output']>(),
-}))
-
-vi.mock('@kobato/server/infra/image/process', () => transformMock)
+const transformFn = vi.fn<TransformFn>()
 
 import {
   DEFAULT_VARIANT_QUALITY,
@@ -40,8 +35,8 @@ beforeEach(() => {
   clear('imageVariant')
   wipeMemoryCache()
   resetCacheCounterMemo()
-  transformMock.transformImageBuffer.mockReset()
-  transformMock.transformImageBuffer.mockResolvedValue(IMAGE)
+  transformFn.mockReset()
+  transformFn.mockResolvedValue(IMAGE)
 })
 
 afterEach(async () => {
@@ -81,18 +76,24 @@ describe('domains/media/storage/image-variant — negotiateImageFormat', () => {
 
 describe('domains/media/storage/image-variant — resolveImageVariant', () => {
   it('passes keys it cannot transform through without touching the worker', async () => {
-    expect(await resolveImageVariant(source(), 'branding/logo.svg', request, 'image/webp')).toEqual({
+    expect(await resolveImageVariant(source(), 'branding/logo.svg', request, 'image/webp', transformFn)).toEqual({
       kind: 'passthrough',
     })
-    expect(transformMock.transformImageBuffer).not.toHaveBeenCalled()
+    expect(transformFn).not.toHaveBeenCalled()
   })
 
   it('transforms the stored bytes with the request, the negotiated format, and the default quality', async () => {
-    const resolution = await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/avif,image/webp,*/*')
+    const resolution = await resolveImageVariant(
+      source(),
+      'images/cover.jpg',
+      request,
+      'image/avif,image/webp,*/*',
+      transformFn,
+    )
 
     expect(resolution).toEqual({ kind: 'variant', buffer: TRANSFORMED, contentType: 'image/avif' })
-    expect(transformMock.transformImageBuffer).toHaveBeenCalledTimes(1)
-    const [input, operation] = transformMock.transformImageBuffer.mock.calls[0]
+    expect(transformFn).toHaveBeenCalledTimes(1)
+    const [input, operation] = transformFn.mock.calls[0]
     expect(input).toEqual({
       buffer: SOURCE_BYTES,
       width: 320,
@@ -104,55 +105,59 @@ describe('domains/media/storage/image-variant — resolveImageVariant', () => {
   })
 
   it('honours an explicit quality and falls back to the source container without a modern accept', async () => {
-    await resolveImageVariant(source(), 'images/cover.png', { width: 64, height: 64, quality: 55 }, 'image/png')
-    expect(transformMock.transformImageBuffer.mock.calls[0][0]).toMatchObject({ quality: 55, format: 'png' })
+    await resolveImageVariant(
+      source(),
+      'images/cover.png',
+      { width: 64, height: 64, quality: 55 },
+      'image/png',
+      transformFn,
+    )
+    expect(transformFn.mock.calls[0][0]).toMatchObject({ quality: 55, format: 'png' })
   })
 
   it('serves a repeated request from the cache instead of the worker', async () => {
-    const first = await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')
+    const first = await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp', transformFn)
     await flushPendingCacheWrites()
     wipeMemoryCache()
-    const second = await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')
+    const second = await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp', transformFn)
 
     expect(second).toEqual(first)
-    expect(transformMock.transformImageBuffer).toHaveBeenCalledTimes(1)
+    expect(transformFn).toHaveBeenCalledTimes(1)
   })
 
   it('keys the variant on the source etag and the negotiated format', async () => {
-    await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')
-    await resolveImageVariant(source(), 'images/cover.jpg', request, undefined)
-    await resolveImageVariant(source('"13-1700000000001"'), 'images/cover.jpg', request, 'image/webp')
-    expect(transformMock.transformImageBuffer).toHaveBeenCalledTimes(3)
-    expect(transformMock.transformImageBuffer.mock.calls.map(([input]) => input.format)).toEqual([
-      'webp',
-      'jpeg',
-      'webp',
-    ])
+    await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp', transformFn)
+    await resolveImageVariant(source(), 'images/cover.jpg', request, undefined, transformFn)
+    await resolveImageVariant(source('"13-1700000000001"'), 'images/cover.jpg', request, 'image/webp', transformFn)
+    expect(transformFn).toHaveBeenCalledTimes(3)
+    expect(transformFn.mock.calls.map(([input]) => input.format)).toEqual(['webp', 'jpeg', 'webp'])
   })
 
   it('remembers an animated source as a passthrough instead of decoding it again', async () => {
-    transformMock.transformImageBuffer.mockResolvedValue(PASSTHROUGH)
-    const first = await resolveImageVariant(source(), 'images/banner.webp', request, 'image/webp')
+    transformFn.mockResolvedValue(PASSTHROUGH)
+    const first = await resolveImageVariant(source(), 'images/banner.webp', request, 'image/webp', transformFn)
     await flushPendingCacheWrites()
     wipeMemoryCache()
-    const second = await resolveImageVariant(source(), 'images/banner.webp', request, 'image/webp')
+    const second = await resolveImageVariant(source(), 'images/banner.webp', request, 'image/webp', transformFn)
 
     expect(first).toEqual({ kind: 'passthrough' })
     expect(second).toEqual({ kind: 'passthrough' })
-    expect(transformMock.transformImageBuffer).toHaveBeenCalledTimes(1)
+    expect(transformFn).toHaveBeenCalledTimes(1)
   })
 
   it('answers failed and caches nothing when the worker rejects the bytes', async () => {
-    transformMock.transformImageBuffer.mockRejectedValue(new Error('unsupported image'))
-    expect(await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')).toEqual({ kind: 'failed' })
+    transformFn.mockRejectedValue(new Error('unsupported image'))
+    expect(await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp', transformFn)).toEqual({
+      kind: 'failed',
+    })
     await flushPendingCacheWrites()
 
-    transformMock.transformImageBuffer.mockResolvedValue(IMAGE)
-    expect(await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')).toEqual({
+    transformFn.mockResolvedValue(IMAGE)
+    expect(await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp', transformFn)).toEqual({
       kind: 'variant',
       buffer: TRANSFORMED,
       contentType: 'image/webp',
     })
-    expect(transformMock.transformImageBuffer).toHaveBeenCalledTimes(2)
+    expect(transformFn).toHaveBeenCalledTimes(2)
   })
 })

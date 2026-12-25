@@ -1,4 +1,5 @@
 import type { FontRow } from '@kobato/db/sqlite/schema/font'
+import type { FontSplitFn } from '@kobato/server/domains/media/fonts/slice'
 import type { FontSplitOutputFile } from '@kobato/server/domains/media/fonts/vendor/napi-split'
 
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
@@ -6,7 +7,7 @@ import { setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { deleteFont, setFontSlot } from '@kobato/server/domains/media/fonts/mutate'
 import { uploadFont } from '@kobato/server/domains/media/fonts/upload'
-import { fontSplit, FontSplitRejectedError } from '@kobato/server/domains/media/fonts/vendor/napi-split'
+import { FontSplitRejectedError } from '@kobato/server/domains/media/fonts/vendor/napi-split'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
@@ -18,11 +19,7 @@ import { eq } from 'drizzle-orm'
 import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/server/domains/media/fonts/vendor/napi-split', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/domains/media/fonts/vendor/napi-split')>()
-  return { ...actual, fontSplit: vi.fn(), fontSplitAlgorithmVersion: vi.fn(() => 'algo-1') }
-})
-
+const fontSplitMock = vi.fn<FontSplitFn>()
 const mem = makeMemoryBackend({ driver: 'local' })
 
 const db = getTestDb()
@@ -163,8 +160,8 @@ describe('fonts/services/mutate — deleteFont', () => {
 describe('fonts/services/upload — uploadFont', () => {
   beforeEach(() => {
     setStorageBackend('s3', mem.backend)
-    vi.mocked(fontSplit).mockReset()
-    vi.mocked(fontSplit).mockImplementation(async ({ css }) => slicedPackage(css?.fontFamily ?? 'default'))
+    fontSplitMock.mockReset()
+    fontSplitMock.mockImplementation(async (props) => slicedPackage(props.css?.fontFamily ?? 'default'))
   })
 
   it('slices a new font under its sha256 and the requested family name', async () => {
@@ -172,6 +169,7 @@ describe('fonts/services/upload — uploadFont', () => {
       db,
       { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' },
       getTestRuntime(),
+      { splitFn: fontSplitMock, algorithmVersion: 'algo-1' },
     )
 
     expect(uploaded.familyName).toBe('Serif A')
@@ -187,6 +185,7 @@ describe('fonts/services/upload — uploadFont', () => {
       db,
       { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' },
       getTestRuntime(),
+      { splitFn: fontSplitMock, algorithmVersion: 'algo-1' },
     )
     mem.putKeys.length = 0
 
@@ -194,20 +193,27 @@ describe('fonts/services/upload — uploadFont', () => {
       db,
       { buffer: FONT_BYTES, sourceName: 'copy.ttf', familyName: 'Serif A' },
       getTestRuntime(),
+      { splitFn: fontSplitMock, algorithmVersion: 'algo-1' },
     )
 
     expect(again.id).toBe(first.id)
-    expect(fontSplit).toHaveBeenCalledTimes(1)
+    expect(fontSplitMock).toHaveBeenCalledTimes(1)
     expect(mem.putKeys).toEqual([])
   })
 
   it('coalesces concurrent uploads of identical bytes onto the sha256, whoever wins sets the family', async () => {
     const [a, b] = await Promise.all([
-      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' }, getTestRuntime()),
-      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'copy.ttf', familyName: 'Serif B' }, getTestRuntime()),
+      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' }, getTestRuntime(), {
+        splitFn: fontSplitMock,
+        algorithmVersion: 'algo-1',
+      }),
+      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'copy.ttf', familyName: 'Serif B' }, getTestRuntime(), {
+        splitFn: fontSplitMock,
+        algorithmVersion: 'algo-1',
+      }),
     ])
 
-    expect(fontSplit).toHaveBeenCalledTimes(1)
+    expect(fontSplitMock).toHaveBeenCalledTimes(1)
     expect(b.id).toBe(a.id)
     expect(b.familyName).toBe('Serif A')
     const rows = await db.select().from(font).where(eq(font.hash, FONT_HASH))
@@ -220,18 +226,20 @@ describe('fonts/services/upload — uploadFont', () => {
       db,
       { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' },
       getTestRuntime(),
+      { splitFn: fontSplitMock, algorithmVersion: 'algo-1' },
     )
 
     const renamed = await uploadFont(
       db,
       { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif B' },
       getTestRuntime(),
+      { splitFn: fontSplitMock, algorithmVersion: 'algo-1' },
     )
 
     expect(renamed.id).toBe(first.id)
     expect(renamed.familyName).toBe('Serif B')
-    expect(fontSplit).toHaveBeenCalledTimes(2)
-    expect(vi.mocked(fontSplit).mock.calls[1]?.[0].css?.fontFamily).toBe('Serif B')
+    expect(fontSplitMock).toHaveBeenCalledTimes(2)
+    expect(fontSplitMock.mock.calls[1]?.[0].css?.fontFamily).toBe('Serif B')
     const rows = await db.select().from(font).where(eq(font.hash, FONT_HASH))
     expect(rows).toHaveLength(1)
     expect(rows[0]?.familyName).toBe('Serif B')
@@ -244,7 +252,7 @@ describe('fonts/services/upload — uploadFont', () => {
   })
 
   it('re-runs the exclusive upload after a rejected attempt releases the in-flight entry', async () => {
-    vi.mocked(fontSplit).mockRejectedValueOnce(new FontSplitRejectedError({ cause: new Error('rejected') }))
+    fontSplitMock.mockRejectedValueOnce(new FontSplitRejectedError({ cause: new Error('rejected') }))
 
     const failed: unknown = await uploadFont(
       db,
@@ -254,6 +262,7 @@ describe('fonts/services/upload — uploadFont', () => {
         familyName: 'Serif A',
       },
       getTestRuntime(),
+      { splitFn: fontSplitMock, algorithmVersion: 'algo-1' },
     ).catch((e: unknown) => e)
     expect(failed).toBeInstanceOf(DomainError)
     expect(assertInstance(failed, DomainError).code).toBe('BAD_REQUEST')
@@ -262,9 +271,10 @@ describe('fonts/services/upload — uploadFont', () => {
       db,
       { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' },
       getTestRuntime(),
+      { splitFn: fontSplitMock, algorithmVersion: 'algo-1' },
     )
 
-    expect(fontSplit).toHaveBeenCalledTimes(2)
+    expect(fontSplitMock).toHaveBeenCalledTimes(2)
     expect(retried.hash).toBe(FONT_HASH)
     expect(retried.familyName).toBe('Serif A')
   })

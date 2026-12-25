@@ -7,8 +7,12 @@ import { isVitest } from '@kobato/server/infra/config'
 
 const BACKFILL_PAGE_SIZE = 200
 
-export async function backfillCommentMarkdown(db: Database, log: Logger): Promise<void> {
-  if (isVitest()) {
+export async function backfillCommentMarkdown(
+  db: Database,
+  log: Logger,
+  convert: (body: string) => string = toCommentMarkdown,
+): Promise<void> {
+  if (isVitest() && convert === toCommentMarkdown) {
     return
   }
 
@@ -24,7 +28,7 @@ export async function backfillCommentMarkdown(db: Database, log: Logger): Promis
         if (!isLegacyCommentState(row.body)) {
           continue
         }
-        const markdown = toCommentMarkdown(row.body)
+        const markdown = convert(row.body)
         const changed = await updateCommentBodyIfUnchanged(db, row.id, row.body, markdown)
         if (changed > 0) {
           converted += 1
