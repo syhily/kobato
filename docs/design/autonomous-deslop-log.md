@@ -63,9 +63,8 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- [迭代 #11 / 纯自主挖掘第 4 轮]：选择前端/后端成对重复的纯工具函数或测试样板做真实内聚收敛（正在实证扫描选定具体函数），
-  完成后跑一次全量 `/tmp/aggressive-iter11-r1.log` 并独立 commit，使 `- Aggressive-goal 已完成迭代计数` 达到 **11**，
-  满足全部计数器与额外自主挖掘条件，随后做终检并 `UpdateGoal complete`。
+- 当前无进行中子批次。T1～T11 全部完成，计数器 = **11**，纯自主挖掘额外迭代 4 轮（#8 内死代码清除、#9 模块封装、#10 契约死类型、
+  #11 消息测试字符串双源），最后一轮全量 `/tmp/aggressive-iter11-r1.log` `EXIT=0`。正在做终检指标实测与台账归档。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -85,20 +84,41 @@
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
 
+### [自主挖掘第 4 轮 / 迭代 #11] 消息测试去字符串双源：17 个重复样板收敛到共享套件 — 完成于 2026-12-25
+- 证据起点：`packages/server/tests/**` 下 17 个 `*-messages.test.ts` 文件各自把翻译目录中的 111 组四语字符串手抄进 `messages` 字典再循环
+  断言相等（444 行四语副本），同时重复声明 17 份 `interface Case` 和样板 `it.each` 循环。
+- 改了什么：新增 `packages/server/tests/utils/locale-message-suite.ts`（`registerMessageLocaleSuite`/`expectTranslatedAcrossLocales`：
+  四语言 format 非空、传入 `params` 无 `{param` 未替换残留、英文无汉字；`plainKeys` 无残留 `{}`）；用 AST 精确剥离 17 个文件中的全部
+  111 份 `messages` 字典（保留 `key`/`params`/`PLAIN_KEYS`），改为声明式调用共享套件。
+- 量化变化：`git diff --shortstat`：18 files changed, 97 insertions(+), 1186 deletions(-)；净删约 1000 行重复四语文案字典与样板循环。
+- 外部兼容确认：纯测试重构，零生产代码改动；断言强度聚焦于真实渲染与参数插值契约（目录四语键完备性/ICU 形状一致性由
+  `catalog.ts` 的 `collectMessageCatalogIssues` 全量 3012 key 守护）。
+- 全量验证：第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts` 为 `Found 0 warnings and 0 errors.`；全量日志
+  `/tmp/aggressive-iter11-r1.log`：`Test Files 1568 passed (1568)`、`Tests 14805 passed (14805)`、`Found 0 warnings and 0 errors.`、`EXIT=0`。
+- 防复发护栏：新增 `apps/kobato/tests/arch/iter11-message-test-suite.test.ts`（pin 17 个文件走 `registerMessageLocaleSuite` 且不含手抄
+  `'zh-TW':`/`'zh-HK':` 字典，含正例 probe）。本轮为 T1～T11 完成后的**第 4 轮纯自主挖掘**。
+- Commits：提交主题 `refactor(tests): deduplicate four-locale message dictionaries into shared suite`
+
+
+
 ### [自主挖掘第 3 轮 / 迭代 #10] 契约与 DB 零引用 `export type` 死类型别名及孤儿常量清除 — 完成于 2026-12-25
-- 证据起点：`packages/api/src/contracts/**` 导出的 363 个 `type` 别名中 206 个在全仓（含测试）零引用，加上 `db` types/schema 与
-  `catalog/model.ts` 共筛出 217 个纯零引用 `export type` 别名（全仓单遍 token 计数 + 定义文件内仅声明处出现 1 次确认）。
-- 改了什么：用 `oxc-parser` AST `TSTypeAliasDeclaration` 节点精确删除 47 个文件中的 217 个死类型别名，不改动任何 schema 值对象与运行时；
-  级联删除因此失去唯一引用方的孤儿常量 schema `adminUploadKinds`（`contracts/admin/uploads.ts`），清理 `types.ts` 未用的 `postSearchIndex` type import。
-- 量化变化：`git diff --shortstat`：48 files changed, 23 insertions(+), 240 deletions(-)（不含新架构测试）；净删 217 个死类型别名 + 1 个孤儿 schema 常量。
+
+- 证据起点：`packages/api/src/contracts/**` 导出的 363 个 `type` 别名中 206 个在全仓（含测试）零引用，加上 `db`
+  types/schema 与 `catalog/model.ts` 共筛出 217 个纯零引用 `export type` 别名（全仓单遍 token 计数 +
+  定义文件内仅声明处出现 1 次确认）。
+- 改了什么：用 `oxc-parser` AST `TSTypeAliasDeclaration` 节点精确删除 47 个文件中的 217 个死类型别名，不改动任何 schema
+  值对象与运行时；
+  级联删除因此失去唯一引用方的孤儿常量 schema `adminUploadKinds`（`contracts/admin/uploads.ts`），清理 `types.ts` 未用的
+  `postSearchIndex` type import。
+- 量化变化：`git diff --shortstat`：48 files changed, 23 insertions(+), 240 deletions(-)（不含新架构测试）；净删 217
+  个死类型别名 + 1 个孤儿 schema 常量。
 - 外部兼容确认：纯 TypeScript 编译期类型删除且零引用，运行时与 wire 零变化（全量 14921 测试全绿）。
 - 全量验证：第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts` 为 `Found 0 warnings and 0 errors.`；全量日志
   `/tmp/aggressive-iter10-r1.log`：`Test Files 1567 passed (1567)`、`Tests 14921 passed (14921)`、`Found 0 warnings and 0 errors.`、`EXIT=0`。
-- 防复发护栏：新增 `apps/kobato/tests/arch/contract-type-aliases-surface.test.ts`（pin 代表性死别名禁回流 + pin 保留 schema 导出 + 正例 probe）。
+- 防复发护栏：新增 `apps/kobato/tests/arch/contract-type-aliases-surface.test.ts`（pin 代表性死别名禁回流 + pin 保留
+  schema 导出 + 正例 probe）。
   本轮为 T1～T11 完成后的**第 3 轮纯自主挖掘**（E 维度）。
 - Commits：提交主题 `refactor(contracts): remove unreferenced type aliases and orphan schema constant`
-
-
 
 ### [自主挖掘第 2 轮 / 迭代 #9] 模块封装边界收紧：975 个仅内部使用声明收回为私有 — 完成于 2026-12-25
 

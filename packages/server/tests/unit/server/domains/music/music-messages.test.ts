@@ -1,68 +1,28 @@
-import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { MessageKeyCase } from '@kobato/server/tests/utils/locale-message-suite'
 
-import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { describe, expect, it } from 'vitest'
+import { registerMessageLocaleSuite } from '@kobato/server/tests/utils/locale-message-suite'
 
-interface Case {
-  key: UiMessageId
-  params?: ErrorMessageParams
-  messages: Record<AppLocale, string>
-}
-
-const PARAM_CASES: Case[] = [
+const PARAM_CASES: MessageKeyCase[] = [
   {
     key: 'music.error.assetBadProtocol',
     params: { asset: 'audio' },
-    messages: {
-      'en-US': 'Audio URL protocol is not supported',
-      'zh-CN': '音频地址协议不被支持',
-      'zh-TW': '音訊位址通訊協定不受支援',
-      'zh-HK': '音訊位址通訊協定不受支援',
-    },
   },
   {
     key: 'music.error.assetBlockedHost',
     params: { asset: 'cover' },
-    messages: {
-      'en-US': 'Cover URL points at a private or local address',
-      'zh-CN': '封面地址指向了内网或本机',
-      'zh-TW': '封面位址指向內網或本機',
-      'zh-HK': '封面位址指向內網或本機',
-    },
   },
   {
     key: 'music.error.downloadFailed',
     params: { asset: 'audio' },
-    messages: {
-      'en-US': 'Downloading the audio failed. Please try again later.',
-      'zh-CN': '下载音频失败，请稍后再试',
-      'zh-TW': '下載音訊失敗，請稍後再試',
-      'zh-HK': '下載音訊失敗，請稍後再試',
-    },
   },
   {
     key: 'music.error.downloadFailedStatus',
     params: { asset: 'cover', status: 503 },
-    messages: {
-      'en-US': 'Downloading the cover failed: 503',
-      'zh-CN': '下载封面失败：503',
-      'zh-TW': '下載封面失敗：503',
-      'zh-HK': '下載封面失敗：503',
-    },
   },
   {
     key: 'music.error.upstreamTrackNotFound',
     params: { sourceId: 'abc123' },
-    messages: {
-      'en-US': 'The upstream service did not find a track with sourceId=abc123',
-      'zh-CN': '上游未找到 sourceId=abc123 的歌曲',
-      'zh-TW': '上游未找到 sourceId=abc123 的歌曲',
-      'zh-HK': '上游未找到 sourceId=abc123 的歌曲',
-    },
   },
 ]
 
@@ -78,22 +38,4 @@ const PLAIN_KEYS: UiMessageId[] = [
   'music.error.upstreamNoVkey',
 ]
 
-describe('music messages — four locales', () => {
-  it.each(PARAM_CASES)('$key resolves in every locale', ({ key, params, messages }) => {
-    for (const locale of SUPPORTED_LOCALES) {
-      expect(createServerTranslator(locale).format(key, params)).toBe(messages[locale])
-    }
-  })
-
-  it.each(PARAM_CASES)('$key keeps an English fallback with no Han characters', ({ key, params }) => {
-    expect(englishTextFor(descriptorFor(key, params))).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
-  })
-
-  it.each(PLAIN_KEYS)('%s resolves in every locale without leftover placeholders', (key) => {
-    for (const locale of SUPPORTED_LOCALES) {
-      const message = createServerTranslator(locale).format(key)
-      expect(message).not.toBe('')
-      expect(message).not.toMatch(/[{}]/)
-    }
-  })
-})
+registerMessageLocaleSuite('music messages', PARAM_CASES, PLAIN_KEYS)

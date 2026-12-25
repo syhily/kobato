@@ -1,38 +1,16 @@
-import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { MessageKeyCase } from '@kobato/server/tests/utils/locale-message-suite'
 
-import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { describe, expect, it } from 'vitest'
+import { registerMessageLocaleSuite } from '@kobato/server/tests/utils/locale-message-suite'
 
-interface Case {
-  key: UiMessageId
-  params?: ErrorMessageParams
-  messages: Record<AppLocale, string>
-}
-
-const PARAM_CASES: Case[] = [
+const PARAM_CASES: MessageKeyCase[] = [
   {
     key: 'assets.error.slotFormat',
     params: { slot: 'logo', type: 'SVG' },
-    messages: {
-      'en-US': 'logo must be a SVG file',
-      'zh-CN': 'logo 必须是 SVG 格式文件',
-      'zh-TW': 'logo 必須是 SVG 格式檔案',
-      'zh-HK': 'logo 必須是 SVG 格式檔案',
-    },
   },
   {
     key: 'assets.error.slotTooLarge',
     params: { slot: 'icon192', max: 1024 },
-    messages: {
-      'en-US': 'The icon192 file exceeds the 1024-byte limit',
-      'zh-CN': 'icon192 文件超过 1024 字节上限',
-      'zh-TW': 'icon192 檔案超過 1024 位元組上限',
-      'zh-HK': 'icon192 檔案超過 1024 位元組上限',
-    },
   },
 ]
 
@@ -45,22 +23,4 @@ const PLAIN_KEYS: UiMessageId[] = [
   'common.error.uploadMissing',
 ]
 
-describe('assets messages — four locales', () => {
-  it.each(PARAM_CASES)('$key resolves in every locale', ({ key, params, messages }) => {
-    for (const locale of SUPPORTED_LOCALES) {
-      expect(createServerTranslator(locale).format(key, params)).toBe(messages[locale])
-    }
-  })
-
-  it.each(PARAM_CASES)('$key keeps an English fallback with no Han characters', ({ key, params }) => {
-    expect(englishTextFor(descriptorFor(key, params))).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
-  })
-
-  it.each(PLAIN_KEYS)('%s resolves in every locale without leftover placeholders', (key) => {
-    for (const locale of SUPPORTED_LOCALES) {
-      const message = createServerTranslator(locale).format(key)
-      expect(message).not.toBe('')
-      expect(message).not.toMatch(/[{}]/)
-    }
-  })
-})
+registerMessageLocaleSuite('assets messages', PARAM_CASES, PLAIN_KEYS)
