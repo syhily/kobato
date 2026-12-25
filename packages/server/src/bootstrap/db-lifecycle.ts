@@ -14,7 +14,6 @@ import { rescheduleBackup } from '@kobato/server/bootstrap/schedulers/backup-sch
 import { rescheduleGeoipUpdate } from '@kobato/server/bootstrap/schedulers/geoip-update-scheduler'
 import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/restore'
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
-import { wireWebmentionPostPublishHook } from '@kobato/server/domains/engagement/webmentions/enqueue'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
 import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
 import { runAssetUrlBackfillOnceAtBoot } from '@kobato/server/domains/publishing/asset-url-backfill'
@@ -63,7 +62,6 @@ async function migrateContentDatabase(db: Database): Promise<void> {
 
 function wireDatabase(handle: DatabaseHandle): DatabaseHandle {
   setJobHandleGetter({ getDatabaseHandle: () => engine.get() })
-  wireWebmentionPostPublishHook()
   initTaskQueues()
   return handle
 }

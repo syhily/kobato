@@ -1,16 +1,9 @@
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { saveBody } from '@kobato/server/domains/publishing/lifecycle'
-import {
-  createPageMeta,
-  pageRevisionLifecycle,
-  createPostMeta,
-  deletePostMeta,
-  postRevisionLifecycle,
-  updatePostMeta,
-} from '@kobato/server/domains/publishing/mutations'
+import { revisionLifecycleForPolicy, saveBody } from '@kobato/server/domains/publishing/lifecycle'
+import { deleteEntityMeta, saveEntityMeta } from '@kobato/server/domains/publishing/mutations'
+import { entityMetaPolicy } from '@kobato/server/domains/publishing/policy'
 import { upsertAdminCategory } from '@kobato/server/domains/taxonomies/categories/mutate'
-import '@kobato/server/domains/publishing/render-warmup'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -18,12 +11,12 @@ import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/se
 import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
+import '@kobato/server/domains/publishing/render-warmup'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import '@kobato/server/render/warmup/content-cache'
 
 const warmMock = vi.spyOn(await import('@kobato/server/domains/publishing/render-warmup'), 'warmContentRenderCaches')
 const invalidateMock = vi.spyOn(await import('@kobato/server/domains/publishing/service'), 'invalidateContent')
-
-import '@kobato/server/render/warmup/content-cache'
 
 const ADMIN_ACTOR = adminActor()
 
@@ -59,12 +52,18 @@ async function bucketHasEntries(bucket: string): Promise<boolean> {
 
 describe('render cache warmup on content publish/update', () => {
   it('warms the OG + calendar buckets after a post publish', async () => {
-    await createPostMeta(db, { title: 'Hello World', cover: coverDataUri }, ADMIN_ACTOR, null)
+    await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Hello World', cover: coverDataUri },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     const postId = await postIdBySlug('hello-world')
 
     const result = await saveBody(
       db,
-      postRevisionLifecycle,
+      revisionLifecycleForPolicy(entityMetaPolicy('post')),
       {
         settings: getBlogSettingsBundleSync(),
         entityId: postId,
@@ -93,11 +92,17 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a live meta update clears the buckets and requests the warm-up; a non-live one only clears', async () => {
-    await createPostMeta(db, { title: 'Live Post', cover: coverDataUri }, ADMIN_ACTOR, null)
+    await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Live Post', cover: coverDataUri },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     const liveId = await postIdBySlug('live-post')
     await saveBody(
       db,
-      postRevisionLifecycle,
+      revisionLifecycleForPolicy(entityMetaPolicy('post')),
       {
         settings: getBlogSettingsBundleSync(),
         entityId: liveId,
@@ -111,7 +116,14 @@ describe('render cache warmup on content publish/update', () => {
     warmMock.mockClear()
     invalidateMock.mockClear()
 
-    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed' }, ADMIN_ACTOR)
+    await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { id: liveId, title: 'Live Post Renamed' },
+      id: { id: liveId, title: 'Live Post Renamed' }.id,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(invalidateMock).toHaveBeenCalledWith(
       { entity: 'post' },
       expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
@@ -120,26 +132,40 @@ describe('render cache warmup on content publish/update', () => {
       expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
     )
 
-    await deletePostMeta(db, liveId, ADMIN_ACTOR)
+    await deleteEntityMeta({
+      kind: 'post',
+      id: liveId,
+      db: db,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     warmMock.mockClear()
     invalidateMock.mockClear()
-    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed Again' }, ADMIN_ACTOR)
+    await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { id: liveId, title: 'Live Post Renamed Again' },
+      id: { id: liveId, title: 'Live Post Renamed Again' }.id,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(invalidateMock).toHaveBeenCalledWith({ entity: 'post' }, null)
     expect(warmMock).not.toHaveBeenCalled()
   })
 
   it('warms after a page publish with the site-description summary fallback', async () => {
-    await createPageMeta(
-      db,
-      { title: 'About', cover: coverDataUri },
-      { id: 1, role: 'admin' },
-      getBlogSettingsBundleSync(),
-    )
+    await saveEntityMeta({
+      kind: 'page',
+      db: db,
+      input: { title: 'About', cover: coverDataUri },
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
     const pageId = await pageIdBySlug('about')
 
     const result = await saveBody(
       db,
-      pageRevisionLifecycle,
+      revisionLifecycleForPolicy(entityMetaPolicy('page')),
       {
         settings: getBlogSettingsBundleSync(),
         entityId: pageId,
@@ -161,12 +187,18 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a failed warm never reaches the publish path', async () => {
-    await createPostMeta(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, ADMIN_ACTOR, null)
+    await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     const postId = await postIdBySlug('fragile-render')
 
     const result = await saveBody(
       db,
-      postRevisionLifecycle,
+      revisionLifecycleForPolicy(entityMetaPolicy('post')),
       {
         settings: getBlogSettingsBundleSync(),
         entityId: postId,

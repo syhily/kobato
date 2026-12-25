@@ -6,10 +6,18 @@ import {
 import { content } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import {
-  listPageRevisionsForAdmin,
-  listPagesForAdmin,
-  getPageDetailForAdmin,
+  getEntityDetailForAdmin,
+  listEntitiesForAdmin,
+  listEntityRevisionsForAdmin,
 } from '@kobato/server/domains/publishing/admin-query'
+import { revisionLifecycleForPolicy } from '@kobato/server/domains/publishing/lifecycle'
+import {
+  deleteEntityMeta,
+  restoreEntityMeta,
+  saveEntityMeta,
+  unpublishEntityMeta,
+} from '@kobato/server/domains/publishing/mutations'
+import { entityMetaPolicy } from '@kobato/server/domains/publishing/policy'
 import { toAdminPageDto } from '@kobato/server/domains/publishing/projection'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -23,8 +31,6 @@ const ADMIN_ACTOR = adminActor()
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
-const { createPageMeta, deletePageMeta, restorePageMeta, pageRevisionLifecycle, unpublishPageMeta, updatePageMeta } =
-  await import('@kobato/server/domains/publishing/mutations')
 const { rethrowSlugConflict } = await import('@kobato/server/domains/publishing/lifecycle')
 const lifecycle = await import('@kobato/server/domains/publishing/lifecycle')
 
@@ -101,21 +107,34 @@ describe('pages/services/public-query — listSitemapEntityRows', () => {
 
 describe('pages/descriptor — createPageMeta', () => {
   it('creates a page with derived slug', async () => {
-    const dto = await createPageMeta(
-      db,
-      { title: 'Hello World' },
-      { id: 1, role: 'admin' },
-      getBlogSettingsBundleSync(),
-    )
+    const dto = await saveEntityMeta({
+      kind: 'page',
+      db: db,
+      input: { title: 'Hello World' },
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(dto.title).toBe('Hello World')
     expect(dto.slug).not.toBe('')
     expect(dto.published).toBe(false)
   })
 
   it('rejects duplicate slug with CONFLICT', async () => {
-    await createPageMeta(db, { slug: 'dup', title: 'First' }, { id: 1, role: 'admin' }, getBlogSettingsBundleSync())
+    await saveEntityMeta({
+      kind: 'page',
+      db: db,
+      input: { slug: 'dup', title: 'First' },
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
     await expect(
-      createPageMeta(db, { slug: 'dup', title: 'Second' }, { id: 1, role: 'admin' }, getBlogSettingsBundleSync()),
+      saveEntityMeta({
+        kind: 'page',
+        db: db,
+        input: { slug: 'dup', title: 'Second' },
+        actor: { id: 1, role: 'admin' },
+        settings: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'dup', entity: 'page' } },
@@ -137,7 +156,16 @@ describe('pages/descriptor — createPageMeta', () => {
 
 describe('pages/descriptor — updatePageMeta', () => {
   it('throws NOT_FOUND when page missing', async () => {
-    await expect(updatePageMeta(db, { id: 9999, title: 'X' }, getBlogSettingsBundleSync())).rejects.toMatchObject({
+    await expect(
+      saveEntityMeta({
+        kind: 'page',
+        db: db,
+        input: { id: 9999, title: 'X' },
+        id: { id: 9999, title: 'X' }.id,
+        actor: { id: 1, role: 'admin' },
+        settings: getBlogSettingsBundleSync(),
+      }),
+    ).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'content.error.entityNotFound', params: { entity: 'page' } },
     })
@@ -145,7 +173,14 @@ describe('pages/descriptor — updatePageMeta', () => {
 
   it('updates title and slug', async () => {
     const p = await seedPage({ slug: 'old-slug', title: 'Old' })
-    const dto = await updatePageMeta(db, { id: p.id, slug: 'new-slug', title: 'New' }, getBlogSettingsBundleSync())
+    const dto = await saveEntityMeta({
+      kind: 'page',
+      db: db,
+      input: { id: p.id, slug: 'new-slug', title: 'New' },
+      id: { id: p.id, slug: 'new-slug', title: 'New' }.id,
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(dto.title).toBe('New')
     expect(dto.slug).toBe('new-slug')
   })
@@ -154,7 +189,14 @@ describe('pages/descriptor — updatePageMeta', () => {
     await seedPage({ slug: 'taken', title: 'Taken' })
     const p = await seedPage({ slug: 'orig', title: 'Orig' })
     await expect(
-      updatePageMeta(db, { id: p.id, slug: 'taken', title: 'Orig' }, getBlogSettingsBundleSync()),
+      saveEntityMeta({
+        kind: 'page',
+        db: db,
+        input: { id: p.id, slug: 'taken', title: 'Orig' },
+        id: { id: p.id, slug: 'taken', title: 'Orig' }.id,
+        actor: { id: 1, role: 'admin' },
+        settings: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'taken', entity: 'page' } },
@@ -178,25 +220,63 @@ describe('pages/descriptor — updatePageMeta', () => {
 
 describe('pages/descriptor — deletePageMeta / restorePageMeta', () => {
   it('deletes and restores a page', async () => {
-    const dto = await createPageMeta(db, { title: 'ToDelete' }, { id: 1, role: 'admin' }, getBlogSettingsBundleSync())
-    const r1 = await deletePageMeta(db, Number(dto.id), getBlogSettingsBundleSync())
+    const dto = await saveEntityMeta({
+      kind: 'page',
+      db: db,
+      input: { title: 'ToDelete' },
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
+    const r1 = await deleteEntityMeta({
+      kind: 'page',
+      id: Number(dto.id),
+      db: db,
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(r1.deleted).toBe(true)
 
-    const r2 = await restorePageMeta(db, Number(dto.id))
+    const r2 = await restoreEntityMeta({
+      kind: 'page',
+      id: Number(dto.id),
+      db: db,
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(r2.restored).toBe(true)
   })
 
   it('remove is idempotent', async () => {
     const p = await seedPage()
-    await deletePageMeta(db, p.id, getBlogSettingsBundleSync())
-    const r = await deletePageMeta(db, p.id, getBlogSettingsBundleSync())
+    await deleteEntityMeta({
+      kind: 'page',
+      id: p.id,
+      db: db,
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
+    const r = await deleteEntityMeta({
+      kind: 'page',
+      id: p.id,
+      db: db,
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(r.deleted).toBe(false)
   })
 })
 
 describe('pages/descriptor — unpublishPageMeta', () => {
   it('throws NOT_FOUND when missing', async () => {
-    await expect(unpublishPageMeta(db, 9999, getBlogSettingsBundleSync())).rejects.toMatchObject({
+    await expect(
+      unpublishEntityMeta({
+        kind: 'page',
+        id: 9999,
+        db: db,
+        actor: { id: 1, role: 'admin' },
+        settings: getBlogSettingsBundleSync(),
+      }),
+    ).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'content.error.entityNotFound', params: { entity: 'page' } },
     })
@@ -204,7 +284,13 @@ describe('pages/descriptor — unpublishPageMeta', () => {
 
   it('flips published to false and reports unpublished', async () => {
     const p = await seedPage({ published: true })
-    const result = await unpublishPageMeta(db, p.id, getBlogSettingsBundleSync())
+    const result = await unpublishEntityMeta({
+      kind: 'page',
+      id: p.id,
+      db: db,
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(result.unpublished).toBe(true)
     expect(result.dto.published).toBe(false)
   })
@@ -214,7 +300,13 @@ describe('pages/descriptor — unpublishPageMeta', () => {
     const p = await seedPage({ published: false, updatedAt: stamp })
     invalidateContentMock.mockClear()
 
-    const result = await unpublishPageMeta(db, p.id, getBlogSettingsBundleSync())
+    const result = await unpublishEntityMeta({
+      kind: 'page',
+      id: p.id,
+      db: db,
+      actor: { id: 1, role: 'admin' },
+      settings: getBlogSettingsBundleSync(),
+    })
 
     expect(result.unpublished).toBe(false)
     const after = findEntityMetaById(db, 'page', p.id)
@@ -227,7 +319,7 @@ describe('pages/descriptor — unpublishPageMeta', () => {
 
 describe('pages/services/admin-query — listPagesForAdmin', () => {
   it('returns empty when no pages', async () => {
-    const r = await listPagesForAdmin(db, {})
+    const r = await listEntitiesForAdmin(db, 'page', {}, ADMIN_ACTOR)
     expect(r.pages).toHaveLength(0)
     expect(r.total).toBe(0)
   })
@@ -235,7 +327,7 @@ describe('pages/services/admin-query — listPagesForAdmin', () => {
   it('returns pages and total', async () => {
     await seedPage({ title: 'A' })
     await seedPage({ title: 'B' })
-    const r = await listPagesForAdmin(db, { limit: 1 })
+    const r = await listEntitiesForAdmin(db, 'page', { limit: 1 }, ADMIN_ACTOR)
     expect(r.pages).toHaveLength(1)
     expect(r.total).toBe(2)
     expect(r.hasMore).toBe(true)
@@ -244,12 +336,12 @@ describe('pages/services/admin-query — listPagesForAdmin', () => {
 
 describe('pages/services/admin-query — getPageDetailForAdmin', () => {
   it('throws NOT_FOUND for unknown id', async () => {
-    await expect(getPageDetailForAdmin(db, 9999)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(getEntityDetailForAdmin(db, 'page', 9999, ADMIN_ACTOR)).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 
   it('returns page with null revisions when none exist', async () => {
     const p = await seedPage()
-    const r = await getPageDetailForAdmin(db, p.id)
+    const r = await getEntityDetailForAdmin(db, 'page', p.id, ADMIN_ACTOR)
     expect(r.latestRevision).toBeNull()
     expect(r.publishedRevision).toBeNull()
   })
@@ -259,33 +351,47 @@ describe('pages/services/admin-query — getPageDetailForAdmin', () => {
     const rev = await seedRevision(p.id, 'draft')
     await db.update(pageMetaTable).set({ publishedRevisionId: rev.id }).where(eq(pageMetaTable.id, p.id))
 
-    const r = await getPageDetailForAdmin(db, p.id)
+    const r = await getEntityDetailForAdmin(db, 'page', p.id, ADMIN_ACTOR)
     expect(r.publishedRevision).not.toBeNull()
   })
 })
 
 describe('pages/services/admin-query — listRevisionsForAdmin', () => {
   it('throws NOT_FOUND for unknown page', async () => {
-    await expect(listPageRevisionsForAdmin(db, 9999)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(listEntityRevisionsForAdmin(db, 'page', 9999, ADMIN_ACTOR)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
   })
 
   it('returns revisions for a known page', async () => {
     const p = await seedPage()
     await seedRevision(p.id)
-    const rows = await listPageRevisionsForAdmin(db, p.id)
+    const rows = await listEntityRevisionsForAdmin(db, 'page', p.id, ADMIN_ACTOR)
     expect(rows).toHaveLength(1)
   })
 })
 
 describe('content/lifecycle (page adapter) — loadDraftPreviewBySlug', () => {
   it('returns null when the page does not exist', async () => {
-    expect(await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'nope', ADMIN_ACTOR)).toBeNull()
+    expect(
+      await lifecycle.loadDraftPreviewBySlug(
+        db,
+        revisionLifecycleForPolicy(entityMetaPolicy('page')),
+        'nope',
+        ADMIN_ACTOR,
+      ),
+    ).toBeNull()
   })
 
   it('returns the page with hasNewerDraft=false when only a published revision exists', async () => {
     const rev = await seedRevision(0, 'published')
     await seedPage({ slug: 'pub', published: true, publishedRevisionId: rev.id })
-    const r = await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'pub', ADMIN_ACTOR)
+    const r = await lifecycle.loadDraftPreviewBySlug(
+      db,
+      revisionLifecycleForPolicy(entityMetaPolicy('page')),
+      'pub',
+      ADMIN_ACTOR,
+    )
     expect(r).not.toBeNull()
     expect(r!.hasNewerDraft).toBe(false)
   })
@@ -293,7 +399,12 @@ describe('content/lifecycle (page adapter) — loadDraftPreviewBySlug', () => {
   it('returns the page with hasNewerDraft=true when a draft revision exists', async () => {
     const p = await seedPage({ slug: 'drafty' })
     await seedRevision(p.id, 'draft')
-    const r = await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'drafty', ADMIN_ACTOR)
+    const r = await lifecycle.loadDraftPreviewBySlug(
+      db,
+      revisionLifecycleForPolicy(entityMetaPolicy('page')),
+      'drafty',
+      ADMIN_ACTOR,
+    )
     expect(r).not.toBeNull()
     expect(r!.hasNewerDraft).toBe(true)
   })
@@ -304,7 +415,7 @@ describe('content/lifecycle (page adapter) — save result projection', () => {
     const p = await seedPage()
     const result = await lifecycle.saveBody(
       db,
-      pageRevisionLifecycle,
+      revisionLifecycleForPolicy(entityMetaPolicy('page')),
       {
         settings: getBlogSettingsBundleSync(),
         entityId: p.id,

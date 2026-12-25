@@ -14,7 +14,8 @@ interface EntityMetaTypes {
 }
 
 export type EntityMetaRow<T extends EntityType> = EntityMetaTypes[T]['row']
-type EntityMetaPatch<T extends EntityType> = EntityMetaTypes[T]['patch']
+export type EntityMetaPatch<T extends EntityType> = EntityMetaTypes[T]['patch']
+export type EntityMetaInsert<T extends EntityType> = EntityMetaTypes[T]['insert']
 
 export class SlugOccupiedError extends Error {
   constructor(
@@ -145,29 +146,42 @@ export async function listSitemapEntityRows(
     .orderBy(desc(table.firstPublishedAt))
 }
 
-export function insertPageMetaRow(db: DbExecutor, values: NewPageMeta): PageMetaRow {
-  return db.insert(pageMetaTable).values(values).returning().all()[0]
+type InsertEntityMetaInput = { entityType: 'post'; values: NewPostMeta } | { entityType: 'page'; values: NewPageMeta }
+
+export function insertEntityMetaRow(db: DbExecutor, input: InsertEntityMetaInput & { entityType: 'post' }): PostMetaRow
+export function insertEntityMetaRow(db: DbExecutor, input: InsertEntityMetaInput & { entityType: 'page' }): PageMetaRow
+export function insertEntityMetaRow(db: DbExecutor, input: InsertEntityMetaInput): PostMetaRow | PageMetaRow {
+  return input.entityType === 'post'
+    ? db.insert(postMetaTable).values(input.values).returning().all()[0]
+    : db.insert(pageMetaTable).values(input.values).returning().all()[0]
 }
 
-export function insertPostMetaRow(db: DbExecutor, values: NewPostMeta): PostMetaRow {
-  return db.insert(postMetaTable).values(values).returning().all()[0]
-}
+type UpdateEntityMetaInput =
+  | { entityType: 'post'; id: number; patch: Partial<NewPostMeta> }
+  | { entityType: 'page'; id: number; patch: Partial<NewPageMeta> }
 
-export function updatePageMetaRow(db: DbExecutor, id: number, patch: Partial<NewPageMeta>): PageMetaRow | null {
+export function updateEntityMetaRow(
+  db: DbExecutor,
+  input: UpdateEntityMetaInput & { entityType: 'post' },
+): PostMetaRow | null
+export function updateEntityMetaRow(
+  db: DbExecutor,
+  input: UpdateEntityMetaInput & { entityType: 'page' },
+): PageMetaRow | null
+export function updateEntityMetaRow(db: DbExecutor, input: UpdateEntityMetaInput): PostMetaRow | PageMetaRow | null {
+  if (input.entityType === 'post') {
+    const rows = db
+      .update(postMetaTable)
+      .set({ ...input.patch, updatedAt: new Date() })
+      .where(eq(postMetaTable.id, input.id))
+      .returning()
+      .all()
+    return rows[0] ?? null
+  }
   const rows = db
     .update(pageMetaTable)
-    .set({ ...patch, updatedAt: new Date() })
-    .where(eq(pageMetaTable.id, id))
-    .returning()
-    .all()
-  return rows[0] ?? null
-}
-
-export function updatePostMetaRow(db: DbExecutor, id: number, patch: Partial<NewPostMeta>): PostMetaRow | null {
-  const rows = db
-    .update(postMetaTable)
-    .set({ ...patch, updatedAt: new Date() })
-    .where(eq(postMetaTable.id, id))
+    .set({ ...input.patch, updatedAt: new Date() })
+    .where(eq(pageMetaTable.id, input.id))
     .returning()
     .all()
   return rows[0] ?? null

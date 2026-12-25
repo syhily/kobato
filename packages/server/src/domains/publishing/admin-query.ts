@@ -2,37 +2,23 @@ import type { AdminPageDetailDto, AdminPageDto } from '@kobato/api/contracts/adm
 import type { AdminPostDetailDto, AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { PostListFilters } from '@kobato/db/sqlite/operations/content/entity-list'
+import type { EntityType } from '@kobato/db/sqlite/target'
 import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
-import {
-  countPageMetas,
-  countPostMetas,
-  type EntityListFiltersBase,
-  listPageMetas,
-  listPostMetas,
-  type PostListFilters,
-} from '@kobato/db/sqlite/operations/content/entity-list'
+import { countPostMetas, listPostMetas } from '@kobato/db/sqlite/operations/content/entity-list'
 import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { listRevisions } from '@kobato/db/sqlite/operations/content/entity-revision'
-import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
-import { findTagNamesByPostId, findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { assertOwnPostOr404 } from '@kobato/server/domains/publishing/access'
-import { loadEngagementByOwnerIds } from '@kobato/server/domains/publishing/admin-list'
+import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
+import { ENTITY_META_POLICIES, assertPageAccess, assertPostAccess } from '@kobato/server/domains/publishing/policy'
 import {
   loadRevisionPairDtos,
   resolveCategoryName,
-  toAdminPageDto,
   toAdminPostDto,
   toAdminRevisionDto,
 } from '@kobato/server/domains/publishing/projection'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-
-interface AdminPostsListResult {
-  posts: AdminPostDto[]
-  total: number
-  hasMore: boolean
-}
 
 interface AdminPostsSummary {
   draftCount: number
@@ -43,68 +29,6 @@ interface AdminPostsSummary {
 
 const RECENT_DRAFTS_LIMIT = 5
 const RECENT_PUBLISHED_LIMIT = 5
-const DEFAULT_ADMIN_LIST_LIMIT = 20
-
-export async function listPostsForAdmin(
-  db: Database,
-  filters: PostListFilters,
-  actor: Actor,
-): Promise<AdminPostsListResult> {
-  const scopedFilters: PostListFilters = actor.role !== 'admin' ? { ...filters, authorId: actor.id } : filters
-  const limit = scopedFilters.limit ?? DEFAULT_ADMIN_LIST_LIMIT
-  const offset = scopedFilters.offset ?? 0
-  const [rows, total] = await Promise.all([
-    listPostMetas(db, { ...scopedFilters, limit, offset }),
-    countPostMetas(db, scopedFilters),
-  ])
-  if (rows.length === 0) {
-    return { posts: [], total, hasMore: false }
-  }
-  const [engagement, tagMap, categoryMap] = await Promise.all([
-    loadEngagementByOwnerIds(
-      db,
-      'post',
-      rows.map((row) => row.id),
-    ),
-    findTagNamesByPostIds(
-      db,
-      rows.map((row) => row.id),
-    ),
-    findCategoryNamesByIds(
-      db,
-      rows.map((row) => row.categoryId).filter((id): id is number => id !== null),
-    ),
-  ])
-  const posts = rows.map((row) =>
-    toAdminPostDto(row, {
-      ...engagement.get(row.id),
-      tags: tagMap.get(row.id) ?? [],
-      categoryName: (row.categoryId !== null ? categoryMap.get(row.categoryId) : undefined) ?? '',
-    }),
-  )
-  return { posts, total, hasMore: hasMoreAfterOffset(offset, rows.length, total) }
-}
-
-export async function getPostDetailForAdmin(db: Database, id: number, actor: Actor): Promise<AdminPostDetailDto> {
-  const meta = findEntityMetaById(db, 'post', id)
-  assertOwnPostOr404(meta, actor)
-  const [revisions, tagNames, categoryName] = await Promise.all([
-    loadRevisionPairDtos(db, 'post', meta),
-    findTagNamesByPostId(db, meta.id),
-    resolveCategoryName(db, meta.categoryId),
-  ])
-  return {
-    post: toAdminPostDto(meta, { tags: tagNames, categoryName }),
-    ...revisions,
-  }
-}
-
-export async function listPostRevisionsForAdmin(db: Database, id: number, actor: Actor): Promise<AdminRevisionDto[]> {
-  const meta = findEntityMetaById(db, 'post', id)
-  assertOwnPostOr404(meta, actor)
-  const rows = await listRevisions(db, 'post', id)
-  return rows.map(toAdminRevisionDto)
-}
 
 export async function getPostsSummaryForAdmin(db: Database, actor: Actor): Promise<AdminPostsSummary> {
   const authorId = actor.id
@@ -144,52 +68,110 @@ export async function getPostsSummaryForAdmin(db: Database, actor: Actor): Promi
   }
 }
 
-interface AdminPagesListResult {
-  pages: AdminPageDto[]
-  total: number
-  hasMore: boolean
+export function listEntitiesForAdmin(
+  db: Database,
+  kind: 'post',
+  filters: PostListFilters,
+  actor: Actor,
+): Promise<{ posts: AdminPostDto[]; total: number; hasMore: boolean }>
+export function listEntitiesForAdmin(
+  db: Database,
+  kind: 'page',
+  filters: PostListFilters,
+  actor: Actor,
+): Promise<{ pages: AdminPageDto[]; total: number; hasMore: boolean }>
+export function listEntitiesForAdmin(
+  db: Database,
+  kind: EntityType,
+  filters: PostListFilters,
+  actor: Actor,
+):
+  | Promise<{ posts: AdminPostDto[]; total: number; hasMore: boolean }>
+  | Promise<{ pages: AdminPageDto[]; total: number; hasMore: boolean }> {
+  return kind === 'post' ? listPostPage(db, filters, actor) : listPagePage(db, filters)
 }
 
-const DEFAULT_PAGE_LIST_LIMIT = 100
-
-export async function listPagesForAdmin(
+async function listPostPage(
   db: Database,
-  filters: EntityListFiltersBase = {},
-): Promise<AdminPagesListResult> {
-  const limit = filters.limit ?? DEFAULT_PAGE_LIST_LIMIT
-  const offset = filters.offset ?? 0
-  const [rows, total] = await Promise.all([
-    listPageMetas(db, { ...filters, limit, offset }),
-    countPageMetas(db, filters),
-  ])
+  filters: PostListFilters,
+  actor: Actor,
+): Promise<{ posts: AdminPostDto[]; total: number; hasMore: boolean }> {
+  const policy = ENTITY_META_POLICIES.post
+  const scopedFilters: PostListFilters = actor.role !== 'admin' ? { ...filters, authorId: actor.id } : filters
+  const { rows, total, offset } = await policy.listPage(db, scopedFilters)
+  if (rows.length === 0) {
+    return { posts: [], total, hasMore: false }
+  }
+  const posts = await policy.listAdminDtos(db, rows)
+  return { posts, total, hasMore: hasMoreAfterOffset(offset, rows.length, total) }
+}
+
+async function listPagePage(
+  db: Database,
+  filters: PostListFilters,
+): Promise<{ pages: AdminPageDto[]; total: number; hasMore: boolean }> {
+  const policy = ENTITY_META_POLICIES.page
+  const { rows, total, offset } = await policy.listPage(db, filters)
   if (rows.length === 0) {
     return { pages: [], total, hasMore: false }
   }
-  const engagement = await loadEngagementByOwnerIds(
-    db,
-    'page',
-    rows.map((row) => row.id),
-  )
-  const pages = rows.map((row) => toAdminPageDto(row, engagement.get(row.id)))
+  const pages = await policy.listAdminDtos(db, rows)
   return { pages, total, hasMore: hasMoreAfterOffset(offset, rows.length, total) }
 }
 
-export async function getPageDetailForAdmin(db: Database, id: number): Promise<AdminPageDetailDto> {
+export function getEntityDetailForAdmin(
+  db: Database,
+  kind: 'post',
+  id: number,
+  actor: Actor,
+): Promise<AdminPostDetailDto>
+export function getEntityDetailForAdmin(
+  db: Database,
+  kind: 'page',
+  id: number,
+  actor: Actor,
+): Promise<AdminPageDetailDto>
+export function getEntityDetailForAdmin(
+  db: Database,
+  kind: EntityType,
+  id: number,
+  actor: Actor,
+): Promise<AdminPostDetailDto | AdminPageDetailDto> {
+  return kind === 'post' ? getPostDetail(db, id, actor) : getPageDetail(db, id)
+}
+
+async function getPostDetail(db: Database, id: number, actor: Actor): Promise<AdminPostDetailDto> {
+  const meta = findEntityMetaById(db, 'post', id)
+  assertPostAccess(meta, actor)
+  const [revisions, tagNames, categoryName] = await Promise.all([
+    loadRevisionPairDtos(db, 'post', meta),
+    findTagNamesByPostId(db, meta.id),
+    resolveCategoryName(db, meta.categoryId),
+  ])
+  return { post: toAdminPostDto(meta, { tags: tagNames, categoryName }), ...revisions }
+}
+
+async function getPageDetail(db: Database, id: number): Promise<AdminPageDetailDto> {
+  const policy = ENTITY_META_POLICIES.page
   const meta = findEntityMetaById(db, 'page', id)
   if (meta === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'page' }))
   }
-  const revisions = await loadRevisionPairDtos(db, 'page', meta)
-  return {
-    page: toAdminPageDto(meta),
-    ...revisions,
-  }
+  const [dto, pair] = await Promise.all([policy.toAdminDto(db, meta), loadRevisionPairDtos(db, 'page', meta)])
+  return { page: dto, ...pair }
 }
 
-export async function listPageRevisionsForAdmin(db: Database, id: number): Promise<AdminRevisionDto[]> {
-  if (findEntityMetaById(db, 'page', id) === null) {
-    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'page' }))
+export async function listEntityRevisionsForAdmin(
+  db: Database,
+  kind: EntityType,
+  id: number,
+  actor: Actor,
+): Promise<AdminRevisionDto[]> {
+  if (kind === 'post') {
+    assertPostAccess(findEntityMetaById(db, 'post', id), actor)
+  } else {
+    assertPageAccess(findEntityMetaById(db, 'page', id))
   }
-  const rows = await listRevisions(db, 'page', id)
+  const rows = await listRevisions(db, kind, id)
   return rows.map(toAdminRevisionDto)
 }

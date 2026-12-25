@@ -1,13 +1,7 @@
-import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { Database } from '@kobato/db/sqlite/database'
-import type { PostMetaRow } from '@kobato/db/sqlite/types'
 import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
 
 import { warmContentRenderCaches } from '@kobato/server/domains/publishing/render-warmup'
 import { bumpCounter, clear } from '@kobato/server/infra/cache/registry'
-import { getLogger } from '@kobato/server/infra/logger'
 
 type ContentInvalidationEvent = { entity: 'post' } | { entity: 'page' } | { entity: 'category' } | { entity: 'tag' }
 
@@ -31,43 +25,4 @@ export function invalidateContent(event: ContentInvalidationEvent, og?: OgWarmTa
     return
   }
   warmContentRenderCaches(og)
-}
-
-const log = getLogger('posts.publish-hooks')
-
-const POST_PUBLISH_HOOK_WARNING = {
-  messageKey: 'content.warning.publishHookFailed',
-} as const satisfies ErrorMessageDescriptor
-
-type PostPublishHook = (
-  db: Database,
-  meta: PostMetaRow,
-  body: LexicalEditorState,
-  warnings: ErrorMessageDescriptor[],
-  settings: BlogSettingsBundle | null,
-) => Promise<void>
-
-let postPublishHook: PostPublishHook | null = null
-
-export function wirePostPublishHook(hook: PostPublishHook): void {
-  postPublishHook = hook
-}
-
-export async function runPostPublishHooks(
-  db: Database,
-  meta: PostMetaRow,
-  body: LexicalEditorState,
-  warnings: ErrorMessageDescriptor[],
-  settings: BlogSettingsBundle | null,
-): Promise<void> {
-  if (postPublishHook === null) {
-    throw new Error('post-publish hooks ran before wirePostPublishHook')
-  }
-  const hook = postPublishHook
-  try {
-    await hook(db, meta, body, warnings, settings)
-  } catch (err: unknown) {
-    log.warn('post publish hook failed', { postId: meta.id, error: err })
-    warnings.push(POST_PUBLISH_HOOK_WARNING)
-  }
 }

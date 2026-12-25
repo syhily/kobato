@@ -4,114 +4,68 @@ import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview, parseAnalyticsSearch } from '@kobato/server/domains/analytics/admin-query'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { actorOf } from '@kobato/server/domains/identity/types'
-import { assertOwnPostOr404 } from '@kobato/server/domains/publishing/access'
 import {
-  getPostDetailForAdmin,
+  getEntityDetailForAdmin,
   getPostsSummaryForAdmin,
-  listPostRevisionsForAdmin,
-  listPostsForAdmin,
+  listEntitiesForAdmin,
 } from '@kobato/server/domains/publishing/admin-query'
-import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/publishing/audit'
-import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/publishing/meta-fields'
-import {
-  createPostMeta,
-  deletePostMeta,
-  restorePostMeta,
-  savePostBody,
-  unpublishPostMeta,
-  updatePostMeta,
-} from '@kobato/server/domains/publishing/mutations'
+import { assertPostAccess } from '@kobato/server/domains/publishing/policy'
 import { toAdminPostDto } from '@kobato/server/domains/publishing/projection'
-import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
+import {
+  deleteEntityMetaForAdmin,
+  listEntityRevisionsForAdminHandler,
+  restoreEntityMetaForAdmin,
+  saveEntityRevisionForAdmin,
+  unpublishEntityMetaForAdmin,
+  upsertEntityMetaForAdmin,
+} from '@kobato/server/http/controllers/admin/content-mutation-handlers'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
-import { DomainError, descriptorFor, formatWarningDescriptors } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementForAccess(adminPostsContract, 'author')
-const actions = CONTENT_AUDIT_ACTIONS.post
 
-const list = impl.list.handler(({ input, context }) => listPostsForAdmin(context.db, input, actorOf(context.viewer)))
+const list = impl.list.handler(({ input, context }) =>
+  listEntitiesForAdmin(context.db, 'post', input, actorOf(context.viewer)),
+)
 
 const get = impl.get.handler(({ input, context }) =>
-  getPostDetailForAdmin(context.db, idFromString(input.id), actorOf(context.viewer)),
+  getEntityDetailForAdmin(context.db, 'post', idFromString(input.id), actorOf(context.viewer)),
 )
 
-const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, context }) => {
-  const meta = {
-    ...metaWriteInputFromWire(input),
-    visible: input.visible,
-    categoryId: input.categoryId,
-    tags: input.tags,
-    alias: input.alias,
-    pinnedAt: metaDateFromWire(input.pinnedAt),
-  }
-  const actor = actorOf(context.viewer)
-  const dto =
-    input.id === undefined
-      ? await createPostMeta(context.db, meta, actor)
-      : await updatePostMeta(context.db, { ...meta, id: idFromString(input.id) }, actor)
-  return { post: dto }
-})
+const upsertMeta = impl.upsertMeta
+  .use(contentWrite)
+  .handler(({ input, context }) => upsertEntityMetaForAdmin('post', input, context))
 
-const deletePost = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await deletePostMeta(context.db, idFromString(input.id), actorOf(context.viewer))
-  if (!result.deleted) {
-    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'post' }))
-  }
-})
+const deletePost = impl.delete
+  .use(contentWrite)
+  .handler(({ input, context }) => deleteEntityMetaForAdmin('post', input, context))
 
-const restore = impl.restore.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await restorePostMeta(context.db, idFromString(input.id), actorOf(context.viewer))
-  if (!result.restored) {
-    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotDeleted', { entity: 'post' }))
-  }
-  return {
-    success: true,
-    warning: formatWarningDescriptors(
-      result.warningDescriptors ?? [],
-      createServerTranslator(context.localization.locale),
-    ),
-  }
-})
+const restore = impl.restore
+  .use(contentWrite)
+  .handler(({ input, context }) => restoreEntityMetaForAdmin('post', input, context))
 
-const unpublish = impl.unpublish.use(contentWrite).handler(async ({ context, input }) => {
-  const { dto, unpublished } = await unpublishPostMeta(context.db, idFromString(input.id), actorOf(context.viewer))
-  if (unpublished) {
-    recordAuditEventFromContext(context, { action: actions.unpublished, resourceType: 'post', resourceId: input.id })
-  }
-  return { post: dto }
-})
+const unpublish = impl.unpublish
+  .use(contentWrite)
+  .handler(({ input, context }) => unpublishEntityMetaForAdmin('post', input, context))
 
 const saveDraft = impl.saveDraft.handler(({ input, context }) =>
-  runRevisionSave(context, {
-    input,
-    mode: 'draft',
-    resourceType: 'post',
-    save: savePostBody,
-  }),
+  saveEntityRevisionForAdmin('post', 'draft', input, context),
 )
 
-const publishLatest = impl.publishLatest.use(contentWrite).handler(({ input, context }) =>
-  runRevisionSave(context, {
-    input,
-    mode: 'publish',
-    resourceType: 'post',
-    save: savePostBody,
-  }),
-)
+const publishLatest = impl.publishLatest
+  .use(contentWrite)
+  .handler(({ input, context }) => saveEntityRevisionForAdmin('post', 'publish', input, context))
 
-const listRevisions = impl.listRevisions.handler(async ({ context, input }) => ({
-  revisions: await listPostRevisionsForAdmin(context.db, idFromString(input.id), actorOf(context.viewer)),
-}))
+const listRevisions = impl.listRevisions.handler(({ input, context }) =>
+  listEntityRevisionsForAdminHandler('post', input, context),
+)
 
 const mySummary = impl.mySummary.handler(({ context }) => getPostsSummaryForAdmin(context.db, actorOf(context.viewer)))
 
 const analytics = impl.analytics.handler(async ({ input, context }) => {
   const meta = findEntityMetaById(context.db, 'post', input.postId)
-  assertOwnPostOr404(meta, actorOf(context.viewer))
+  assertPostAccess(meta, actorOf(context.viewer))
   const tags = await findTagNamesByPostId(context.db, input.postId)
   const post = toAdminPostDto(meta, { tags })
   const overview = await loadAnalyticsOverview(getAnalyticsReader(), {

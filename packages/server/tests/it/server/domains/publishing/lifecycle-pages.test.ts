@@ -1,8 +1,8 @@
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { saveBody } from '@kobato/server/domains/publishing/lifecycle'
-import { pageRevisionLifecycle } from '@kobato/server/domains/publishing/mutations'
-import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
+import { revisionLifecycleForPolicy, saveBody } from '@kobato/server/domains/publishing/lifecycle'
+import { entityMetaPolicy } from '@kobato/server/domains/publishing/policy'
+import { capturedLogs, clearCapturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
@@ -13,9 +13,10 @@ import {
   stubMusicResolver,
 } from '@kobato/server/tests/utils/lexical'
 import { adminActor } from '@kobato/server/tests/utils/session'
-import '@kobato/server/render/warmup/content-cache'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+import '@kobato/server/render/warmup/content-cache'
+const pageRevisionLifecycle = revisionLifecycleForPolicy(entityMetaPolicy('page'))
 
 const ADMIN_ACTOR = adminActor()
 

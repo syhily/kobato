@@ -5,7 +5,7 @@ import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { isLive } from '@kobato/server/domains/publishing/live-gate'
-import { loadPageDraftPreview } from '@kobato/server/domains/publishing/mutations'
+import { loadEntityDraftPreview } from '@kobato/server/domains/publishing/mutations'
 import { findPageBySlug } from '@kobato/server/domains/publishing/public-query'
 import { toDetailPageShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
@@ -43,7 +43,7 @@ export async function loadPagePreview({
 
   const needsDraftLookup = sourcePage === undefined || (wantsDraftPreview && publishedPage !== undefined)
   if (needsDraftLookup && actor !== null) {
-    const draftPreview = await loadPageDraftPreview(db, slug, actor)
+    const draftPreview = await loadEntityDraftPreview(db, 'page', slug, actor)
     if (draftPreview !== null) {
       if (sourcePage === undefined) {
         sourcePage = draftPreview.preview

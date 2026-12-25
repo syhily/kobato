@@ -1,5 +1,6 @@
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { createPostMeta, updatePostMeta } from '@kobato/server/domains/publishing/mutations'
+import { saveEntityMeta } from '@kobato/server/domains/publishing/mutations'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
@@ -15,7 +16,13 @@ beforeEach(async () => {
 
 describe('posts/descriptor — createPostMeta published guard', () => {
   it('always creates with status=draft even when input says true', async () => {
-    const dto = await createPostMeta(db, { title: 'Test', published: true }, ADMIN_ACTOR, null)
+    const dto = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Test', published: true },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
 
     expect(dto.published).toBe(false)
 
@@ -24,7 +31,13 @@ describe('posts/descriptor — createPostMeta published guard', () => {
   })
 
   it('creates with status=draft when input omits the field', async () => {
-    const dto = await createPostMeta(db, { title: 'Test' }, ADMIN_ACTOR, null)
+    const dto = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Test' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
 
     expect(dto.published).toBe(false)
 
@@ -35,22 +48,36 @@ describe('posts/descriptor — createPostMeta published guard', () => {
 
 describe('posts/descriptor — updatePostMeta ignores published', () => {
   it('leaves existing status=published untouched even when input says false', async () => {
-    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, ADMIN_ACTOR, null)
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Hello World', slug: 'hello-world' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     await db
       .update(postMetaTable)
       .set({ published: true })
       .where(eq(postMetaTable.id, Number(created.id)))
 
-    const dto = await updatePostMeta(
-      db,
-      {
+    const dto = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: {
         id: Number(created.id),
         slug: 'hello-world',
         title: 'Updated',
         published: false,
       },
-      ADMIN_ACTOR,
-    )
+      id: {
+        id: Number(created.id),
+        slug: 'hello-world',
+        title: 'Updated',
+        published: false,
+      }.id,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(dto.title).toBe('Updated')
 
     const rows = await db
@@ -61,18 +88,32 @@ describe('posts/descriptor — updatePostMeta ignores published', () => {
   })
 
   it('leaves existing status=draft untouched even when input says true', async () => {
-    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, ADMIN_ACTOR, null)
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Hello World', slug: 'hello-world' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
 
-    const dto = await updatePostMeta(
-      db,
-      {
+    const dto = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: {
         id: Number(created.id),
         slug: 'hello-world',
         title: 'Updated',
         published: true,
       },
-      ADMIN_ACTOR,
-    )
+      id: {
+        id: Number(created.id),
+        slug: 'hello-world',
+        title: 'Updated',
+        published: true,
+      }.id,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(dto.title).toBe('Updated')
 
     const rows = await db

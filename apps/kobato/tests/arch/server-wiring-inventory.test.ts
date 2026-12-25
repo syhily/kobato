@@ -20,12 +20,10 @@ const ARMING_MODULE: Record<string, string> = {
   setJobHandleGetter: 'bootstrap/db-lifecycle.ts',
   wireBackupSnapshots: 'bootstrap/runtime-assembly.ts',
   wireBackupEncryption: 'bootstrap/runtime-assembly.ts',
-  wireWebmentionPostPublishHook: 'bootstrap/db-lifecycle.ts',
   wireS3Migration: 'bootstrap/runtime-assembly.ts',
   wireAccessLogBatcher: 'bootstrap/analytics-lifecycle.ts',
   wireDeviceEnvBeaconBatcher: 'bootstrap/analytics-lifecycle.ts',
   wireAnalyticsQueryTelemetry: 'bootstrap/analytics-lifecycle.ts',
-  wirePostPublishHook: 'domains/engagement/webmentions/enqueue.ts',
   wireContentRenderWarmup: 'render/warmup/content-cache.ts',
 }
 

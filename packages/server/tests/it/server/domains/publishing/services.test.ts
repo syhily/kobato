@@ -7,19 +7,20 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
-import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const lifecycleModule = await import('@kobato/server/domains/publishing/lifecycle')
 import {
-  createPostMeta,
-  deletePostMeta,
-  restorePostMeta,
-  savePostBody,
-  unpublishPostMeta,
-  updatePostMeta,
+  getEntityDetailForAdmin,
+  listEntitiesForAdmin,
+  listEntityRevisionsForAdmin,
+} from '@kobato/server/domains/publishing/admin-query'
+import {
+  deleteEntityMeta,
+  loadEntityDraftPreview,
+  restoreEntityMeta,
+  saveEntityBody,
+  saveEntityMeta,
+  unpublishEntityMeta,
 } from '@kobato/server/domains/publishing/mutations'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { countingDatabaseOf } from '@kobato/server/tests/utils/counting-database'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
@@ -28,8 +29,12 @@ import {
   lexicalParagraph,
   stubMusicResolver,
 } from '@kobato/server/tests/utils/lexical'
-import '@kobato/server/render/warmup/content-cache'
 import { adminActor } from '@kobato/server/tests/utils/session'
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import '@kobato/server/render/warmup/content-cache'
+
+const lifecycleModule = await import('@kobato/server/domains/publishing/lifecycle')
 
 const ADMIN_ACTOR = adminActor()
 
@@ -109,38 +114,33 @@ async function linkTag(postId: number, tagId: number): Promise<void> {
 
 describe('posts/services/admin-query — listPostsForAdmin', () => {
   it('returns an empty result when there are no posts', async () => {
-    const { listPostsForAdmin } = await import('@kobato/server/domains/publishing/admin-query')
-    const r = await listPostsForAdmin(db, {}, ADMIN_ACTOR)
+    const r = await listEntitiesForAdmin(db, 'post', {}, ADMIN_ACTOR)
     expect(r.posts).toEqual([])
     expect(r.total).toBe(0)
   })
   it('returns posts + total', async () => {
     await seedPost({ slug: 'a', publishedRevisionId: 1 })
     await seedPost({ slug: 'b', publishedRevisionId: 1 })
-    const { listPostsForAdmin } = await import('@kobato/server/domains/publishing/admin-query')
-    const r = await listPostsForAdmin(db, { offset: 0, limit: 10 }, ADMIN_ACTOR)
+    const r = await listEntitiesForAdmin(db, 'post', { offset: 0, limit: 10 }, ADMIN_ACTOR)
     expect(r.total).toBe(2)
     expect(r.posts).toHaveLength(2)
   })
   it('filters by lifecycle=draft', async () => {
     await seedPost({ slug: 'pub', published: true, publishedRevisionId: 1 })
     await seedPost({ slug: 'drf', published: false })
-    const { listPostsForAdmin } = await import('@kobato/server/domains/publishing/admin-query')
-    const r = await listPostsForAdmin(db, { lifecycle: 'draft' }, ADMIN_ACTOR)
+    const r = await listEntitiesForAdmin(db, 'post', { lifecycle: 'draft' }, ADMIN_ACTOR)
     expect(r.total).toBe(1)
   })
 })
 
 describe('posts/services/admin-query — getPostDetailForAdmin', () => {
   it('throws NOT_FOUND when the post does not exist', async () => {
-    const { getPostDetailForAdmin } = await import('@kobato/server/domains/publishing/admin-query')
-    await expect(getPostDetailForAdmin(db, 9999, ADMIN_ACTOR)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(getEntityDetailForAdmin(db, 'post', 9999, ADMIN_ACTOR)).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
   it('returns the post with revision + tags', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published', body: emptyLexicalBody() })
     const pid = await seedPost({ slug: 'det', publishedRevisionId: revId })
-    const { getPostDetailForAdmin } = await import('@kobato/server/domains/publishing/admin-query')
-    const r = await getPostDetailForAdmin(db, pid, ADMIN_ACTOR)
+    const r = await getEntityDetailForAdmin(db, 'post', pid, ADMIN_ACTOR)
     expect(r?.post.slug).toBe('det')
   })
 })
@@ -150,30 +150,26 @@ describe('posts/services/admin-query — listRevisionsForAdmin', () => {
     const pid = await seedPost({ slug: 'rev' })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 1, status: 'draft', body: emptyLexicalBody() })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 2, status: 'published', body: emptyLexicalBody() })
-    const { listPostRevisionsForAdmin } = await import('@kobato/server/domains/publishing/admin-query')
-    const rows = await listPostRevisionsForAdmin(db, pid, ADMIN_ACTOR)
+    const rows = await listEntityRevisionsForAdmin(db, 'post', pid, ADMIN_ACTOR)
     expect(rows).toHaveLength(2)
   })
 })
 
 describe('content/lifecycle (post adapter) — loadDraftPreviewBySlug', () => {
   it('returns null when the slug does not exist', async () => {
-    const { loadPostDraftPreview } = await import('@kobato/server/domains/publishing/mutations')
-    expect(await loadPostDraftPreview(db, 'nope', ADMIN_ACTOR)).toBeNull()
+    expect(await loadEntityDraftPreview(db, 'post', 'nope', ADMIN_ACTOR)).toBeNull()
   })
   it('returns the published revision when no draft exists', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published' })
     await seedPost({ slug: 'prev', publishedRevisionId: revId })
-    const { loadPostDraftPreview } = await import('@kobato/server/domains/publishing/mutations')
-    const r = await loadPostDraftPreview(db, 'prev', ADMIN_ACTOR)
+    const r = await loadEntityDraftPreview(db, 'post', 'prev', ADMIN_ACTOR)
     expect(r?.preview.slug).toBe('prev')
     expect(r?.hasNewerDraft).toBe(false)
   })
   it('returns the draft when one exists', async () => {
     const pid = await seedPost({ slug: 'dr', publishedRevisionId: null })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 1, status: 'draft' })
-    const { loadPostDraftPreview } = await import('@kobato/server/domains/publishing/mutations')
-    const r = await loadPostDraftPreview(db, 'dr', ADMIN_ACTOR)
+    const r = await loadEntityDraftPreview(db, 'post', 'dr', ADMIN_ACTOR)
     expect(r?.hasNewerDraft).toBe(true)
   })
 })
@@ -239,13 +235,27 @@ describe('posts/services/search-reindex — reindexSearchBatch', () => {
 
 describe('posts/descriptor — createPostMeta', () => {
   it('creates a new draft post with slug derived from title', async () => {
-    const dto = await createPostMeta(db, { title: 'Hello World' }, ADMIN_ACTOR, null)
+    const dto = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Hello World' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(dto.slug).toBe('hello-world')
     expect(dto.published).toBe(false)
   })
   it('throws CONFLICT on duplicate slug', async () => {
     await seedPost({ slug: 'taken' })
-    await expect(createPostMeta(db, { title: 'Taken' }, ADMIN_ACTOR, null)).rejects.toMatchObject({
+    await expect(
+      saveEntityMeta({
+        kind: 'post',
+        db: db,
+        input: { title: 'Taken' },
+        actor: ADMIN_ACTOR,
+        settings: getBlogSettingsBundleSync(),
+      }),
+    ).rejects.toMatchObject({
       code: 'CONFLICT',
     })
   })
@@ -253,8 +263,21 @@ describe('posts/descriptor — createPostMeta', () => {
 
 describe('posts/descriptor — updatePostMeta', () => {
   it('updates title and slug together', async () => {
-    const created = await createPostMeta(db, { title: 'Old Title' }, ADMIN_ACTOR, null)
-    const dto = await updatePostMeta(db, { id: Number(created.id), title: 'New Title' }, ADMIN_ACTOR)
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Old Title' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
+    const dto = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { id: Number(created.id), title: 'New Title' },
+      id: { id: Number(created.id), title: 'New Title' }.id,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(dto.title).toBe('New Title')
     expect(dto.slug).toBe('new-title')
   })
@@ -262,23 +285,65 @@ describe('posts/descriptor — updatePostMeta', () => {
 
 describe('posts/descriptor — deletePostMeta / restorePostMeta / unpublishPostMeta', () => {
   it('soft-deletes a post', async () => {
-    const created = await createPostMeta(db, { title: 'To Delete' }, ADMIN_ACTOR, null)
-    const r = await deletePostMeta(db, Number(created.id), ADMIN_ACTOR)
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'To Delete' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
+    const r = await deleteEntityMeta({
+      kind: 'post',
+      id: Number(created.id),
+      db: db,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(r.deleted).toBe(true)
   })
   it('restores a soft-deleted post', async () => {
-    const created = await createPostMeta(db, { title: 'To Restore' }, ADMIN_ACTOR, null)
-    await deletePostMeta(db, Number(created.id), ADMIN_ACTOR)
-    const r = await restorePostMeta(db, Number(created.id), ADMIN_ACTOR)
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'To Restore' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
+    await deleteEntityMeta({
+      kind: 'post',
+      id: Number(created.id),
+      db: db,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
+    const r = await restoreEntityMeta({
+      kind: 'post',
+      id: Number(created.id),
+      db: db,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(r.restored).toBe(true)
   })
   it('unpublishes a published post', async () => {
-    const created = await createPostMeta(db, { title: 'To Unpublish' }, ADMIN_ACTOR, null)
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'To Unpublish' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     await db
       .update(postMetaTable)
       .set({ published: true, publishedRevisionId: 1 })
       .where(eq(postMetaTable.id, Number(created.id)))
-    const result = await unpublishPostMeta(db, Number(created.id), ADMIN_ACTOR)
+    const result = await unpublishEntityMeta({
+      kind: 'post',
+      id: Number(created.id),
+      db: db,
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     expect(result.unpublished).toBe(true)
     expect(result.dto.published).toBe(false)
   })
@@ -286,9 +351,16 @@ describe('posts/descriptor — deletePostMeta / restorePostMeta / unpublishPostM
 
 describe('content/lifecycle (post adapter) — saveBody draft / publish', () => {
   it('saves a draft revision for an existing post', async () => {
-    const created = await createPostMeta(db, { title: 'Draft Me' }, ADMIN_ACTOR, null)
-    const r = await savePostBody(
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Draft Me' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
+    const r = await saveEntityBody(
       db,
+      'post',
       {
         entityId: Number(created.id),
         body: lexicalBodyWith([lexicalParagraph('hi')]),
@@ -302,9 +374,16 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('publishes the latest revision', async () => {
-    const created = await createPostMeta(db, { title: 'Publish Me' }, ADMIN_ACTOR, null)
-    const r = await savePostBody(
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Publish Me' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
+    const r = await saveEntityBody(
       db,
+      'post',
       {
         entityId: Number(created.id),
         body: lexicalBodyWith([lexicalParagraph('pub')]),
@@ -318,7 +397,13 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('audits a force save against the latest revision of any status (not just drafts)', async () => {
-    const created = await createPostMeta(db, { title: 'Force Audit' }, ADMIN_ACTOR, null)
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db: db,
+      input: { title: 'Force Audit' },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     const pid = Number(created.id)
     await seedContent({
       type: 'post',
@@ -329,8 +414,9 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     })
     const spy = vi.spyOn(lifecycleModule, 'recordForceOverwriteAudit')
     try {
-      const r = await savePostBody(
+      const r = await saveEntityBody(
         db,
+        'post',
         {
           entityId: pid,
           body: lexicalBodyWith([lexicalParagraph('force')]),

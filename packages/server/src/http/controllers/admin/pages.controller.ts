@@ -1,94 +1,55 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { actorOf } from '@kobato/server/domains/identity/types'
+import { getEntityDetailForAdmin, listEntitiesForAdmin } from '@kobato/server/domains/publishing/admin-query'
 import {
-  getPageDetailForAdmin,
-  listPageRevisionsForAdmin,
-  listPagesForAdmin,
-} from '@kobato/server/domains/publishing/admin-query'
-import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/publishing/audit'
-import { metaWriteInputFromWire } from '@kobato/server/domains/publishing/meta-fields'
-import {
-  createPageMeta,
-  deletePageMeta,
-  restorePageMeta,
-  savePageBody,
-  unpublishPageMeta,
-  updatePageMeta,
-} from '@kobato/server/domains/publishing/mutations'
-import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
+  deleteEntityMetaForAdmin,
+  listEntityRevisionsForAdminHandler,
+  restoreEntityMetaForAdmin,
+  saveEntityRevisionForAdmin,
+  unpublishEntityMetaForAdmin,
+  upsertEntityMetaForAdmin,
+} from '@kobato/server/http/controllers/admin/content-mutation-handlers'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
-import { DomainError, descriptorFor, formatWarningDescriptors } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementForAccess(adminPagesContract, 'admin')
-const actions = CONTENT_AUDIT_ACTIONS.page
 
-const list = impl.list.handler(({ input, context }) => listPagesForAdmin(context.db, input))
+const list = impl.list.handler(({ input, context }) =>
+  listEntitiesForAdmin(context.db, 'page', input, actorOf(context.viewer)),
+)
 
-const get = impl.get.handler(({ input, context }) => getPageDetailForAdmin(context.db, idFromString(input.id)))
+const get = impl.get.handler(({ input, context }) =>
+  getEntityDetailForAdmin(context.db, 'page', idFromString(input.id), actorOf(context.viewer)),
+)
 
-const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, context }) => {
-  const meta = { ...metaWriteInputFromWire(input), showFriends: input.showFriends }
-  const dto =
-    input.id === undefined
-      ? await createPageMeta(context.db, meta, actorOf(context.viewer), context.settings)
-      : await updatePageMeta(context.db, { ...meta, id: idFromString(input.id) }, context.settings)
-  return { page: dto }
-})
+const upsertMeta = impl.upsertMeta
+  .use(contentWrite)
+  .handler(({ input, context }) => upsertEntityMetaForAdmin('page', input, context))
 
-const deletePage = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await deletePageMeta(context.db, idFromString(input.id), context.settings)
-  if (!result.deleted) {
-    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'page' }))
-  }
-})
+const deletePage = impl.delete
+  .use(contentWrite)
+  .handler(({ input, context }) => deleteEntityMetaForAdmin('page', input, context))
 
-const restore = impl.restore.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await restorePageMeta(context.db, idFromString(input.id))
-  if (!result.restored) {
-    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotDeleted', { entity: 'page' }))
-  }
-  return {
-    success: true,
-    warning: formatWarningDescriptors(
-      result.warningDescriptors ?? [],
-      createServerTranslator(context.localization.locale),
-    ),
-  }
-})
+const restore = impl.restore
+  .use(contentWrite)
+  .handler(({ input, context }) => restoreEntityMetaForAdmin('page', input, context))
 
-const unpublish = impl.unpublish.use(contentWrite).handler(async ({ context, input }) => {
-  const { dto, unpublished } = await unpublishPageMeta(context.db, idFromString(input.id), context.settings)
-  if (unpublished) {
-    recordAuditEventFromContext(context, { action: actions.unpublished, resourceType: 'page', resourceId: input.id })
-  }
-  return { page: dto }
-})
+const unpublish = impl.unpublish
+  .use(contentWrite)
+  .handler(({ input, context }) => unpublishEntityMetaForAdmin('page', input, context))
 
 const saveDraft = impl.saveDraft.handler(({ input, context }) =>
-  runRevisionSave(context, {
-    input,
-    mode: 'draft',
-    resourceType: 'page',
-    save: savePageBody,
-  }),
+  saveEntityRevisionForAdmin('page', 'draft', input, context),
 )
 
-const publishLatest = impl.publishLatest.use(contentWrite).handler(({ input, context }) =>
-  runRevisionSave(context, {
-    input,
-    mode: 'publish',
-    resourceType: 'page',
-    save: savePageBody,
-  }),
-)
+const publishLatest = impl.publishLatest
+  .use(contentWrite)
+  .handler(({ input, context }) => saveEntityRevisionForAdmin('page', 'publish', input, context))
 
-const listRevisions = impl.listRevisions.handler(async ({ context, input }) => ({
-  revisions: await listPageRevisionsForAdmin(context.db, idFromString(input.id)),
-}))
+const listRevisions = impl.listRevisions.handler(({ input, context }) =>
+  listEntityRevisionsForAdminHandler('page', input, context),
+)
 
 export const adminPagesRouter = impl.router({
   list,

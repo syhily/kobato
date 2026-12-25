@@ -3,21 +3,23 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { EntityMetaRow } from '@kobato/db/sqlite/operations/content/entity-meta'
 import type { PublishRevisionResult, SaveRevisionResult } from '@kobato/db/sqlite/operations/content/entity-revision'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { Actor } from '@kobato/server/domains/identity/types'
 import type { RestoreEntityResult } from '@kobato/server/domains/publishing/entity-store'
 import type { MusicEmbedResolver } from '@kobato/server/domains/publishing/music-snapshot'
+import type { CmsModelFor, EntityMetaPolicy } from '@kobato/server/domains/publishing/policy'
 
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
-import { SlugOccupiedError } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { SlugOccupiedError, findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
 import {
+  MissingContentOwnerError,
   findContentById,
   findLatestDraft,
   findLatestRevision,
-  MissingContentOwnerError,
   publishLatestRevision,
   saveDraftRevision,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
@@ -28,9 +30,9 @@ import { syncLibraryImageBlocks } from '@kobato/server/domains/publishing/image-
 import { snapshotMusicPlayerMeta } from '@kobato/server/domains/publishing/music-snapshot'
 import { toAdminRevisionDto } from '@kobato/server/domains/publishing/projection'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/publishing/scheduled-publish'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import { computeBodyProjections, type BodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
-import { getLogger, type Logger } from '@kobato/server/infra/logger'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { type BodyProjections, computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { type Logger, getLogger } from '@kobato/server/infra/logger'
 import { deriveSlug } from '@kobato/server/infra/slug/derive'
 
 const log = getLogger('content.lifecycle')
@@ -267,3 +269,32 @@ export function restoreSlugWarningDescriptors(
   }
   return []
 }
+
+export function revisionLifecycleForPolicy<T extends EntityType>(
+  policy: EntityMetaPolicy<T>,
+): RevisionLifecycle<EntityMetaRowByKind<T>, CmsModelFor<T>> {
+  return {
+    entityType: policy.kind,
+    findMetaById(db, id) {
+      return findEntityMetaById(db, policy.kind, id)
+    },
+    findPublicMetaBySlug(db, slug) {
+      return policy.findPublicMetaBySlug(db, slug)
+    },
+    assertAccess(meta, actor): asserts meta is EntityMetaRowByKind<T> {
+      policy.assertAccess(meta, actor)
+    },
+    canPreviewDraft(actor, meta) {
+      return policy.canPreviewDraft(actor, meta)
+    },
+    projectPreview(meta, revision) {
+      return policy.toCmsPreview(meta, revision)
+    },
+    recordForceOverwrite: (entry) => policy.recordForceOverwrite(entry),
+    afterPublish(db, meta, body, warnings, settings) {
+      return policy.onPublished(db, meta, body, warnings, settings)
+    },
+  }
+}
+
+type EntityMetaRowByKind<T extends EntityType> = EntityMetaRow<T>

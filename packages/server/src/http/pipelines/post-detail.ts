@@ -4,7 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { canonicalPostPath } from '@kobato/server/domains/publishing/model'
-import { loadPostDraftPreview } from '@kobato/server/domains/publishing/mutations'
+import { loadEntityDraftPreview } from '@kobato/server/domains/publishing/mutations'
 import { findPostBySlug } from '@kobato/server/domains/publishing/public-query'
 import { toClientPost, toDetailPostShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
@@ -28,7 +28,7 @@ export async function loadPostPreview({
   let draftMarker: DraftMarker = null
 
   if (sourcePost === undefined && actor !== null) {
-    const preview = await loadPostDraftPreview(db, slug, actor)
+    const preview = await loadEntityDraftPreview(db, 'post', slug, actor)
     if (preview !== null) {
       sourcePost = preview.preview
       draftMarker = 'draft'

@@ -1,12 +1,13 @@
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { getPageDetailForAdmin, listPagesForAdmin } from '@kobato/server/domains/publishing/admin-query'
+import { getEntityDetailForAdmin, listEntitiesForAdmin } from '@kobato/server/domains/publishing/admin-query'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptyLexicalBody } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
+const ADMIN_ACTOR = { id: 1, role: 'admin' as const }
 
 async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = {}) {
   const rows = await db
@@ -48,12 +49,12 @@ describe('pages/admin-query — listPagesForAdmin / getPageDetailForAdmin', () =
       await seedPage({ slug: `page-${i}`, updatedAt: new Date(base + i * 60_000) })
     }
 
-    const more = await listPagesForAdmin(db, { offset: 0, limit: 2 })
+    const more = await listEntitiesForAdmin(db, 'page', { offset: 0, limit: 2 }, ADMIN_ACTOR)
     expect(more.total).toBe(5)
     expect(more.hasMore).toBe(true)
     expect(more.pages.map((p) => p.slug)).toEqual(['page-5', 'page-4'])
 
-    const last = await listPagesForAdmin(db, { offset: 4, limit: 2 })
+    const last = await listEntitiesForAdmin(db, 'page', { offset: 4, limit: 2 }, ADMIN_ACTOR)
     expect(last.total).toBe(5)
     expect(last.hasMore).toBe(false)
     expect(last.pages.map((p) => p.slug)).toEqual(['page-1'])
@@ -65,7 +66,7 @@ describe('pages/admin-query — listPagesForAdmin / getPageDetailForAdmin', () =
     const draft = await seedRevision(meta.id, { revisionNo: 4, status: 'draft' })
     await db.update(contentTable).set({ ownerId: meta.id }).where(eq(contentTable.id, published.id))
 
-    const detail = await getPageDetailForAdmin(db, meta.id)
+    const detail = await getEntityDetailForAdmin(db, 'page', meta.id, ADMIN_ACTOR)
     expect(detail.page.id).toBe(String(meta.id))
     expect(detail.latestRevision?.revisionNo).toBe(4)
     expect(detail.latestRevision?.status).toBe('draft')

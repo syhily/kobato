@@ -4,7 +4,7 @@ import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-sc
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { pickDueWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
-import { enqueuePostWebmentionOutbox } from '@kobato/server/domains/engagement/webmentions/enqueue'
+import { enqueuePostWebmentionOutbox } from '@kobato/server/domains/engagement/service'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

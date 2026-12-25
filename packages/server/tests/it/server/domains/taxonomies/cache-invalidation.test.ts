@@ -1,3 +1,4 @@
+import { saveEntityMeta } from '@kobato/server/domains/publishing/mutations'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
@@ -67,12 +68,19 @@ describe('taxonomy cache invalidation', () => {
     const primed = await listAllTags(db)
     expect(primed.find((t) => t.name === 'CacheTag')).toBeUndefined()
 
-    const { createPostMeta, postRevisionLifecycle } = await import('@kobato/server/domains/publishing/mutations')
-    const created = await createPostMeta(db, { title: 'Cache Post', tags: ['CacheTag'] }, ADMIN_ACTOR, null)
+    const { entityMetaPolicy } = await import('@kobato/server/domains/publishing/policy')
+    const { revisionLifecycleForPolicy } = await import('@kobato/server/domains/publishing/lifecycle')
+    const created = await saveEntityMeta({
+      kind: 'post',
+      db,
+      input: { title: 'Cache Post', tags: ['CacheTag'] },
+      actor: ADMIN_ACTOR,
+      settings: getBlogSettingsBundleSync(),
+    })
     const { saveBody } = await import('@kobato/server/domains/publishing/lifecycle')
     const r = await saveBody(
       db,
-      postRevisionLifecycle,
+      revisionLifecycleForPolicy(entityMetaPolicy('post')),
       {
         settings: getBlogSettingsBundleSync(),
         entityId: Number(created.id),

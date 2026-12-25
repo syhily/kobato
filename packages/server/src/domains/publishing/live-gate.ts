@@ -34,6 +34,6 @@ export interface PromotedMeta {
   publishedRevisionId: number | null
 }
 
-export function isPromoted(meta: PromotedMeta): meta is PromotedMeta & { publishedRevisionId: number } {
+export function isPromoted<T extends PromotedMeta>(meta: T): meta is T & { publishedRevisionId: number } {
   return meta.published && meta.publishedRevisionId !== null
 }
