@@ -1,10 +1,14 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
+import type { RuntimePaths } from '@kobato/server/infra/runtime-paths'
 
 import { JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/account/notifications'
 import { BUILTIN_JOBS } from '@kobato/server/bootstrap/jobs-catalog'
 import { flipBrandingDrivers } from '@kobato/server/domains/media/branding/storage'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
+import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
+import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
 import { backfillStorageAssetUrls } from '@kobato/server/domains/publishing/asset-url-backfill'
+import { SECTION_CHANGE_HANDLERS } from '@kobato/server/domains/settings/section-changes'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import {
   createAppRuntime,
@@ -21,6 +25,7 @@ export interface RuntimeAssemblyInput {
   snapshotAnalyticsTo: (stagingPath: string) => Promise<boolean>
   databaseLifecycle: DatabaseLifecycle
   settingsStore?: SettingsStore
+  paths?: RuntimePaths
 }
 
 export function notifyCacheWipeFailed(getDb: () => Database): void {
@@ -41,7 +46,7 @@ export function assembleRuntime(input: RuntimeAssemblyInput): AppRuntime {
     handle: input.handle,
     jobDefinitions: BUILTIN_JOBS,
     settingsStore,
-    paths: undefined,
+    paths: input.paths,
     databaseLifecycle: input.databaseLifecycle,
     integrations: {
       backup: {
@@ -77,6 +82,13 @@ export function assembleRuntime(input: RuntimeAssemblyInput): AppRuntime {
         flipBrandingDrivers,
         postSwitchBackfill: async (db) => {
           await backfillStorageAssetUrls(db, settingsStore.bundle())
+        },
+      },
+      sectionChanges: {
+        ...SECTION_CHANGE_HANDLERS,
+        observability: async () => {
+          const settings = settingsStore.bundle()
+          await Promise.all([syncObservabilityRuntime(settings), syncObservabilityRetention(settings)])
         },
       },
       jobFailureNotice: ({ taskKey, error }) => {

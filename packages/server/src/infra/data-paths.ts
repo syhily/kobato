@@ -1,3 +1,4 @@
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { serverConfig } from '@kobato/server/infra/config'
 import { resolveRuntimePaths, type RuntimePaths } from '@kobato/server/infra/runtime-paths'
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
@@ -53,11 +54,19 @@ export function setUploadsDirOverride(dir: string | null): void {
 }
 
 export function storageDir(): string {
-  return storageDirOverride ?? DEFAULT_PATHS.storage
+  if (storageDirOverride !== null) {
+    return storageDirOverride
+  }
+  const rt = getActiveRuntime()
+  return rt?.paths.storage ?? DEFAULT_PATHS.storage
 }
 
 export function uploadsDir(): string {
-  return uploadsDirOverride ?? DEFAULT_PATHS.uploads
+  if (uploadsDirOverride !== null) {
+    return uploadsDirOverride
+  }
+  const rt = getActiveRuntime()
+  return rt?.paths.uploads ?? DEFAULT_PATHS.uploads
 }
 
 export function resolveStorageDir(root: RuntimePaths | string): string {

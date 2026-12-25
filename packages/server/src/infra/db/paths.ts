@@ -12,6 +12,10 @@ function resolveEnginePath(configured: string, fallbackName: string): string {
   return resolveStoragePath(configured, fallbackName, serverConfig.storage.data)
 }
 
+export function enginePathsOverride(): { database: string; analytics: string } | null {
+  return testPaths
+}
+
 export function resolveDatabasePath(): string {
   return testPaths?.database ?? resolveEnginePath(serverConfig.storage.database, 'kobato.db')
 }

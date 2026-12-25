@@ -1,7 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -10,7 +9,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 beforeEach(async () => {
-  clearSectionChangeHandlers()
   await clearAllTables(db)
 })
 

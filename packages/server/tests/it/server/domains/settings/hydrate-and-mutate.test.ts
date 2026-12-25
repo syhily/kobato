@@ -1,5 +1,4 @@
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/service'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -12,7 +11,6 @@ const rpcResultSchema1 = z.looseObject({ value: z.looseObject({ maxRequestBodySi
 const db = getTestDb()
 
 beforeEach(async () => {
-  clearSectionChangeHandlers()
   await clearAllTables(db)
   resetBlogSettingsForTests()
   await db.insert(setting).values([

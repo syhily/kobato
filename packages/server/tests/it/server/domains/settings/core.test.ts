@@ -4,10 +4,6 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { computeSecretMasks } from '@kobato/server/domains/settings/masks'
-import {
-  clearSectionChangeHandlers,
-  registerSectionChangeHandler,
-} from '@kobato/server/domains/settings/section-changes'
 import { refreshBlogSettings, updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { DomainError } from '@kobato/server/infra/http/errors'
@@ -24,7 +20,6 @@ const db = getTestDb()
 beforeEach(async () => {
   await clearAllTables(db)
   resetBlogSettingsForTests()
-  clearSectionChangeHandlers()
   clearCapturedLogs()
   await db.insert(setting).values([
     {
@@ -90,12 +85,13 @@ describe('server/domains/settings/services/core', () => {
 
   it('runs the section change handler only after the refreshed snapshot is visible', async () => {
     let observed: number | undefined
-    registerSectionChangeHandler('limits', () => {
-      observed = getBlogSettingsBundleSync()?.limits?.maxRequestBodySize
-    })
-
     const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
       currentBundle: getBlogSettingsBundleSync(),
+      changeEffects: {
+        limits: () => {
+          observed = getBlogSettingsBundleSync()?.limits?.maxRequestBodySize
+        },
+      },
     })
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
@@ -103,12 +99,13 @@ describe('server/domains/settings/services/core', () => {
   })
 
   it('surfaces a section change handler failure as a save warning', async () => {
-    registerSectionChangeHandler('limits', () => {
-      throw new Error('reschedule blew up')
-    })
-
     const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
       currentBundle: getBlogSettingsBundleSync(),
+      changeEffects: {
+        limits: () => {
+          throw new Error('reschedule blew up')
+        },
+      },
     })
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
@@ -117,10 +114,9 @@ describe('server/domains/settings/services/core', () => {
   })
 
   it('reports no warnings when the section change handler succeeds', async () => {
-    registerSectionChangeHandler('limits', () => undefined)
-
     const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
       currentBundle: getBlogSettingsBundleSync(),
+      changeEffects: { limits: () => undefined },
     })
 
     expect(result.warnings).toEqual([])
@@ -128,12 +124,13 @@ describe('server/domains/settings/services/core', () => {
 
   it('awaits the handler and does not swallow synchronous errors', async () => {
     const error = new Error('sync handler failed')
-    registerSectionChangeHandler('limits', () => {
-      throw error
-    })
-
     const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
       currentBundle: getBlogSettingsBundleSync(),
+      changeEffects: {
+        limits: () => {
+          throw error
+        },
+      },
     })
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
@@ -152,12 +149,13 @@ describe('server/domains/settings/services/core', () => {
 
   it('awaits the handler and does not swallow asynchronous rejections', async () => {
     const error = new Error('async handler failed')
-    registerSectionChangeHandler('limits', async () => {
-      throw error
-    })
-
     const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
       currentBundle: getBlogSettingsBundleSync(),
+      changeEffects: {
+        limits: async () => {
+          throw error
+        },
+      },
     })
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)

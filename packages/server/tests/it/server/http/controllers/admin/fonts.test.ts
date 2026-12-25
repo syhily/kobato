@@ -3,7 +3,6 @@ import type { FontRow } from '@kobato/db/sqlite/schema/font'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { adminFontsRouter } from '@kobato/server/http/controllers/admin/fonts.controller'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
@@ -34,7 +33,6 @@ let uploadsRoot: string
 
 beforeEach(async () => {
   setStorageBackend('local', memory.backend)
-  clearSectionChangeHandlers()
   await clearAllTables(db)
   resetTaskQueues()
   uploadsRoot = await armStagedUploadsForTests()

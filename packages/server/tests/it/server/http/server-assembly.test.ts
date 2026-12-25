@@ -1,8 +1,5 @@
-import type { ServerType } from '@hono/node-server'
-import type { Env } from '@kobato/server/http/hono-env'
 import type { AddressInfo } from 'node:net'
 
-import { serve } from '@hono/node-server'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
@@ -10,43 +7,22 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { commitSession, createSession } from '@kobato/server/domains/identity/session-storage'
-import { createApiApp } from '@kobato/server/http/app'
-import { onErrorHandler } from '@kobato/server/http/errors'
-import { requestContextMiddleware } from '@kobato/server/http/middlewares/request-context'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { createLoopbackFetch, createTestApiApp } from '@kobato/server/tests/utils/loopback'
 import { ORPCError, ResponseError } from '@orpc/client'
 import { eq } from 'drizzle-orm'
-import { Hono } from 'hono'
-import { requestId } from 'hono/request-id'
 import { createServer } from 'node:http'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 
-let server: ServerType
-let rpcUrl: string
+const rpcUrl = 'http://127.0.0.1/rpc'
 
-beforeAll(async () => {
-  const app = new Hono<Env>()
-  app.onError(onErrorHandler)
-  app.use(requestId())
-  app.use(requestContextMiddleware)
-  app.route('/', createApiApp())
-  const port = await new Promise<number>((resolve) => {
-    server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1', overrideGlobalObjects: false }, (info) =>
-      resolve(info.port),
-    )
-  })
-  rpcUrl = `http://127.0.0.1:${port}/rpc`
-})
-
-afterAll(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()))
-})
+const loopbackFetch = createLoopbackFetch(createTestApiApp())
 
 beforeEach(async () => {
   await clearAllTables(db)
@@ -61,7 +37,7 @@ afterEach(async () => {
 })
 
 function assemblyClient(inbound: Request, clientAddress?: string) {
-  return createKobatoServerClient({ url: rpcUrl, request: inbound, clientAddress })
+  return createKobatoServerClient({ url: rpcUrl, request: inbound, clientAddress, fetch: loopbackFetch })
 }
 
 function inboundRequest(headers: Record<string, string> = {}): Request {
@@ -134,6 +110,8 @@ describe('createKobatoServerClient over a real loopback perimeter', () => {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       rateLimit: { ...TEST_BLOG_SETTINGS_BUNDLE.rateLimit!, resource: { windowSeconds: 60, maxAttempts: 1 } },
     })
+
+    await seedAdminSession()
 
     const first = assemblyClient(inboundRequest(), '203.0.113.7')
     const firstArchives = await first.client.public.content.archives({})

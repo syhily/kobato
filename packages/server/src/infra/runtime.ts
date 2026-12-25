@@ -1,3 +1,4 @@
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { AssetsSettings, BlogSettingsBundle, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 import type { MailTransport } from '@kobato/server/infra/email/types'
@@ -47,6 +48,9 @@ export interface AppRuntime {
   readonly integrations: AppRuntimeIntegrations
 }
 
+export type SectionChangeHandler = () => void | Promise<void>
+export type SectionChangeTable = Readonly<Partial<Record<SettingsSection, SectionChangeHandler>>>
+
 export interface AppRuntimeIntegrations {
   backup: {
     snapshotAnalyticsTo: (stagingPath: string) => Promise<boolean>
@@ -58,6 +62,7 @@ export interface AppRuntimeIntegrations {
     postSwitchBackfill: (db: Database) => Promise<unknown>
   }
   jobFailureNotice: (notice: { taskKey: string; error: string | null }) => void
+  sectionChanges?: SectionChangeTable
 }
 
 export interface AppRuntimeOptions {
@@ -138,6 +143,7 @@ export function createAppRuntime(options: AppRuntimeOptions): AppRuntime {
         postSwitchBackfill: () => Promise.resolve(),
       },
       jobFailureNotice: options.integrations?.jobFailureNotice ?? (() => undefined),
+      sectionChanges: options.integrations?.sectionChanges,
     },
   }
   return runtime

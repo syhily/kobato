@@ -1,9 +1,29 @@
+import type { KobatoFetch } from '@kobato/api/client/create-client'
+
 import { createKobatoClient } from '@kobato/api/client/create-client'
 import { useInsertionEffect } from 'react'
 
+export interface BrowserClientOptions {
+  url?: string | (() => string)
+  fetch?: KobatoFetch
+  getCsrfToken?: () => string | null
+}
+
+export function createBrowserClient(options: BrowserClientOptions = {}) {
+  const readToken = options.getCsrfToken ?? getCsrfToken
+  return createKobatoClient({
+    url: options.url ?? (() => `${globalThis.location?.origin ?? 'http://localhost'}/rpc`),
+    fetch: options.fetch,
+    getHeaders: () => {
+      const token = readToken()
+      return token ? { 'X-CSRF-Token': token } : {}
+    },
+  })
+}
+
 const csrfStore: { token: string | null } = { token: null }
 
-export function setCsrfToken(token: string) {
+export function setCsrfToken(token: string): void {
   csrfStore.token = token
 }
 
@@ -19,13 +39,4 @@ export function useCsrfTokenSync(token: string | undefined): void {
   }, [token])
 }
 
-export const orpc = createKobatoClient({
-  url: () => `${globalThis.location?.origin ?? 'http://localhost'}/rpc`,
-  getHeaders: () => {
-    const headers: Record<string, string> = {}
-    if (csrfStore.token) {
-      headers['X-CSRF-Token'] = csrfStore.token
-    }
-    return headers
-  },
-})
+export const orpc = createBrowserClient()

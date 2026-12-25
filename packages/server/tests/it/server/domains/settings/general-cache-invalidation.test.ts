@@ -308,17 +308,18 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('routes a bucket-clear failure into the save warning channel', async () => {
     const failure = new Error('cache db unavailable')
-    const spy = vi
-      .spyOn(await import('@kobato/server/infra/cache/registry'), 'clearLocalizedOutputs')
-      .mockImplementationOnce(() => {
-        throw failure
-      })
-
+    let calls = 0
     const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null, {
       currentBundle: getBlogSettingsBundleSync(),
+      changeEffects: {
+        general: () => {
+          calls += 1
+          throw failure
+        },
+      },
     })
 
-    expect(spy).toHaveBeenCalledOnce()
+    expect(calls).toBe(1)
     expect(result.warnings).toHaveLength(1)
     expect(result.warnings[0]).toMatchObject({ messageKey: 'admin.settings.warnings.sectionChangeFailed' })
   })

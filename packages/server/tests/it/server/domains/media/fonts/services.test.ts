@@ -7,7 +7,6 @@ import { font } from '@kobato/db/sqlite/schema/font'
 import { deleteFont, setFontSlot } from '@kobato/server/domains/media/fonts/mutate'
 import { uploadFont } from '@kobato/server/domains/media/fonts/upload'
 import { fontSplit, FontSplitRejectedError } from '@kobato/server/domains/media/fonts/vendor/napi-split'
-import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
@@ -30,7 +29,6 @@ const db = getTestDb()
 
 beforeEach(async () => {
   setStorageBackend('local', mem.backend)
-  clearSectionChangeHandlers()
   await clearAllTables(db)
 })
 

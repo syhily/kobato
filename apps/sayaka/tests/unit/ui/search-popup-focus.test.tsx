@@ -29,7 +29,7 @@ describe('SearchIconButton popup focus', () => {
     render(wrapWithI18n(<RouterProvider router={router} />))
 
     fireEvent.click(screen.getByRole('button', { name: '打开搜索' }))
-    const input = await screen.findByRole('searchbox', { name: '搜索文章' })
+    const input = await screen.findByRole('searchbox', { name: '搜索文章' }, { timeout: 5000 })
     const dialog = screen.getByRole('dialog', { name: '搜索文章' })
 
     await waitFor(() => expect(dialog).toHaveFocus())

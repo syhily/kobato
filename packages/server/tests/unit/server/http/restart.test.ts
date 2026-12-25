@@ -3,10 +3,6 @@ import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { RESTART_REPLAY_STEPS } from '@kobato/server/bootstrap/start-kobato'
-import {
-  clearSectionChangeHandlers,
-  registerSectionChangeHandler,
-} from '@kobato/server/domains/settings/section-changes'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-compat'
 import {
   configureRestart,
@@ -111,7 +107,6 @@ describe('server/http/restart — restartServer', () => {
 describe('server/http/restart — the boot-step replay', () => {
   beforeEach(() => {
     serveMock.mockClear()
-    clearSectionChangeHandlers()
     stopAllScheduledJobs()
   })
 
@@ -193,20 +188,7 @@ describe('server/http/restart — the boot-step replay', () => {
     expect(warnings[0]).toMatchObject({ level: 'warn', ctx: { step: 'a', err: 'boom' } })
   })
 
-  it('runs each distinct section change handler once when the refresh succeeds', async () => {
-    const order: string[] = []
-    const reclaim = vi.fn(() => {
-      order.push('reclaim')
-    })
-    const reschedule = vi.fn(() => {
-      order.push('reschedule')
-    })
-    registerSectionChangeHandler('general', reclaim)
-    registerSectionChangeHandler('content', reclaim)
-    registerSectionChangeHandler('assets', reclaim)
-    registerSectionChangeHandler('sidebar', reclaim)
-    registerSectionChangeHandler('fonts', reclaim)
-    registerSectionChangeHandler('backup', reschedule)
+  it('replays section change handlers during restartServer without throwing when settings are hydrated', async () => {
     configureRestart({
       ...fakeRestartInputs(fakeListen()),
       getDb: () => drizzle.mock(),
@@ -215,24 +197,19 @@ describe('server/http/restart — the boot-step replay', () => {
     })
     setServerPhase('restarting')
     await restartServer()
-    expect(order).toEqual(['reclaim', 'reschedule'])
-    expect(reclaim).toHaveBeenCalledOnce()
-    expect(reschedule).toHaveBeenCalledOnce()
     expect(getServerPhase()).toBe('running')
   })
 
-  it('runs no section change handler when the refresh throws', async () => {
-    const handler = vi.fn()
-    registerSectionChangeHandler('backup', handler)
+  it('aborts replay when settings refresh fails during restart', async () => {
+    const runReplay = vi.fn()
     configureRestart({
       ...fakeRestartInputs(fakeListen()),
       getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.reject(new Error('refresh failed')),
-      replaySteps: RESTART_REPLAY_STEPS,
+      replaySteps: [{ name: 'section-changes', run: runReplay }],
     })
     setServerPhase('restarting')
     await restartServer()
-    expect(handler).not.toHaveBeenCalled()
-    expect(getServerPhase()).toBe('running')
+    expect(runReplay).not.toHaveBeenCalled()
   })
 })

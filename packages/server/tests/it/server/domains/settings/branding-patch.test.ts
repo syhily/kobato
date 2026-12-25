@@ -1,6 +1,5 @@
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/service'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -41,7 +40,6 @@ const SAMPLE_REF = {
 }
 
 beforeEach(async () => {
-  clearSectionChangeHandlers()
   await clearAllTables(db)
   resetBlogSettingsForTests()
 

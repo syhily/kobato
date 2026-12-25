@@ -5,7 +5,6 @@ import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { adminSettingsRouter } from '@kobato/server/http/controllers/admin/settings.controller'
 import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
@@ -43,7 +42,6 @@ function withLocale<T extends ReturnType<typeof adminCtx>>(context: T, locale: A
 }
 
 beforeEach(async () => {
-  clearSectionChangeHandlers()
   await clearAllTables(db)
   resetTaskQueues()
   await seedBaselineSettings()

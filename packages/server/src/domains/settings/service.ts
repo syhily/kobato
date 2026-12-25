@@ -250,7 +250,7 @@ export async function updateBlogSettingsSection(
   const bundle = await refreshBlogSettings(db, options?.settingsStore ?? getProcessSettingsStore())
 
   const warnings: ErrorMessageDescriptor[] = []
-  const handler = sectionChangeHandler(section)
+  const handler = options?.changeEffects?.[section] ?? sectionChangeHandler(section)
   if (handler) {
     try {
       await handler()

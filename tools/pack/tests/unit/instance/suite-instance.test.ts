@@ -14,13 +14,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const KEEP_ALIVE = ';setInterval(() => {}, 10_000)'
 
-function readyScript(readyPath: string, body: string): string {
-  const rest = body === '' ? '' : `;${body}`
-  return `require("node:fs").writeFileSync(${JSON.stringify(readyPath)}, "ready")${rest}`
-}
-
 function markerScript(markerPath: string, marker: string): string {
   return `process.on("SIGTERM", () => { require("node:fs").appendFileSync(${JSON.stringify(markerPath)}, ${JSON.stringify(marker)}); process.exit(0) })${KEEP_ALIVE}`
+}
+
+function readyScript(readyPath: string, body: string): string {
+  const ready = `require("node:fs").writeFileSync(${JSON.stringify(readyPath)}, "ready")`
+  if (body === '') {
+    return ready
+  }
+  const withKeepAlive = body.endsWith(KEEP_ALIVE) ? body.slice(0, -KEEP_ALIVE.length) : body
+  return `${withKeepAlive};${ready}${KEEP_ALIVE}`
 }
 
 const IGNORE_TERM_SCRIPT = 'process.on("SIGTERM", () => {})' + KEEP_ALIVE

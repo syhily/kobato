@@ -13,11 +13,7 @@ import {
   type ObservabilitySettingsSlice,
   observabilityConnectionFingerprint,
 } from '@kobato/server/domains/observability/config'
-import {
-  resetObservabilityRuntime,
-  syncObservabilityRuntime,
-} from '@kobato/server/domains/observability/runtime-manager'
-import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
+import { resetObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
 import {
   hydrateBlogSettings,
   buildInstallSectionRows,
@@ -180,7 +176,6 @@ beforeEach(async () => {
   runtimeMock.stopTraceRuntime.mockReset()
   runtimeMock.startTraceRuntime.mockResolvedValue({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })
   runtimeMock.stopTraceRuntime.mockResolvedValue(undefined)
-  registerSectionChangeHandler('observability', () => syncObservabilityRuntime(getBlogSettingsBundleSync()))
 
   await db.insert(userTable).values({
     id: 1,

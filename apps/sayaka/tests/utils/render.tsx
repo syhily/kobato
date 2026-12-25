@@ -13,13 +13,32 @@ import { Buffer } from 'node:buffer'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { prerenderToNodeStream } from 'react-dom/static'
 import { createMemoryRouter, Outlet, type RouteObject, RouterProvider } from 'react-router'
+import { beforeEach } from 'vitest'
 
 const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
-export const testQueryClient = new QueryClient({
-  defaultOptions: {
-    queries: { retry: false, gcTime: 0 },
-    mutations: { retry: false },
+export function createTestQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: 0 },
+      mutations: { retry: false },
+    },
+  })
+}
+
+let currentClient = createTestQueryClient()
+
+beforeEach(() => {
+  currentClient = createTestQueryClient()
+})
+
+export const testQueryClient: QueryClient = new Proxy(createTestQueryClient(), {
+  get(_target, prop): unknown {
+    const value: unknown = Reflect.get(currentClient, prop, currentClient)
+    if (typeof value === 'function') {
+      return (...args: unknown[]): unknown => Reflect.apply(value, currentClient, args)
+    }
+    return value
   },
 })
 

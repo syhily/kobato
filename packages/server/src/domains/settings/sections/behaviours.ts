@@ -3,6 +3,7 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Setting } from '@kobato/db/sqlite/types'
+import type { SectionChangeHandler } from '@kobato/server/infra/runtime'
 
 import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
 import {
@@ -28,6 +29,7 @@ export interface SectionUpdateOptions {
   currentBundle?: BlogSettingsBundle | null
   allowStorageConfigOverride?: boolean
   isStorageMigrationActive?: () => Promise<boolean>
+  changeEffects?: Readonly<Partial<Record<SettingsSection, SectionChangeHandler>>>
 }
 
 type SectionSlice<Section extends SettingsSection> = NonNullable<

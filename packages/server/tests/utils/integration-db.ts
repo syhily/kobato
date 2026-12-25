@@ -1,13 +1,9 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
-import { MIGRATIONS_TABLE, migrateDatabase } from '@kobato/db/sqlite/migrate'
-import { bootDatabase, getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
-import { wipeCache } from '@kobato/server/infra/cache/file-store'
-import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
-import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
-import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
-import { sql } from 'drizzle-orm'
+import { migrateDatabase } from '@kobato/db/sqlite/migrate'
+import { adoptDatabaseHandle, getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
+import { flushPendingCacheWrites, wipeCacheForRestore } from '@kobato/server/infra/cache/registry'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -15,21 +11,43 @@ import { afterAll } from 'vitest'
 
 const openHandles: DatabaseHandle[] = []
 const tempDirs: string[] = []
+let emptyTemplate: Uint8Array | null = null
+
+let isolatedHandle = createMigratedMemoryHandle()
+adoptDatabaseHandle(isolatedHandle)
+
+function createMigratedMemoryHandle(): DatabaseHandle {
+  const handle = openDatabase(':memory:')
+  migrateDatabase(handle.db)
+  return handle
+}
+
+function ensureIsolatedHandleOpen(): DatabaseHandle {
+  if (isolatedHandle.closed) {
+    isolatedHandle = createMigratedMemoryHandle()
+    emptyTemplate = new Uint8Array(isolatedHandle.client.serialize())
+    adoptDatabaseHandle(isolatedHandle)
+  } else if (getDatabaseHandle() !== isolatedHandle) {
+    adoptDatabaseHandle(isolatedHandle)
+  }
+  return isolatedHandle
+}
 
 export function ensureTestDatabase(): Promise<void> {
-  return bootDatabase()
+  ensureIsolatedHandleOpen()
+  return Promise.resolve()
 }
 
 export function getTestDb(): Database {
-  return getDatabaseHandle().db
+  return ensureIsolatedHandleOpen().db
 }
 
 export function getTestDatabaseHandle(): DatabaseHandle {
-  return getDatabaseHandle()
+  return ensureIsolatedHandleOpen()
 }
 
 export function createTestDatabaseFile(): DatabaseHandle {
-  const dir = mkdtempSync(join(tmpdir(), 'kobato-it-'))
+  const dir = mkdtempSync(join(tmpdir(), 'kobato-it-extra-'))
   tempDirs.push(dir)
   const handle = openDatabase(join(dir, 'test.db'))
   migrateDatabase(handle.db)
@@ -52,29 +70,13 @@ afterAll(() => {
   closeAllTestDatabases()
 })
 
-export async function clearAllTables(db: Database): Promise<void> {
-  const sdb = db
-  const rows = sdb.all<{ name: string }>(sql`
-    SELECT name
-    FROM sqlite_master
-    WHERE type = 'table'
-      AND name NOT LIKE 'sqlite_%'
-      AND name != ${MIGRATIONS_TABLE}
-    ORDER BY name
-  `)
-  sdb.run(sql`PRAGMA foreign_keys = OFF`)
-  try {
-    for (const { name } of rows) {
-      sdb.run(sql.raw(`DELETE FROM "${name}"`))
-    }
-    sdb.run(sql`DELETE FROM sqlite_sequence`)
-  } finally {
-    sdb.run(sql`PRAGMA foreign_keys = ON`)
+export async function clearAllTables(_db: Database): Promise<void> {
+  const handle = ensureIsolatedHandleOpen()
+  if (emptyTemplate === null) {
+    emptyTemplate = new Uint8Array(handle.client.serialize())
   }
-  await wipeCache()
-  wipeMemoryCache()
-  resetCacheCounterMemo()
-  resetRpcCacheStore()
+  handle.client.deserialize(new Uint8Array(emptyTemplate))
+  handle.client.exec('PRAGMA foreign_keys = ON;')
+  await flushPendingCacheWrites()
+  await wipeCacheForRestore()
 }
-
-await ensureTestDatabase()

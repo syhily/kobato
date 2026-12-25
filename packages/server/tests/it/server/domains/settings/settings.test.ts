@@ -4,7 +4,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { hydrateBlogSettings, updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { DomainError } from '@kobato/server/infra/http/errors'
@@ -214,7 +213,6 @@ function readBucket(scope: string, bucket: string): Record<string, unknown> {
 }
 
 beforeEach(async () => {
-  clearSectionChangeHandlers()
   await clearAllTables(db)
   resetBlogSettingsForTests()
 })

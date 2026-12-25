@@ -11,29 +11,26 @@ import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
 import { assembleRuntime, notifyCacheWipeFailed } from '@kobato/server/bootstrap/runtime-assembly'
 import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/restore'
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
-import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
-import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
 import { runAssetUrlBackfillOnceAtBoot } from '@kobato/server/domains/publishing/asset-url-backfill'
-import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
-import { clearLocalizedOutputs, wipeCacheForRestore } from '@kobato/server/infra/cache/registry'
+import { wipeCacheForRestore } from '@kobato/server/infra/cache/registry'
 import { isVitest } from '@kobato/server/infra/config'
 import { sweepOrphanedJobRuns } from '@kobato/server/infra/db/job-run-recorder'
-import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
+import { resolveAnalyticsPath, resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
-import '@kobato/server/domains/analytics/batcher'
-import '@kobato/server/domains/analytics/service'
-import '@kobato/server/domains/audit/batcher'
-import { requireProductionRuntime } from '@kobato/server/infra/runtime'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { resolveRuntimePaths } from '@kobato/server/infra/runtime-paths'
 import {
   disposeAllTaskQueues,
   drainAllTaskQueues,
   initTaskQueues,
   replayTaskQueueDeadLetters,
 } from '@kobato/server/infra/task-queue-registry'
+import '@kobato/server/domains/analytics/batcher'
+import '@kobato/server/domains/analytics/service'
+import '@kobato/server/domains/audit/batcher'
+import path from 'node:path'
 
 const MIGRATIONS_RAN = 'migrationsRan'
 
@@ -84,8 +81,18 @@ async function initDatabase(): Promise<void> {
     getDb,
     snapshotAnalyticsTo,
     databaseLifecycle,
+    paths: runtimePathsForDatabase(),
   })
   sweepOrphanedJobRuns(handle.db)
+}
+
+function runtimePathsForDatabase() {
+  const database = resolveDatabasePath()
+  return resolveRuntimePaths({
+    dataDir: path.dirname(database),
+    database,
+    analyticsDatabase: resolveAnalyticsPath(),
+  })
 }
 
 let bootPromise: Promise<void> | null = null
@@ -110,25 +117,6 @@ async function runBoot(): Promise<void> {
       void replayTaskQueueDeadLetters()
       await sweepStaleRestoreDirs()
     }
-
-    const reclaimLocalizedOutputs = () => clearLocalizedOutputs()
-    registerSectionChangeHandler('general', reclaimLocalizedOutputs)
-    registerSectionChangeHandler('content', reclaimLocalizedOutputs)
-    registerSectionChangeHandler('assets', reclaimLocalizedOutputs)
-    registerSectionChangeHandler('sidebar', reclaimLocalizedOutputs)
-    registerSectionChangeHandler('fonts', reclaimLocalizedOutputs)
-    registerSectionChangeHandler('backup', () => requireProductionRuntime().jobs.reschedule('backup.scheduler'))
-    registerSectionChangeHandler('limits', () => requireProductionRuntime().jobs.reschedule('audit.scheduler'))
-    registerSectionChangeHandler('mail', () => requireProductionRuntime().jobs.reschedule('kv.maintenance'))
-    registerSectionChangeHandler('analytics', () =>
-      requireProductionRuntime().jobs.reschedule('analytics.geoip-scheduler'),
-    )
-    registerSectionChangeHandler('observability', () =>
-      Promise.all([
-        syncObservabilityRuntime(getBlogSettingsBundleSync()),
-        syncObservabilityRetention(getBlogSettingsBundleSync()),
-      ]).then(() => undefined),
-    )
 
     if (!readDevHostFlag(MIGRATIONS_RAN)) {
       await migrateContentDatabase(getDb())
@@ -162,6 +150,7 @@ export async function reopenDatabase(): Promise<DatabaseHandle> {
     getDb,
     snapshotAnalyticsTo,
     databaseLifecycle,
+    paths: runtimePathsForDatabase(),
   })
   await initAnalyticsDatabase(handle.db)
   return handle
@@ -174,6 +163,17 @@ async function reopenDatabaseAndGetDb(): Promise<Database> {
 
 export function getDb(): Database {
   return engine.get().db
+}
+
+export function adoptDatabaseHandle(handle: DatabaseHandle): void {
+  engine.adopt(handle)
+  assembleRuntime({
+    handle,
+    getDb,
+    snapshotAnalyticsTo,
+    databaseLifecycle,
+    paths: runtimePathsForDatabase(),
+  })
 }
 
 export function getDatabaseHandle(): DatabaseHandle {
