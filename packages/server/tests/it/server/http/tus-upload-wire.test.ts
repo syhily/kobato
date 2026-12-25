@@ -123,7 +123,7 @@ function requestWithContentLength(
   })
 }
 
-function patchChunked(
+async function patchChunked(
   path: string,
   headers: Record<string, string>,
   chunks: Buffer[],
@@ -140,22 +140,38 @@ function patchChunked(
         resolve(answer)
       }
     }
+    let currentRes: http.IncomingMessage | null = null
     req.on('response', (res) => {
+      currentRes = res
       res.on('data', (chunk: Buffer) => responseChunks.push(chunk))
       res.on('end', () => finish(wireAnswerOf(res, responseChunks)))
       res.on('close', () => finish(wireAnswerOf(res, responseChunks)))
+      res.on('error', () => finish(wireAnswerOf(res, responseChunks)))
     })
     req.on('error', () => {
-      finish({ status: 0, body: '', headers: {} })
       pending.resolve?.()
+      if (currentRes !== null) {
+        finish(wireAnswerOf(currentRes, responseChunks))
+      } else {
+        setTimeout(() => finish({ status: 0, body: '', headers: {} }), 150)
+      }
     })
     void (async () => {
       for (const chunk of chunks) {
-        await new Promise<void>((resolveCurrentWrite) => {
-          pending.resolve = resolveCurrentWrite
-          req.write(chunk, () => resolveCurrentWrite())
-        })
-        pending.resolve = null
+        for (let offset = 0; offset < chunk.length; offset += 64 * 1024) {
+          if (finished || req.destroyed) {
+            break
+          }
+          const slice = chunk.subarray(offset, offset + 64 * 1024)
+          await new Promise<void>((resolveCurrentWrite) => {
+            pending.resolve = resolveCurrentWrite
+            req.write(slice, () => resolveCurrentWrite())
+          })
+          pending.resolve = null
+        }
+        if (finished || req.destroyed) {
+          return
+        }
       }
       if (afterLast !== undefined && (await afterLast()) === 'destroy') {
         req.destroy()

@@ -11,13 +11,13 @@ import {
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, sep } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 let tempRoot: string
 
 const repoRelative = (full: string): string => relative(REPO_ROOT, full).replaceAll(sep, '/')
 
-beforeAll(() => {
+beforeEach(() => {
   tempRoot = mkdtempSync(join(tmpdir(), 'repo-files-'))
   const write = (rel: string, content: string): void => {
     const full = join(tempRoot, rel)

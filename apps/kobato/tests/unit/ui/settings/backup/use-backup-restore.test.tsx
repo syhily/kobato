@@ -82,7 +82,8 @@ async function parkedHook() {
   return { hook, seam }
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  await primeTusFakes()
   toast.dismiss()
   vi.clearAllMocks()
   decryptAnswer = () => ({ accepted: true })

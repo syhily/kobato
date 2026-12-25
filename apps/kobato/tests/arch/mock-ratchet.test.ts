@@ -241,10 +241,11 @@ describe('test isolation — internal mock ratchet (may only decrease, never inc
     expect(offenders).toEqual([])
   })
 
-  it('vi.mock("react-router") and vi.mock("sonner") never appear outside the pinned baseline files', () => {
+  it('vi.mock("react-router") and vi.mock("sonner") never appear in tests or global setup files', () => {
     const rrOffenders: string[] = []
     const sonnerOffenders: string[] = []
-    for (const file of listTestFiles()) {
+    const extraSetupFiles = walkFiles('tools/test/src/setup', { extensions: ['.ts'], missing: 'skip' })
+    for (const file of [...listTestFiles(), ...extraSetupFiles]) {
       if (file === 'apps/kobato/tests/arch/mock-ratchet.test.ts') {
         continue
       }

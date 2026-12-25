@@ -39,9 +39,15 @@ beforeAll(async () => {
   })
 })
 
-beforeEach(() => {
+beforeEach(async () => {
   disableDevHostState()
   enableDevHostState()
+  // Every test controls admin presence explicitly: reset the user table so prior tests cannot leave an admin row
+  // that flips getInstallState() to 'installed' and suppresses setup-token minting.
+  await getTestDb().delete(userTable)
+  if ((await liveSetupToken(getTestDb())) !== null) {
+    await deleteOneTimeToken(getTestDb(), TOKEN_KEY)
+  }
 })
 
 afterAll(async () => {

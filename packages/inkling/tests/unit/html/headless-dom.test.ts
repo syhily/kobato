@@ -38,10 +38,12 @@ describe('resolveHeadlessDom', () => {
     'rejects with the named error when the jsdom load fails: %s',
     async (cause) => {
       vi.stubGlobal('window', undefined)
+      vi.resetModules()
+      const fresh = await import('@kobato/document/html/headless-dom')
 
-      const rejected: unknown = await resolveHeadlessDom(undefined, () => Promise.reject(cause)).catch(
-        (error: unknown) => error,
-      )
+      const rejected: unknown = await fresh
+        .resolveHeadlessDom(undefined, () => Promise.reject(cause))
+        .catch((error: unknown) => error)
 
       expect(rejected).toBeInstanceOf(Error)
       expect(testFixture<Error>(rejected).message).toBe(HEADLESS_DOM_MISSING_MESSAGE)

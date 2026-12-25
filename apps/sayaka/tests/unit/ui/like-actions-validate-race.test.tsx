@@ -42,23 +42,21 @@ const PERMALINK = '/posts/hello'
 const TOKENS_KEY = 'like-tokens'
 
 const store = new Map<string, string>()
-vi.stubGlobal(
-  'localStorage',
-  testFixture<Storage>({
-    getItem(key: string) {
-      return store.get(key) ?? null
-    },
-    setItem(key: string, value: string) {
-      store.set(key, value)
-    },
-    removeItem(key: string) {
-      store.delete(key)
-    },
-    clear() {
-      store.clear()
-    },
-  }),
-)
+const fakeLocalStorage = testFixture<Storage>({
+  getItem(key: string) {
+    return store.get(key) ?? null
+  },
+  setItem(key: string, value: string) {
+    store.set(key, value)
+  },
+  removeItem(key: string) {
+    store.delete(key)
+  },
+  clear() {
+    store.clear()
+  },
+})
+vi.stubGlobal('localStorage', fakeLocalStorage)
 
 function readStoredTokens(): Record<string, string> {
   return testFixture<Record<string, string>>(JSON.parse(localStorage.getItem(TOKENS_KEY) ?? '{}'))
@@ -83,6 +81,8 @@ beforeEach(() => {
   api.increase.mockReset()
   api.decrease.mockReset()
   store.clear()
+  vi.stubGlobal('localStorage', fakeLocalStorage)
+  window.localStorage.clear()
 })
 
 describe('LikeButton validate sequencing', () => {

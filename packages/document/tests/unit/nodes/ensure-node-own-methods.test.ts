@@ -2,50 +2,55 @@ import { ensureLexicalNodeOwnMethods } from '@kobato/document/nodes/base/ensure-
 import { describe, expect, it } from 'vitest'
 
 describe('ensureLexicalNodeOwnMethods', () => {
-  class GeneratedBase {
-    static getType() {
-      return 'generated'
+  function makeHierarchy() {
+    class GeneratedBase {
+      static getType() {
+        return 'generated'
+      }
+      static clone(_node: InstanceType<typeof GeneratedBase>) {
+        return new GeneratedBase()
+      }
+      static importJSON() {
+        return new GeneratedBase()
+      }
+      exportJSON() {
+        return { type: 'generated', version: 1 }
+      }
     }
-    static clone(_node: GeneratedBase) {
-      return new GeneratedBase()
+    class BaseNode extends GeneratedBase {
+      static importDOM() {
+        return {}
+      }
     }
-    static importJSON() {
-      return new GeneratedBase()
+    class OuterNode extends BaseNode {
+      decorate() {
+        return null
+      }
     }
-    exportJSON() {
-      return { type: 'generated', version: 1 }
-    }
-  }
-
-  class BaseNode extends GeneratedBase {
-    static importDOM() {
-      return {}
-    }
-  }
-
-  class OuterNode extends BaseNode {
-    decorate() {
-      return null
-    }
+    return { GeneratedBase, OuterNode }
   }
 
   it('static methods should be own properties on the class that defines them', () => {
+    const { GeneratedBase } = makeHierarchy()
     expect(Object.hasOwn(GeneratedBase, 'getType')).toBe(true)
     expect(Object.hasOwn(GeneratedBase, 'clone')).toBe(true)
     expect(Object.hasOwn(GeneratedBase, 'importJSON')).toBe(true)
   })
 
   it('inherited static methods should NOT be own properties on subclass', () => {
+    const { OuterNode } = makeHierarchy()
     expect(Object.hasOwn(OuterNode, 'getType')).toBe(false)
     expect(Object.hasOwn(OuterNode, 'clone')).toBe(false)
     expect(Object.hasOwn(OuterNode, 'importJSON')).toBe(false)
   })
 
   it('inherited instance methods should NOT be own properties on subclass prototype', () => {
+    const { OuterNode } = makeHierarchy()
     expect(Object.hasOwn(OuterNode.prototype, 'exportJSON')).toBe(false)
   })
 
   it('should copy inherited static methods as own properties', () => {
+    const { OuterNode } = makeHierarchy()
     ensureLexicalNodeOwnMethods(OuterNode)
 
     expect(Object.hasOwn(OuterNode, 'getType')).toBe(true)
@@ -56,6 +61,7 @@ describe('ensureLexicalNodeOwnMethods', () => {
   })
 
   it('should copy inherited exportJSON as own property on prototype', () => {
+    const { OuterNode } = makeHierarchy()
     ensureLexicalNodeOwnMethods(OuterNode)
 
     expect(Object.hasOwn(OuterNode.prototype, 'exportJSON')).toBe(true)
@@ -65,6 +71,7 @@ describe('ensureLexicalNodeOwnMethods', () => {
   })
 
   it('should preserve overridden methods', () => {
+    const { GeneratedBase } = makeHierarchy()
     class ChildWithOverride extends GeneratedBase {
       static getType() {
         return 'child-override'
@@ -91,6 +98,7 @@ describe('ensureLexicalNodeOwnMethods', () => {
   })
 
   it('should make methods writable and configurable', () => {
+    const { OuterNode } = makeHierarchy()
     ensureLexicalNodeOwnMethods(OuterNode)
 
     const desc = Object.getOwnPropertyDescriptor(OuterNode, 'getType')
@@ -103,6 +111,7 @@ describe('ensureLexicalNodeOwnMethods', () => {
   })
 
   it('should be idempotent (safe to call multiple times)', () => {
+    const { OuterNode } = makeHierarchy()
     ensureLexicalNodeOwnMethods(OuterNode)
     ensureLexicalNodeOwnMethods(OuterNode)
 

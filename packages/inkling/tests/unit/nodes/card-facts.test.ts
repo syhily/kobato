@@ -52,7 +52,9 @@ describe('resolveAllCardFacts', () => {
       CARD_DECLARATIONS.map((declaration) => declaration.nodeType),
     )
     expect(facts.slice(0, CARD_DECLARATIONS.length).every((entry) => entry.source === 'builtin')).toBe(true)
-    expect(facts.at(-1)).toMatchObject({ source: 'host', nodeType: 'factsProbe' })
+    const hostFacts = facts.slice(CARD_DECLARATIONS.length)
+    expect(hostFacts.every((entry) => entry.source === 'host')).toBe(true)
+    expect(hostFacts.some((entry) => entry.source === 'host' && entry.nodeType === 'factsProbe')).toBe(true)
   })
 })
 

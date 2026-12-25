@@ -405,142 +405,162 @@ describe('tus wire — request body limit', () => {
 
 describe('tus wire — turn wait', () => {
   it('answers 503 busy after the 30 second wait ran out', async () => {
-    const { app, csrf } = appFor(adminSession())
-    const record = await seedUpload('1', 4096)
-    const holder = await holdStagedUploadTurn(record.id)
-    clearCapturedLogs()
+    vi.useFakeTimers()
+    try {
+      const { app, csrf } = appFor(adminSession())
+      const record = await seedUpload('1', 4096)
+      const holder = await holdStagedUploadTurn(record.id)
+      clearCapturedLogs()
 
-    const busy = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
-      headers: tusHeaders({
-        'Content-Type': 'application/offset+octet-stream',
-        'Upload-Offset': '0',
-        'X-CSRF-Token': csrf,
-      }),
-      body: streamOf([bytes(4)]),
-    })
-    for (let guard = 0; guard < 200 && vi.getTimerCount() < 2; guard += 1) {
-      await vi.advanceTimersByTimeAsync(0)
+      const busy = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
+        headers: tusHeaders({
+          'Content-Type': 'application/offset+octet-stream',
+          'Upload-Offset': '0',
+          'X-CSRF-Token': csrf,
+        }),
+        body: streamOf([bytes(4)]),
+      })
+      for (let guard = 0; guard < 200 && vi.getTimerCount() < 2; guard += 1) {
+        await vi.advanceTimersByTimeAsync(0)
+      }
+      expect(vi.getTimerCount()).toBeGreaterThanOrEqual(2)
+      const settledBeforeTheWait = await Promise.race([
+        busy.then(
+          () => true as const,
+          () => true as const,
+        ),
+        Promise.resolve().then(() => false as const),
+      ])
+      expect(settledBeforeTheWait).toBe(false)
+      await vi.advanceTimersByTimeAsync(UPLOAD_TURN_WAIT_MS)
+
+      const res = await busy
+      expect(res.status).toBe(503)
+      expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'uploads.error.busy' })
+
+      holder.release()
+      await holder.settled
+    } finally {
+      vi.useRealTimers()
     }
-    expect(vi.getTimerCount()).toBeGreaterThanOrEqual(2)
-    const settledBeforeTheWait = await Promise.race([
-      busy.then(
-        () => true as const,
-        () => true as const,
-      ),
-      Promise.resolve().then(() => false as const),
-    ])
-    expect(settledBeforeTheWait).toBe(false)
-    await vi.advanceTimersByTimeAsync(UPLOAD_TURN_WAIT_MS)
-
-    const res = await busy
-    expect(res.status).toBe(503)
-    expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'uploads.error.busy' })
-
-    holder.release()
-    await holder.settled
   })
 
   it('lets a waiter whose request aborted leave the queue and serves the next caller', async () => {
-    const { app, csrf } = appFor(adminSession())
-    const record = await seedUpload('1', 4096)
-    const holder = await holdStagedUploadTurn(record.id)
-    const controller = new AbortController()
+    vi.useFakeTimers()
+    try {
+      const { app, csrf } = appFor(adminSession())
+      const record = await seedUpload('1', 4096)
+      const holder = await holdStagedUploadTurn(record.id)
+      const controller = new AbortController()
 
-    const aborted = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
-      headers: tusHeaders({
-        'Content-Type': 'application/offset+octet-stream',
-        'Upload-Offset': '0',
-        'X-CSRF-Token': csrf,
-      }),
-      body: streamOf([bytes(4)]),
-      signal: controller.signal,
-    })
-    for (let guard = 0; guard < 200 && vi.getTimerCount() < 2; guard += 1) {
-      await vi.advanceTimersByTimeAsync(0)
+      const aborted = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
+        headers: tusHeaders({
+          'Content-Type': 'application/offset+octet-stream',
+          'Upload-Offset': '0',
+          'X-CSRF-Token': csrf,
+        }),
+        body: streamOf([bytes(4)]),
+        signal: controller.signal,
+      })
+      for (let guard = 0; guard < 200 && vi.getTimerCount() < 2; guard += 1) {
+        await vi.advanceTimersByTimeAsync(0)
+      }
+      controller.abort(new Error('client went away'))
+
+      const res = await aborted
+      expect(res.status).toBe(503)
+      expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
+
+      holder.release()
+      await holder.settled
+
+      const follower = await tusFetch(app, 'HEAD', `/rpc/tus/admin/${record.id}`, {
+        headers: tusHeaders({ 'X-CSRF-Token': csrf }),
+      })
+      expect(follower.status).toBe(200)
+    } finally {
+      vi.useRealTimers()
     }
-    controller.abort(new Error('client went away'))
-
-    const res = await aborted
-    expect(res.status).toBe(503)
-    expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
-
-    holder.release()
-    await holder.settled
-
-    const follower = await tusFetch(app, 'HEAD', `/rpc/tus/admin/${record.id}`, {
-      headers: tusHeaders({ 'X-CSRF-Token': csrf }),
-    })
-    expect(follower.status).toBe(200)
   })
 })
 
 describe('tus wire — client disconnect', () => {
   it('keeps the acknowledged bytes, answers 503 and logs the disconnect at debug only', async () => {
-    const { app, csrf } = appFor(adminSession())
-    const record = await seedUpload('1', 4096)
-    const { stream } = gatedStream(bytes(1024))
-    const controller = new AbortController()
-    clearCapturedLogs()
+    vi.useFakeTimers()
+    try {
+      const { app, csrf } = appFor(adminSession())
+      const record = await seedUpload('1', 4096)
+      const { stream } = gatedStream(bytes(1024))
+      const controller = new AbortController()
+      clearCapturedLogs()
 
-    const patch = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
-      headers: tusHeaders({
-        'Content-Type': 'application/offset+octet-stream',
-        'Upload-Offset': '0',
-        'X-CSRF-Token': csrf,
-      }),
-      body: stream,
-      signal: controller.signal,
-    })
-    for (let guard = 0; guard < 500 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
-      await vi.advanceTimersByTimeAsync(1)
+      const patch = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
+        headers: tusHeaders({
+          'Content-Type': 'application/offset+octet-stream',
+          'Upload-Offset': '0',
+          'X-CSRF-Token': csrf,
+        }),
+        body: stream,
+        signal: controller.signal,
+      })
+      for (let guard = 0; guard < 500 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
+        await vi.advanceTimersByTimeAsync(1)
+      }
+      controller.abort(new Error('client went away'))
+
+      const res = await patch
+      expect(res.status).toBe(503)
+      expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
+      expect(await stagedDataSize(record.id)).toBe(1024)
+
+      const capture = capturedLogs()
+      expect(
+        capture.some(
+          (entry) => entry.level === 'debug' && entry.msg === 'Staged upload request ended before its body settled',
+        ),
+      ).toBe(true)
+      expect(capture.some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
+    } finally {
+      vi.useRealTimers()
     }
-    controller.abort(new Error('client went away'))
-
-    const res = await patch
-    expect(res.status).toBe(503)
-    expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
-    expect(await stagedDataSize(record.id)).toBe(1024)
-
-    const capture = capturedLogs()
-    expect(
-      capture.some(
-        (entry) => entry.level === 'debug' && entry.msg === 'Staged upload request ended before its body settled',
-      ),
-    ).toBe(true)
-    expect(capture.some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
   })
 })
 
 describe('tus wire — append idle timeout', () => {
   it('answers 503, keeps the bytes and logs the stalled append at debug with the scope and reason', async () => {
-    const { app, csrf } = appFor(adminSession())
-    const record = await seedUpload('1', 4096)
-    const { stream } = gatedStream(bytes(1024))
-    clearCapturedLogs()
+    vi.useFakeTimers()
+    try {
+      const { app, csrf } = appFor(adminSession())
+      const record = await seedUpload('1', 4096)
+      const { stream } = gatedStream(bytes(1024))
+      clearCapturedLogs()
 
-    const patch = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
-      headers: tusHeaders({
-        'Content-Type': 'application/offset+octet-stream',
-        'Upload-Offset': '0',
-        'X-CSRF-Token': csrf,
-      }),
-      body: stream,
-    })
-    for (let guard = 0; guard < 500 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
-      await vi.advanceTimersByTimeAsync(1)
+      const patch = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
+        headers: tusHeaders({
+          'Content-Type': 'application/offset+octet-stream',
+          'Upload-Offset': '0',
+          'X-CSRF-Token': csrf,
+        }),
+        body: stream,
+      })
+      for (let guard = 0; guard < 500 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
+        await vi.advanceTimersByTimeAsync(1)
+      }
+      await vi.advanceTimersByTimeAsync(60_000)
+
+      const res = await patch
+      expect(res.status).toBe(503)
+      expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
+      expect(await stagedDataSize(record.id)).toBe(1024)
+
+      const logged = capturedLogs().find(
+        (entry) => entry.level === 'debug' && entry.msg === 'Staged upload append hit the idle timeout',
+      )
+      expect(logged?.ctx).toMatchObject({ id: record.id, scope: 'admin', reason: 'idle_timeout' })
+      expect(capturedLogs().some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
+    } finally {
+      vi.useRealTimers()
     }
-    await vi.advanceTimersByTimeAsync(60_000)
-
-    const res = await patch
-    expect(res.status).toBe(503)
-    expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
-    expect(await stagedDataSize(record.id)).toBe(1024)
-
-    const logged = capturedLogs().find(
-      (entry) => entry.level === 'debug' && entry.msg === 'Staged upload append hit the idle timeout',
-    )
-    expect(logged?.ctx).toMatchObject({ id: record.id, scope: 'admin', reason: 'idle_timeout' })
-    expect(capturedLogs().some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
   })
 })
 

@@ -35,13 +35,6 @@ vi.mock('@kobato/inkling/components/InklingCollaborationPlugin', async () => {
   }
 })
 
-vi.mock('@kobato/inkling/services/collaboration', async () => {
-  const { noopWebsocketProviderFactory } = await import('@kobato/inkling/context/InklingCollaborationContext')
-  return {
-    createWebsocketProviderFactory: () => noopWebsocketProviderFactory,
-  }
-})
-
 function NestedCollabProbe() {
   const context = useCollaborationContext()
   useEffect(() => {

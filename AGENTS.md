@@ -1,29 +1,28 @@
 # Kobato working rules
 
-## Verification and git
+## Git and verification
 
-- Before committing, run `pnpm run fmt`, `pnpm run lint`, `pnpm run test`, and `pnpm run build`; use path filters for
-  focused feedback, then run the full chain on the completed change.
-- Use semantic English commits with an imperative lowercase subject. Do not commit unless the user asks.
+- Before committing run `pnpm run fmt`, `pnpm run lint`, `pnpm run test`, `pnpm run build` (path filters for focused
+  feedback, full chain when done). Semantic imperative lowercase commits; commit only when asked.
 
-## Placement judgment
+## Placement
 
-- Put wire vocabulary and pure derivations shared by both sides in `api`, front-end-only composition in `sdk`, backend
-  behavior in `server`, persistence in `db`, and app-specific behavior in its owning app. Prefer the owning domain over
-  a new shared layer. Hono adapters live only in `@kobato/sdk/server/*`.
-- Preserve deployed public, feed, image, WordPress-compatibility, and pagination URLs unless the user explicitly asks.
-- Intra-package imports use full package paths (`@kobato/...`) in `packages/*` and `tools/*` (only `./+types/...` is
-  exempt); `apps/kobato` and `apps/sayaka` use `@/`.
+- Wire vocabulary/pure derivations in `api`, UI composition in `sdk`, backend in `server`, persistence in `db`, app
+  behavior in its owning app; prefer owning domain over new shared layers. Hono adapters only in `@kobato/sdk/server/*`.
+- Preserve deployed public, feed, image, WordPress-compat, and pagination URLs unless explicitly asked.
+- Package-internal imports use `@kobato/...` in `packages/*` and `tools/*` (only `./+types/...` exempt); `apps/kobato`
+  and `apps/sayaka` use `@/`.
 
-## Runtime and type judgment
+## Runtime, types, tests
 
-- Never point a browser or live-instance suite at a production instance.
-- Keep SSR-critical markup hydration-safe: a lazy fallback must match the resolved structure. Projected music-player
-  markup and its hydrated paused card are parity-pinned.
-- `no-unsafe-*`, `no-unnecessary-type-assertion`, and `no-explicit-any` are `error`: production uses `narrowWith`/Zod
-  and zero bare `as`; tests use `testFixture` from `@kobato/api/tests/utils/type-fixture`.
+- Never point browser/live suites at production. SSR markup must be hydration-safe (lazy fallback matches resolved
+  structure; music-player card parity-pinned).
+- `no-unsafe-*`, `no-unnecessary-type-assertion`, `no-explicit-any` are `error`: zero bare `as` in production
+  (`narrowWith`/Zod); tests use `testFixture` from `@kobato/api/tests/utils/type-fixture`.
+- Own server state per `AppRuntime` instance, not module singletons. Tests are isolated (`threads`, per-file in-memory
+  DB, order-independent): never mock `@kobato` modules, module spies, `react-router`, or `sonner` — inject ports and
+  assert real state/`toast.getToasts()`/data-router URLs.
 
 ## Styling
 
-shadcn: `@theme` tokens, `cva`+`cn` variants, layout-only `className` (`no-restyle`); domain variants go in app
-components.
+shadcn: `@theme` tokens, `cva`+`cn` variants, layout-only `className` (`no-restyle`); variants in app components.

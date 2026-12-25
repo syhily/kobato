@@ -198,9 +198,12 @@ describe('LocaleSyncProvider — settings workspace host', () => {
 
     act(() => publishLocaleChange('en-US', 'peer-tab', 'rev-2'))
     await waitFor(() => expect(host.flushAllAndWait).toHaveBeenCalledOnce())
-    fireEvent.click(screen.getByRole('button', { name: '关闭' }))
+    const dismissButton = await screen.findByRole('button', { name: '关闭' })
+    fireEvent.click(dismissButton)
 
-    act(() => publishLocaleChange('en-US', 'third-tab', 'rev-2'))
+    await act(async () => {
+      publishLocaleChange('en-US', 'third-tab', 'rev-2')
+    })
     await waitFor(() => expect(host.flushAllAndWait).toHaveBeenCalledTimes(2))
     expect(reload).not.toHaveBeenCalled()
   })
