@@ -1,4 +1,4 @@
-import { isSafeUrl } from '@kobato/api/floor/lexical/sanitize-url'
+import { isSafeUrl } from '@kobato/api/floor/sanitize/url-policy'
 import {
   nonEmptyVerbatimStringSchema,
   nullishVerbatimStringSchema,

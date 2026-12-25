@@ -1,5 +1,5 @@
 import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
-import { isSafeUrl } from '@kobato/api/floor/lexical/sanitize-url'
+import { isSafeUrl } from '@kobato/api/floor/sanitize/url-policy'
 import {
   hasMusicPlayerMeta,
   MUSIC_PLAYER_CARD_CLASSES,

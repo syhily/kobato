@@ -6,11 +6,11 @@ import type {
 } from '@kobato/document/nodes/base/export-dom'
 import type { Config as DOMPurifyConfig } from 'dompurify'
 
+import { escapeHtml } from '@kobato/api/floor/sanitize/escape-html'
+import { isSafeMediaUrl, isSafeUrl } from '@kobato/api/floor/sanitize/url-policy'
 import { toSlug } from '@kobato/api/floor/utils/slug'
 import { cleanDOM } from '@kobato/document/nodes/base/utils/clean-dom'
 import { isLocalContentImage as isLocalContentImageImpl } from '@kobato/document/nodes/base/utils/content-image-url'
-import { escapeHtml } from '@kobato/document/nodes/base/utils/escape-html'
-import { isSafeMediaUrl, isSafeUrl } from '@kobato/document/nodes/base/utils/is-safe-url'
 import { createHeadingIdTracker } from '@kobato/document/utils/heading-id-tracker'
 import { sanitizeHtml, sanitizeHtmlWithConfig } from '@kobato/document/utils/sanitize-html'
 

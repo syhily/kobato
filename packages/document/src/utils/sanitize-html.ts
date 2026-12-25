@@ -1,5 +1,6 @@
 import type { ExportDOMDom } from '@kobato/document/nodes/base/export-dom'
 
+import { SAFE_RICH_TEXT_URI_REGEXP } from '@kobato/api/floor/sanitize/url-policy'
 import DOMPurify, { type WindowLike } from 'dompurify'
 
 interface SanitizeHtmlOptions {
@@ -74,7 +75,7 @@ export function sanitizeHtml(html = '', options: SanitizeHtmlOptions = {}, windo
   const purify = window ? DOMPurify(requireWindowLike(window)) : DOMPurify
 
   return purify.sanitize(result, {
-    ALLOWED_URI_REGEXP: /^(?:https?:|\/|blob:)/,
+    ALLOWED_URI_REGEXP: SAFE_RICH_TEXT_URI_REGEXP,
     ADD_ATTR: ['id'],
     FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
   })

@@ -32,7 +32,14 @@ describe('Utils: sanitize-html', () => {
     expect(sanitizedHtml).toEqual('<a href="blob:https://example.com/123">link</a>')
   })
 
-  it.each(['ftp://example.com', 'javascript:alert(1)', 'mailto:hello@example.com', 'data:text/plain,hello'])(
+  it('allows mailto and tel links', () => {
+    expect(sanitizeHtml('<a href="mailto:hello@example.com">mail</a>')).toBe(
+      '<a href="mailto:hello@example.com">mail</a>',
+    )
+    expect(sanitizeHtml('<a href="tel:+123456">call</a>')).toBe('<a href="tel:+123456">call</a>')
+  })
+
+  it.each(['ftp://example.com', 'javascript:alert(1)', 'data:text/plain,hello'])(
     'disallows non-http protocols: %s',
     (href) => {
       const sanitizedHtml = sanitizeHtml(`<a href="${href}">link</a>`)

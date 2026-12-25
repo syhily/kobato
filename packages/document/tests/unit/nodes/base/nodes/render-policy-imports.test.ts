@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const POLICY_MODULES = new Set(['is-safe-url', 'escape-html', 'clean-dom', 'sanitize-html'])
+const POLICY_MODULES = new Set(['url-policy', 'escape-html', 'clean-dom', 'sanitize-html'])
 
-const ALLOWED_IS_SAFE_URL_IMPORTERS = ['packages/document/src/nodes/base/render-context.ts']
+const ALLOWED_URL_POLICY_IMPORTERS = ['packages/document/src/nodes/base/render-context.ts']
 
 const ALLOWED_CLEAN_DOM_IMPORTERS = ['packages/document/src/nodes/base/render-context.ts']
 
@@ -41,13 +41,13 @@ describe('render policy import guard', () => {
     expect(offenders).toEqual({})
   })
 
-  it('the seam is the only is-safe-url importer', () => {
-    const importers = listSourceFiles(join('packages', 'document', 'src'))
-      .map((name) => `packages/document/src/${name.split(sep).join('/')}`)
-      .filter((file) => policyImportsOf(file).includes('is-safe-url'))
+  it('the seam is the only url-policy importer under nodes', () => {
+    const importers = listSourceFiles(join('packages', 'document', 'src', 'nodes'))
+      .map((name) => `packages/document/src/nodes/${name.split(sep).join('/')}`)
+      .filter((file) => policyImportsOf(file).includes('url-policy'))
       .sort()
 
-    expect(importers).toEqual(ALLOWED_IS_SAFE_URL_IMPORTERS)
+    expect(importers).toEqual(ALLOWED_URL_POLICY_IMPORTERS)
   })
 
   it('the seam is the only clean-dom importer', () => {
