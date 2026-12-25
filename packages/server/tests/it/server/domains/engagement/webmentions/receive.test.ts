@@ -146,8 +146,8 @@ describe('integration / receiveWebmention — notification rules', () => {
 
     const calls = vi.mocked(sendNewWebmention).mock.calls
     expect(calls).toHaveLength(2)
-    expect(calls[0][2]).toEqual({ updated: false })
-    expect(calls[1][2]).toEqual({ updated: true })
+    expect(calls[0][3]).toEqual({ updated: false })
+    expect(calls[1][3]).toEqual({ updated: true })
   })
 
   it('stays silent when a rejected mention is re-sent', async () => {

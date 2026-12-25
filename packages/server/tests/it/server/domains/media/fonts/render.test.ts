@@ -1,5 +1,6 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { font } from '@kobato/db/sqlite/schema/font'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -60,7 +61,7 @@ beforeEach(async () => {
 describe('resolveFontsForRender — cssKey consumption', () => {
   it('builds the local href from the persisted cssKey via the embedded route', async () => {
     await seedFont()
-    const resolved = await resolveFontsForRender(db, settings(['font-1']), false)
+    const resolved = await resolveFontsForRender(db, settings(['font-1']), false, getBlogSettingsBundleSync())
     expect(resolved.global).toEqual([
       {
         family: 'Test Serif',
@@ -71,7 +72,7 @@ describe('resolveFontsForRender — cssKey consumption', () => {
 
   it('builds the same site-owned href for an s3 driver row (the route 302s to the backend)', async () => {
     await seedFont({ storageDriver: 's3' })
-    const resolved = await resolveFontsForRender(db, settings(['font-1']), false)
+    const resolved = await resolveFontsForRender(db, settings(['font-1']), false, getBlogSettingsBundleSync())
     expect(resolved.global).toEqual([
       {
         family: 'Test Serif',
@@ -83,20 +84,20 @@ describe('resolveFontsForRender — cssKey consumption', () => {
   it('degrades to an empty href when the URL base is unconfigured', async () => {
     seedSettings('')
     await seedFont()
-    const resolved = await resolveFontsForRender(db, settings(['font-1']), false)
+    const resolved = await resolveFontsForRender(db, settings(['font-1']), false, getBlogSettingsBundleSync())
     expect(resolved.global).toEqual([{ family: 'Test Serif', href: '' }])
   })
 })
 
 describe('resolveFontsForRender — slot resolution', () => {
   it('returns EMPTY without touching the db when no slot references a font', async () => {
-    const resolved = await resolveFontsForRender(db, settings([]), true)
+    const resolved = await resolveFontsForRender(db, settings([]), true, getBlogSettingsBundleSync())
     expect(resolved).toEqual({ global: [], post: [], code: [] })
     expect(findFontsByIds).not.toHaveBeenCalled()
   })
 
   it('drops stale ids that no longer resolve to a row', async () => {
-    const resolved = await resolveFontsForRender(db, settings(['gone']), false)
+    const resolved = await resolveFontsForRender(db, settings(['gone']), false, getBlogSettingsBundleSync())
     expect(resolved.global).toEqual([])
   })
 

@@ -557,13 +557,13 @@ describe('infra/email/sender — site-locale subjects', () => {
       ...TEST_BLOG_SETTINGS_BUNDLE.mail!.mail,
       enabled: false,
     }
-    const disabled = checkMailReady(mail)
+    const disabled = checkMailReady(mail, { locale: 'en-US' })
     expect(disabled).toMatchObject({ ready: false, reason: 'disabled' })
     if (!disabled.ready) {
       expect(disabled.message).toBe('Mail sending is turned off in the admin panel')
     }
 
-    const unconfigured = checkMailReady({ ...mail, enabled: true, smtpHost: '' })
+    const unconfigured = checkMailReady({ ...mail, enabled: true, smtpHost: '' }, { locale: 'en-US' })
     expect(unconfigured).toMatchObject({ ready: false, reason: 'unconfigured' })
     if (!unconfigured.ready) {
       expect(unconfigured.message).toBe(

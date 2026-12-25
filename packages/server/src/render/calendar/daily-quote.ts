@@ -3,6 +3,7 @@ import type { BlogSettingsBundle, CustomQuote, DailyQuoteSource } from '@kobato/
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { getLogger } from '@kobato/server/infra/logger'
+import { runtimeSettings } from '@kobato/server/infra/runtime'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { LOCAL_QUOTES } from '@kobato/server/render/calendar/local-quotes'
 import { format } from 'date-fns'
@@ -88,7 +89,7 @@ const REMOTE_PROVIDERS: Record<Exclude<DailyQuoteSource, 'custom' | 'local'>, (d
 }
 
 export async function getDailyQuote(date: Date, settings?: BlogSettingsBundle | null): Promise<DailyQuote> {
-  const { dailyQuote } = requireBlogSettingsSection('sidebar', settings ?? null).sidebar
+  const { dailyQuote } = requireBlogSettingsSection('sidebar', settings ?? runtimeSettings().bundle()).sidebar
   if (dailyQuote.source === 'local') {
     return pickForDate(LOCAL_QUOTES, date)
   }

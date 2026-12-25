@@ -6,7 +6,7 @@ import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 const impl = implementForAccess(musicContract, 'public').use(resourceRateLimit)
 
 const get = impl.get.handler(async ({ input, context }) => {
-  const meta = await getMusicMetaForPlayer(context.db, input.id)
+  const meta = await getMusicMetaForPlayer(context.db, input.id, context.settings)
   if (meta === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFoundOrOffline'))
   }

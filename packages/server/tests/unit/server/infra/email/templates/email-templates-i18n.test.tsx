@@ -101,7 +101,7 @@ describe('email templates — auth family', () => {
   const link = 'https://example.com/admin/signin?token=abc'
 
   it('author invite: en-US title, body and CTA', () => {
-    const html = render(AuthorInvite({ site: currentSite(), t: en(), receiver: 'Bob', inviter: 'Alice', link }))
+    const html = render(AuthorInvite({ t: en(), site: currentSite(), receiver: 'Bob', inviter: 'Alice', link }))
     expect(html).toContain('Alice invited you to become an author')
     expect(html).toContain('You will get author permissions')
     expect(html).toContain('Accept invitation')
@@ -110,38 +110,38 @@ describe('email templates — auth family', () => {
   })
 
   it('author invite: zh-TW CTA', () => {
-    const html = render(AuthorInvite({ site: currentSite(), t: tw(), receiver: '小明', inviter: '小華', link }))
+    const html = render(AuthorInvite({ t: tw(), site: currentSite(), receiver: '小明', inviter: '小華', link }))
     expect(html).toContain('小華 邀請你成為站點作者')
     expect(html).toContain('接受邀請')
   })
 
   it('password reset: en-US and zh-TW bodies + CTA', () => {
-    const english = render(PasswordReset({ site: currentSite(), t: en(), receiver: 'Bob', link }))
+    const english = render(PasswordReset({ t: en(), site: currentSite(), receiver: 'Bob', link }))
     expect(english).toContain('Reset your password')
     expect(english).toContain('valid for 15 minutes')
     expect(english).toContain('Reset password')
 
-    const traditional = render(PasswordReset({ site: currentSite(), t: tw(), receiver: '小明', link }))
+    const traditional = render(PasswordReset({ t: tw(), site: currentSite(), receiver: '小明', link }))
     expect(traditional).toContain('重設你的密碼')
     expect(traditional).toContain('重設密碼')
   })
 
   it('sign-in OTP: renders the code and expiry copy in both locales', () => {
     const english = render(
-      SignInOtp({ site: currentSite(), t: en(), receiver: 'Bob', otpCode: '481516', expiresMinutes: 5 }),
+      SignInOtp({ t: en(), site: currentSite(), receiver: 'Bob', otpCode: '481516', expiresMinutes: 5 }),
     )
     expect(english).toContain('481516')
     expect(english).toContain('expires in 5 minutes')
 
     const traditional = render(
-      SignInOtp({ site: currentSite(), t: tw(), receiver: '小明', otpCode: '481516', expiresMinutes: 5 }),
+      SignInOtp({ t: tw(), site: currentSite(), receiver: '小明', otpCode: '481516', expiresMinutes: 5 }),
     )
     expect(traditional).toContain('481516')
     expect(traditional).toContain('5 分鐘內有效')
   })
 
   it('sign-in link: en-US title, body and CTA', () => {
-    const html = render(SignInLink({ site: currentSite(), t: en(), receiver: 'Bob', link, expiresMinutes: 15 }))
+    const html = render(SignInLink({ t: en(), site: currentSite(), receiver: 'Bob', link, expiresMinutes: 15 }))
     expect(html).toContain('Sign in to your account')
     expect(html).toContain('single use')
     expect(html).toContain('Sign in')

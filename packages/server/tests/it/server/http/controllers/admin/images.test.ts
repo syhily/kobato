@@ -237,6 +237,7 @@ describe('adminImagesRouter.upload', () => {
         jpegQuality: 80,
         uploader: { id: admin, name: 'Test User' },
       }),
+      expect.anything(),
     )
     expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
   })
@@ -290,6 +291,7 @@ describe('adminImagesRouter.upload', () => {
     expect(uploadImage).toHaveBeenCalledWith(
       db,
       expect.objectContaining({ kind: { kind: 'category', slug: 'tech' }, note: 'cover' }),
+      expect.anything(),
     )
   })
 
