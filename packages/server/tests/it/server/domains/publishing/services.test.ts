@@ -239,13 +239,13 @@ describe('posts/services/search-reindex — reindexSearchBatch', () => {
 
 describe('posts/descriptor — createPostMeta', () => {
   it('creates a new draft post with slug derived from title', async () => {
-    const dto = await createPostMeta(db, { title: 'Hello World' }, null, ADMIN_ACTOR)
+    const dto = await createPostMeta(db, { title: 'Hello World' }, ADMIN_ACTOR, null)
     expect(dto.slug).toBe('hello-world')
     expect(dto.published).toBe(false)
   })
   it('throws CONFLICT on duplicate slug', async () => {
     await seedPost({ slug: 'taken' })
-    await expect(createPostMeta(db, { title: 'Taken' }, null, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(createPostMeta(db, { title: 'Taken' }, ADMIN_ACTOR, null)).rejects.toMatchObject({
       code: 'CONFLICT',
     })
   })
@@ -253,7 +253,7 @@ describe('posts/descriptor — createPostMeta', () => {
 
 describe('posts/descriptor — updatePostMeta', () => {
   it('updates title and slug together', async () => {
-    const created = await createPostMeta(db, { title: 'Old Title' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'Old Title' }, ADMIN_ACTOR, null)
     const dto = await updatePostMeta(db, { id: Number(created.id), title: 'New Title' }, ADMIN_ACTOR)
     expect(dto.title).toBe('New Title')
     expect(dto.slug).toBe('new-title')
@@ -262,18 +262,18 @@ describe('posts/descriptor — updatePostMeta', () => {
 
 describe('posts/descriptor — deletePostMeta / restorePostMeta / unpublishPostMeta', () => {
   it('soft-deletes a post', async () => {
-    const created = await createPostMeta(db, { title: 'To Delete' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'To Delete' }, ADMIN_ACTOR, null)
     const r = await deletePostMeta(db, Number(created.id), ADMIN_ACTOR)
     expect(r.deleted).toBe(true)
   })
   it('restores a soft-deleted post', async () => {
-    const created = await createPostMeta(db, { title: 'To Restore' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'To Restore' }, ADMIN_ACTOR, null)
     await deletePostMeta(db, Number(created.id), ADMIN_ACTOR)
     const r = await restorePostMeta(db, Number(created.id), ADMIN_ACTOR)
     expect(r.restored).toBe(true)
   })
   it('unpublishes a published post', async () => {
-    const created = await createPostMeta(db, { title: 'To Unpublish' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'To Unpublish' }, ADMIN_ACTOR, null)
     await db
       .update(postMetaTable)
       .set({ published: true, publishedRevisionId: 1 })
@@ -286,7 +286,7 @@ describe('posts/descriptor — deletePostMeta / restorePostMeta / unpublishPostM
 
 describe('content/lifecycle (post adapter) — saveBody draft / publish', () => {
   it('saves a draft revision for an existing post', async () => {
-    const created = await createPostMeta(db, { title: 'Draft Me' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'Draft Me' }, ADMIN_ACTOR, null)
     const r = await savePostBody(
       db,
       {
@@ -302,7 +302,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('publishes the latest revision', async () => {
-    const created = await createPostMeta(db, { title: 'Publish Me' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'Publish Me' }, ADMIN_ACTOR, null)
     const r = await savePostBody(
       db,
       {
@@ -318,7 +318,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('audits a force save against the latest revision of any status (not just drafts)', async () => {
-    const created = await createPostMeta(db, { title: 'Force Audit' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'Force Audit' }, ADMIN_ACTOR, null)
     const pid = Number(created.id)
     await seedContent({
       type: 'post',

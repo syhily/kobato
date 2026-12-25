@@ -20,7 +20,7 @@ afterAll(() => {
 const { canonicalizeCommentBody } = await import('@kobato/server/domains/engagement/comments/canonicalize')
 const emails = emailModule
 const sendNewCommentCalls = () => vi.mocked(emailModule.sendNewComment).mock.calls
-const { updateOwnComment } = await import('@kobato/server/domains/engagement/comments/moderate')
+const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
 
 const db = getTestDb()
 
@@ -83,7 +83,7 @@ async function readRow(id: number) {
   return rows[0]
 }
 
-describe('updateOwnComment — decision wiring', () => {
+describe('applyOwnCommentEdit — decision wiring', () => {
   it('a silent-edit decision rewrites the body in place and skips the admin email', async () => {
     const uid = await seedUser()
     const pid = await seedPost('p1')
@@ -91,9 +91,9 @@ describe('updateOwnComment — decision wiring', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, createdAt: tenMinutesAgo, isPending: false })
     const expected = await canonicalizeCommentBody(NEW_BODY)
 
-    const result = await updateOwnComment(
+    const result = await applyOwnCommentEdit(
       db,
-      String(id),
+      id,
       NEW_BODY,
       requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
     )
@@ -114,9 +114,9 @@ describe('updateOwnComment — decision wiring', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, createdAt: hourAgo, isPending: false })
     const expected = await canonicalizeCommentBody(NEW_BODY)
 
-    const result = await updateOwnComment(
+    const result = await applyOwnCommentEdit(
       db,
-      String(id),
+      id,
       NEW_BODY,
       requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
     )
@@ -133,7 +133,7 @@ describe('updateOwnComment — decision wiring', () => {
   })
 })
 
-describe('updateOwnComment — persistence edges', () => {
+describe('applyOwnCommentEdit — persistence edges', () => {
   it('throws CONFLICT when the optimistic lock loses the race', async () => {
     const uid = await seedUser()
     const pid = await seedPost('p3')
@@ -142,18 +142,8 @@ describe('updateOwnComment — persistence edges', () => {
 
     const OTHER_BODY = makeCommentBody('edited concurrently')
     const results = await Promise.allSettled([
-      updateOwnComment(
-        db,
-        String(id),
-        NEW_BODY,
-        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-      ),
-      updateOwnComment(
-        db,
-        String(id),
-        OTHER_BODY,
-        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-      ),
+      applyOwnCommentEdit(db, id, NEW_BODY, requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync())),
+      applyOwnCommentEdit(db, id, OTHER_BODY, requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync())),
     ])
 
     const rejected = results.filter((r) => r.status === 'rejected')
@@ -170,15 +160,10 @@ describe('updateOwnComment — persistence edges', () => {
     expect(emails.sendNewComment).not.toHaveBeenCalled()
   })
 
-  it('returns null and skips writes when the row vanished mid-edit', async () => {
-    const result = await updateOwnComment(
-      db,
-      '9999',
-      NEW_BODY,
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-    )
-
-    expect(result).toBeNull()
+  it('throws NOT_FOUND and skips writes when the row vanished mid-edit', async () => {
+    await expect(
+      applyOwnCommentEdit(db, 9999, NEW_BODY, requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync())),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
     expect(emails.sendNewComment).not.toHaveBeenCalled()
     const rows = await db.select({ id: comment.id }).from(comment)
     expect(rows).toHaveLength(0)

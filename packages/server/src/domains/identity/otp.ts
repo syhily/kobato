@@ -1,4 +1,5 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { Role } from '@kobato/api/floor/auth/roles'
 import type { BlogSession, PendingOtpUser } from '@kobato/server/domains/identity/types'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -70,7 +71,7 @@ async function sendOtpSafely(
 async function issueAndSendOtp(
   ctx: AuthFlowContext,
   request: Request,
-  dbUser: { id: number; name: string; email: string; role: string | null },
+  dbUser: { id: number; name: string; email: string; role: Role | null },
   { resend }: { resend: boolean },
 ): Promise<AuthFlowResult | null> {
   const { db, session, clientAddress } = ctx
@@ -101,7 +102,7 @@ async function issueAndSendOtp(
     resourceType: 'user',
     resourceId: String(dbUser.id),
     actorId: dbUser.id,
-    actorRole: dbUser.role,
+    actorRole: dbUser.role ?? null,
     ipAddress: clientAddress,
     userAgent: request.headers.get('User-Agent'),
     details: resend ? { email: dbUser.email, resend: true } : { email: dbUser.email },
@@ -111,7 +112,7 @@ async function issueAndSendOtp(
 
 export async function sendOtpAndStageSession(
   ctx: AuthFlowContext,
-  dbUser: { id: number; name: string; email: string; role: string | null },
+  dbUser: { id: number; name: string; email: string; role: Role | null },
   redirectTo: string,
 ): Promise<AuthFlowResult> {
   const failure = await issueAndSendOtp(ctx, ctx.request, dbUser, { resend: false })

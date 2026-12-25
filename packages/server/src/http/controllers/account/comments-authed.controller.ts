@@ -3,6 +3,7 @@ import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
 import { countMyComments, listMyCommentEntities } from '@kobato/db/sqlite/operations/engagement/comment-account'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { loadMineCommentsPage, resolveCommentEntity } from '@kobato/server/domains/engagement/comments/mine-comments'
 import {
   cancelOwnCommentDeletion,
@@ -10,26 +11,24 @@ import {
   requestOwnCommentDeletion,
 } from '@kobato/server/domains/engagement/comments/moderate'
 import { asCommentItemWire } from '@kobato/server/domains/engagement/comments/projection'
-import { toActor } from '@kobato/server/domains/identity/service'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementForAccess(commentsAuthedContract, 'authenticated')
 
 const loadMine = impl.loadMine.handler(async ({ input, context }) => {
-  const userId = idFromString(context.viewer.id)
+  const actor = actorOf(context.viewer)
   const entity = input.entity ? parseCommentEntity(input.entity) : null
-  const filters = {
+  return loadMineCommentsPage(context.db, actor.id, input.offset, input.limit, {
     status: input.status,
     q: input.q,
     entity: entity ?? undefined,
-  }
-  return loadMineCommentsPage(context.db, userId, input.offset, input.limit, filters)
+  })
 })
 
 const searchMineEntities = impl.searchMineEntities.handler(async ({ input, context }) => {
-  const userId = idFromString(context.viewer.id)
-  const rows = await listMyCommentEntities(context.db, userId, { q: input.q })
+  const actor = actorOf(context.viewer)
+  const rows = await listMyCommentEntities(context.db, actor.id, { q: input.q })
   return {
     entities: rows.map((e) => ({
       value: serializeCommentEntity({ type: e.type, ownerId: e.ownerId }),
@@ -38,9 +37,7 @@ const searchMineEntities = impl.searchMineEntities.handler(async ({ input, conte
   }
 })
 
-const myCounts = impl.myCounts.handler(async ({ context }) =>
-  countMyComments(context.db, idFromString(context.viewer.id)),
-)
+const myCounts = impl.myCounts.handler(({ context }) => countMyComments(context.db, actorOf(context.viewer).id))
 
 const resolveEntity = impl.resolveEntity.handler(async ({ input, context }) => {
   const parsed = parseCommentEntity(input.entity)
@@ -51,29 +48,45 @@ const resolveEntity = impl.resolveEntity.handler(async ({ input, context }) => {
 })
 
 const updateOwn = impl.updateOwn.handler(async ({ input, context }) => {
-  const commentId = input.commentId ? idFromString(input.commentId) : 0
-  if (commentId === 0) {
-    throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.commentIdRequired'))
-  }
   const siteIdentity = requireBlogSettingsSection('siteIdentity', context.settings)
   const updated = await editOwnComment(
     context.db,
-    input.commentId,
+    idFromString(input.commentId),
     input.body,
-    toActor(context.viewer),
-    context,
+    actorOf(context.viewer),
     siteIdentity,
   )
+  recordAuditEventFromContext(context, {
+    action: 'comment_own_updated',
+    resourceType: 'comment',
+    resourceId: input.commentId,
+  })
   return { comment: asCommentItemWire(updated) }
 })
 
 const requestDeleteOwn = impl.requestDeleteOwn.handler(async ({ input, context }) => {
-  const updated = await requestOwnCommentDeletion(context.db, input.commentId, toActor(context.viewer), context)
-  return { comment: asCommentItemWire(updated) }
+  const { comment, changed } = await requestOwnCommentDeletion(
+    context.db,
+    idFromString(input.commentId),
+    actorOf(context.viewer),
+  )
+  if (changed) {
+    recordAuditEventFromContext(context, {
+      action: 'comment_delete_requested',
+      resourceType: 'comment',
+      resourceId: input.commentId,
+    })
+  }
+  return { comment: asCommentItemWire(comment) }
 })
 
 const cancelDeleteOwn = impl.cancelDeleteOwn.handler(async ({ input, context }) => {
-  const updated = await cancelOwnCommentDeletion(context.db, input.commentId, toActor(context.viewer), context)
+  const updated = await cancelOwnCommentDeletion(context.db, idFromString(input.commentId), actorOf(context.viewer))
+  recordAuditEventFromContext(context, {
+    action: 'comment_delete_request_cancelled',
+    resourceType: 'comment',
+    resourceId: input.commentId,
+  })
   return { comment: asCommentItemWire(updated) }
 })
 

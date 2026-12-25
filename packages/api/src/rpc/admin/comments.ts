@@ -63,7 +63,14 @@ export const adminCommentsContract = {
     .output(adminCommentSearchAuthorsOutputDto),
   approveCommentDeletion: defineMutation({ access: 'admin' })
     .input(adminCommentApproveDeletionInput)
-    .output(adminCommentApproveDeletionOutputDto),
+    .output(adminCommentApproveDeletionOutputDto)
+    .meta(
+      auditMeta(adminCommentApproveDeletionInput, adminCommentApproveDeletionOutputDto, {
+        resourceType: 'comment',
+        action: (input) => (input.approve ? 'comment_delete_request_approved' : 'comment_delete_request_rejected'),
+        resourceId: (input) => input.commentId,
+      }),
+    ),
   listPendingDashboard: defineQuery({ access: 'admin' })
     .input(adminCommentsPendingDashboardInput)
     .output(adminPendingDashboardDto),

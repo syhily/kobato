@@ -6,7 +6,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { PublishRevisionResult, SaveRevisionResult } from '@kobato/db/sqlite/operations/content/entity-revision'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { Actor } from '@kobato/server/domains/identity/service'
+import type { Actor } from '@kobato/server/domains/identity/types'
 import type { RestoreEntityResult } from '@kobato/server/domains/publishing/entity-store'
 import type { MusicEmbedResolver } from '@kobato/server/domains/publishing/music-snapshot'
 

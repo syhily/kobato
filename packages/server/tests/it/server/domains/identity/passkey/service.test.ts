@@ -621,7 +621,7 @@ describe('passkey — credential management', () => {
     await seedCredential(userId, 'cred-new', { createdAt: new Date('2024-01-02'), deviceName: 'Laptop' })
     await seedCredential(userId, 'cred-old', { createdAt: new Date('2024-01-01'), deviceName: 'Phone' })
 
-    const result = await passkeyService.listCredentials(db, userId)
+    const result = await passkeyService.listCredentials(db, { id: userId, role: 'visitor' })
 
     expect(result.map((c) => c.id)).toEqual(['cred-old', 'cred-new'])
     expect(result[0]).toMatchObject({ id: 'cred-old', deviceName: 'Phone' })
@@ -631,7 +631,7 @@ describe('passkey — credential management', () => {
     const userId = await seedUser({ email: 'del-nope@example.com', loginMethod: 'passkey' })
     await seedCredential(userId, 'cred-keep')
 
-    const result = await passkeyService.deleteCredential(db, 'nope', userId)
+    const result = await passkeyService.deleteCredential(db, 'nope', { id: userId, role: 'visitor' })
 
     expect(result).toBe(false)
     expect(await loginMethodOf(userId)).toBe('passkey')
@@ -642,7 +642,7 @@ describe('passkey — credential management', () => {
     await seedCredential(userId, 'cred-1')
     await seedCredential(userId, 'cred-2')
 
-    const result = await passkeyService.deleteCredential(db, 'cred-1', userId)
+    const result = await passkeyService.deleteCredential(db, 'cred-1', { id: userId, role: 'visitor' })
 
     expect(result).toBe(true)
     expect(await loginMethodOf(userId)).toBe('passkey')
@@ -665,7 +665,7 @@ describe('passkey — credential management', () => {
   it('setLoginMethod rejects passkey when no credentials exist', async () => {
     const userId = await seedUser({ email: 'method-none@example.com' })
 
-    await expect(passkeyService.setLoginMethod(db, userId, 'passkey')).rejects.toMatchObject({
+    await expect(passkeyService.setLoginMethod(db, { id: userId, role: 'visitor' }, 'passkey')).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'auth.passkey.error.requireOne' },
     })
@@ -676,10 +676,10 @@ describe('passkey — credential management', () => {
     const userId = await seedUser({ email: 'method-ok@example.com' })
     await seedCredential(userId, 'cred-1')
 
-    await passkeyService.setLoginMethod(db, userId, 'passkey')
+    await passkeyService.setLoginMethod(db, { id: userId, role: 'visitor' }, 'passkey')
     expect(await loginMethodOf(userId)).toBe('passkey')
 
-    await passkeyService.setLoginMethod(db, userId, 'password')
+    await passkeyService.setLoginMethod(db, { id: userId, role: 'visitor' }, 'password')
     expect(await loginMethodOf(userId)).toBe('password')
   })
 })
@@ -851,7 +851,7 @@ describe('passkey — deleting last credential reverts to password login', () =>
       .then((r) => r[0])
     expect(dbUserRow.loginMethod).toBe('passkey')
 
-    const ok = await passkeyService.deleteCredential(db, 'cred-force', userId)
+    const ok = await passkeyService.deleteCredential(db, 'cred-force', { id: userId, role: 'visitor' })
     expect(ok).toBe(true)
 
     dbUserRow = await db

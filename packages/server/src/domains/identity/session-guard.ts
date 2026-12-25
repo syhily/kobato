@@ -1,5 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Actor } from '@kobato/server/domains/identity/service'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { deleteSessionsOfUser, revokeSessionById } from '@kobato/db/sqlite/operations/identity/session'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'

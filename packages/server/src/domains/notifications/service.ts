@@ -9,7 +9,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
-import type { SessionUser } from '@kobato/server/domains/identity/types'
+import type { Actor } from '@kobato/server/domains/identity/types'
 import type { SystemNotificationMessage } from '@kobato/server/domains/notifications/message'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
@@ -220,14 +220,14 @@ function assertParticipant(db: Database, threadId: number, userId: number): void
   }
 }
 
-function canReplyInThread(root: NotificationRow, viewer: SessionUser): boolean {
+function canReplyInThread(root: NotificationRow, actor: Actor): boolean {
   if (root.recalledAt !== null) {
     return false
   }
   if (root.kind === 'direct') {
     return true
   }
-  return root.kind === 'broadcast' && root.replyable && root.senderId !== null && viewer.role !== 'admin'
+  return root.kind === 'broadcast' && root.replyable && root.senderId !== null && actor.role !== 'admin'
 }
 
 interface ThreadView {
@@ -237,11 +237,11 @@ interface ThreadView {
 
 export async function getThread(
   db: Database,
-  viewer: SessionUser,
+  actor: Actor,
   threadId: number,
   locale: AppLocale = DEFAULT_LOCALE,
 ): Promise<ThreadView> {
-  const userId = Number(viewer.id)
+  const userId = actor.id
   const messages = await loadThread(db, threadId)
   const root = messages[0]
   if (root.recalledAt !== null) {
@@ -261,21 +261,21 @@ export async function getThread(
       mine: row.senderId === userId,
       createdAt: row.createdAt.toISOString(),
     })),
-    canReply: canReplyInThread(root, viewer),
+    canReply: canReplyInThread(root, actor),
   }
 }
 
 export async function replyToThread(
   db: Database,
-  viewer: SessionUser,
+  actor: Actor,
   input: { threadId: number; body: string },
   settings: BlogSettingsBundle | null,
 ): Promise<{ message: ThreadMessageDto; threadId: number }> {
-  const userId = Number(viewer.id)
+  const userId = actor.id
   const messages = await loadThread(db, input.threadId)
   const root = messages[0]
   assertParticipant(db, input.threadId, userId)
-  if (!canReplyInThread(root, viewer)) {
+  if (!canReplyInThread(root, actor)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('notifications.error.notReplyable'))
   }
   let recipients: number[]
@@ -311,7 +311,7 @@ export async function replyToThread(
     message: {
       id: String(row.id),
       body: row.body,
-      sender: { id: viewer.id, name: viewer.name },
+      sender: senderDtosByIds(db, [userId]).get(userId) ?? null,
       mine: true,
       createdAt: row.createdAt.toISOString(),
     },

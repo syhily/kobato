@@ -1,7 +1,7 @@
 import type { ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { DetailPostShell, DraftMarker, Post } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Actor } from '@kobato/server/domains/identity/service'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { canonicalPostPath } from '@kobato/server/domains/publishing/model'
 import { loadPostDraftPreview } from '@kobato/server/domains/publishing/mutations'

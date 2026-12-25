@@ -2,7 +2,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { NewAuditLog } from '@kobato/db/sqlite/types'
 import type { AuditEventInput, AuditEventRecord } from '@kobato/server/domains/audit/types'
 
-import { idFromString } from '@kobato/api/floor/utils/id'
 import { insertAuditLogRows } from '@kobato/db/sqlite/operations/system/audit-log'
 import {
   BatchQueue,
@@ -27,11 +26,12 @@ const auditEventRecordSchema: z.ZodType<AuditEventRecord> = z.object({
   action: z.string(),
   resourceType: z.string(),
   actorId: z
-    .union([z.number(), z.string()])
+    .int()
+    .nonnegative()
     .nullish()
     .catch(() => undefined),
   actorRole: z
-    .string()
+    .enum(['admin', 'author', 'visitor'])
     .nullish()
     .catch(() => undefined),
   resourceId: z
@@ -60,7 +60,7 @@ const auditEventRecordSchema: z.ZodType<AuditEventRecord> = z.object({
 function toRow(e: AuditEventRecord): NewAuditLog {
   return {
     action: e.action,
-    actorId: e.actorId === null || e.actorId === undefined ? null : idFromString(e.actorId),
+    actorId: e.actorId ?? null,
     actorRole: e.actorRole ?? null,
     resourceType: e.resourceType,
     resourceId: e.resourceId ?? null,

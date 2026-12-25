@@ -1,6 +1,6 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminMusicContract } from '@kobato/api/rpc/admin/music'
-import { toActor } from '@kobato/server/domains/identity/service'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import { addMusic, deleteMusic, updateMusicMetadata } from '@kobato/server/domains/music/mutate'
 import { findMusicDtoById, listMusicForAdmin, searchMusic } from '@kobato/server/domains/music/query'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
@@ -44,7 +44,7 @@ const update = impl.update.handler(async ({ input, context }) => {
       album: input.album,
       lyric: input.lyric ?? null,
     },
-    toActor(context.viewer),
+    actorOf(context.viewer),
   )
   return { music }
 })
@@ -58,7 +58,7 @@ const get = impl.get.handler(async ({ input, context }) => {
 })
 
 const remove = impl.delete.handler(async ({ input, context }) => {
-  await deleteMusic(context.db, idFromString(input.id), toActor(context.viewer))
+  await deleteMusic(context.db, idFromString(input.id), actorOf(context.viewer))
 })
 
 export const adminMusicRouter = impl.router({

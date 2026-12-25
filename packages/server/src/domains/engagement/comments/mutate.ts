@@ -27,7 +27,6 @@ import {
   decideContentGate,
   decideEmailGate,
 } from '@kobato/server/domains/engagement/comments/policy'
-import { userSession } from '@kobato/server/domains/identity/service'
 import { findEntityTargetByKey } from '@kobato/server/domains/publishing/query'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -61,7 +60,7 @@ async function validateSubmission(
     throw new DomainError('NOT_FOUND', descriptorFor('comments.error.targetPageMissing'))
   }
 
-  const loginUser = userSession(session)
+  const loginUser = session.get('user')
   const emailRegistered = loginUser === undefined ? await hasRegisteredAccount(db, commentReq.email) : false
   const emailFailure = decideEmailGate(loginUser, emailRegistered)
   if (emailFailure) {

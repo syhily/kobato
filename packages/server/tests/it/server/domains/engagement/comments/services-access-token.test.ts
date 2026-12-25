@@ -73,7 +73,7 @@ describe('comments/services/moderate — approveComment', () => {
     const id = await seedComment({ userId: u1, isPending: true })
 
     const { approveComment } = await import('@kobato/server/domains/engagement/comments/moderate')
-    await approveComment(db, String(id), requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()))
+    await approveComment(db, id, requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()))
 
     const rows = await db.select({ isPending: comment.isPending }).from(comment)
     expect(rows[0]?.isPending).toBe(false)
@@ -97,7 +97,7 @@ describe('comments/services/moderate — updateComment', () => {
     const id = await seedComment({ userId: u1, content: 'old' })
     const expected = await canonicalizeCommentBody(NEW_BODY)
     const { updateComment } = await import('@kobato/server/domains/engagement/comments/moderate')
-    const r = await updateComment(db, String(id), NEW_BODY)
+    const r = await updateComment(db, id, NEW_BODY)
     expect(r).not.toBeNull()
     const rows = await db.select({ content: comment.content, body: comment.body }).from(comment)
     expect(rows[0]?.content).toBe(expected.content)
@@ -105,30 +105,30 @@ describe('comments/services/moderate — updateComment', () => {
   })
   it('returns null when the comment does not exist', async () => {
     const { updateComment } = await import('@kobato/server/domains/engagement/comments/moderate')
-    expect(await updateComment(db, '9999', NEW_BODY)).toBeNull()
+    expect(await updateComment(db, 9999, NEW_BODY)).toBeNull()
   })
 })
 
 describe('comments/services/moderate — updateOwnComment', () => {
-  it('returns null when the comment does not exist', async () => {
-    const { updateOwnComment } = await import('@kobato/server/domains/engagement/comments/moderate')
-    expect(
-      await updateOwnComment(
+  it('throws NOT_FOUND when the comment does not exist', async () => {
+    const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
+    await expect(
+      applyOwnCommentEdit(
         db,
-        '9999',
+        9999,
         makeCommentBody('x'),
         requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
       ),
-    ).toBeNull()
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
   it('edits inside the grace window without re-pending', async () => {
     const u1 = await seedUser()
     const now = new Date()
     const id = await seedComment({ userId: u1, updatedAt: now, createdAt: now })
-    const { updateOwnComment } = await import('@kobato/server/domains/engagement/comments/moderate')
-    const r = await updateOwnComment(
+    const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
+    const r = await applyOwnCommentEdit(
       db,
-      String(id),
+      id,
       NEW_BODY,
       requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
     )
@@ -140,10 +140,10 @@ describe('comments/services/moderate — updateOwnComment', () => {
     const u1 = await seedUser()
     const old = new Date(Date.now() - 60 * 60 * 1000)
     const id = await seedComment({ userId: u1, createdAt: old, updatedAt: old })
-    const { updateOwnComment } = await import('@kobato/server/domains/engagement/comments/moderate')
-    const r = await updateOwnComment(
+    const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
+    const r = await applyOwnCommentEdit(
       db,
-      String(id),
+      id,
       NEW_BODY,
       requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
     )

@@ -5,7 +5,6 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { userSession } from '@kobato/server/domains/identity/service'
 import { issueResetToken, issueSignInLinkToken } from '@kobato/server/domains/identity/verification-tokens'
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
@@ -49,7 +48,7 @@ function ctxWithSession(session: BlogSession, opts: { url?: string } = {}): Hand
   return {
     ...base,
     session,
-    viewer: userSession(session) ?? null,
+    viewer: session.get('user') ?? null,
   }
 }
 

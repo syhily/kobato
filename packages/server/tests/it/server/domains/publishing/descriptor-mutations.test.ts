@@ -15,7 +15,7 @@ beforeEach(async () => {
 
 describe('posts/descriptor — createPostMeta published guard', () => {
   it('always creates with status=draft even when input says true', async () => {
-    const dto = await createPostMeta(db, { title: 'Test', published: true }, null, ADMIN_ACTOR)
+    const dto = await createPostMeta(db, { title: 'Test', published: true }, ADMIN_ACTOR, null)
 
     expect(dto.published).toBe(false)
 
@@ -24,7 +24,7 @@ describe('posts/descriptor — createPostMeta published guard', () => {
   })
 
   it('creates with status=draft when input omits the field', async () => {
-    const dto = await createPostMeta(db, { title: 'Test' }, null, ADMIN_ACTOR)
+    const dto = await createPostMeta(db, { title: 'Test' }, ADMIN_ACTOR, null)
 
     expect(dto.published).toBe(false)
 
@@ -35,7 +35,7 @@ describe('posts/descriptor — createPostMeta published guard', () => {
 
 describe('posts/descriptor — updatePostMeta ignores published', () => {
   it('leaves existing status=published untouched even when input says false', async () => {
-    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, ADMIN_ACTOR, null)
     await db
       .update(postMetaTable)
       .set({ published: true })
@@ -61,7 +61,7 @@ describe('posts/descriptor — updatePostMeta ignores published', () => {
   })
 
   it('leaves existing status=draft untouched even when input says true', async () => {
-    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, null, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, ADMIN_ACTOR, null)
 
     const dto = await updatePostMeta(
       db,

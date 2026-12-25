@@ -1,9 +1,9 @@
-import type { Actor } from '@kobato/server/domains/identity/service'
+import type { Actor } from '@kobato/server/domains/identity/types'
 import type { SaveBodyInput, SaveBodyOutcome, SaveBodyResult } from '@kobato/server/domains/publishing/lifecycle'
 import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { toActor } from '@kobato/server/domains/identity/service'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/query'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
@@ -35,7 +35,7 @@ export async function runRevisionSave(
   },
 ): Promise<SaveBodyResult> {
   const { input } = options
-  const actor = toActor(context.viewer)
+  const actor = actorOf(context.viewer)
   const result = await options.save(
     context.db,
     {

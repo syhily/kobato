@@ -3,6 +3,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 import type { PasskeyCredentialRow } from '@kobato/db/sqlite/types'
+import type { Actor } from '@kobato/server/domains/identity/types'
 import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialCreationOptionsJSON,
@@ -286,8 +287,8 @@ interface CredentialMeta {
   backedUp: boolean
 }
 
-export async function listCredentials(db: Database, userId: number): Promise<CredentialMeta[]> {
-  const rows = await listCredentialMetasForUser(db, userId)
+export async function listCredentials(db: Database, actor: Actor): Promise<CredentialMeta[]> {
+  const rows = await listCredentialMetasForUser(db, actor.id)
 
   return rows.map((r) => ({
     id: r.credentialId,
@@ -297,21 +298,21 @@ export async function listCredentials(db: Database, userId: number): Promise<Cre
   }))
 }
 
-export async function deleteCredential(db: Database, credentialId: string, userId: number): Promise<boolean> {
-  return deletePasskeyCredentialsAndMaybeRevertLogin(db, { credentialId, userId }) > 0
+export async function deleteCredential(db: Database, credentialId: string, actor: Actor): Promise<boolean> {
+  return deletePasskeyCredentialsAndMaybeRevertLogin(db, { credentialId, userId: actor.id }) > 0
 }
 
 export async function deleteAllCredentials(db: Database, userId: number): Promise<number> {
   return deletePasskeyCredentialsAndMaybeRevertLogin(db, { userId })
 }
 
-export async function setLoginMethod(db: Database, userId: number, method: LoginMethod): Promise<void> {
+export async function setLoginMethod(db: Database, actor: Actor, method: LoginMethod): Promise<void> {
   if (method === 'passkey') {
-    const outcome = setUserLoginMethod(db, userId, method)
+    const outcome = setUserLoginMethod(db, actor.id, method)
     if (!outcome.ok) {
       throw new DomainError('BAD_REQUEST', descriptorFor('auth.passkey.error.requireOne'))
     }
     return
   }
-  setUserLoginMethod(db, userId, method)
+  setUserLoginMethod(db, actor.id, method)
 }

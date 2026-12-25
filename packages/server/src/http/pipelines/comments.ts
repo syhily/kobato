@@ -13,7 +13,6 @@ import {
   loadComments,
   parseComments,
 } from '@kobato/server/domains/engagement/comments/public-query'
-import { userSession } from '@kobato/server/domains/identity/service'
 import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
 
 function toCommentFormUser(user: SessionUser | undefined): CommentFormUser | undefined {
@@ -46,7 +45,7 @@ export async function loadDetailPageCritical(
   target: EntityTarget,
   settings: BlogSettingsBundle | null,
 ) {
-  const user = userSession(session)
+  const user = session.get('user')
   const currentUser = toCommentFormUser(user)
 
   const [metricRow, likes, sidebar, commentsFingerprint] = await Promise.all([

@@ -1,4 +1,4 @@
-import type { Actor } from '@kobato/server/domains/identity/service'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'

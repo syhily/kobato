@@ -109,7 +109,7 @@ const edit = impl
     context.commentTokens.refreshed = cleaned
     const updated = await applyOwnCommentEdit(
       context.db,
-      input.rid,
+      idFromString(input.rid),
       input.body,
       requireBlogSettingsSection('siteIdentity', context.settings),
     )

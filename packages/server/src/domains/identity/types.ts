@@ -1,3 +1,7 @@
+import type { Role } from '@kobato/api/floor/auth/roles'
+
+import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
@@ -42,4 +46,37 @@ export interface BlogSession {
   markClean(): void
   rotateIdentity(user: SessionUser, absoluteExpiry: number): void
   clear(): void
+}
+
+export interface Actor {
+  readonly id: number
+  readonly role: Role
+}
+
+export function actorOf(user: { id: string | number; role: Role }): Actor {
+  return { id: idFromString(user.id), role: user.role }
+}
+
+export function isAdmin(actor: { role: Role }): boolean {
+  return actor.role === 'admin'
+}
+
+export function isOwner(actor: Actor, ownerId: number | null): boolean {
+  return ownerId !== null && ownerId === actor.id
+}
+
+export function isCommentOwner(actor: Actor, row: { userId: number | null }): boolean {
+  return isOwner(actor, row.userId)
+}
+
+export function canEditPost(actor: Actor, post: { authorId: number | null }): boolean {
+  return isAdmin(actor) || isOwner(actor, post.authorId)
+}
+
+export function canEditImage(actor: Actor, img: { uploaderId: number | null }): boolean {
+  return isAdmin(actor) || isOwner(actor, img.uploaderId)
+}
+
+export function canSetBadge(actor: Actor): boolean {
+  return hasAtLeast(actor.role, 'author')
 }

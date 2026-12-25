@@ -3,7 +3,7 @@ import type { UploadImageMetadata, UploadKind } from '@kobato/api/contracts/admi
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminImagesContract } from '@kobato/api/rpc/admin/images'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
-import { toActor } from '@kobato/server/domains/identity/service'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import {
   deleteImage,
   recalculateImageThumbhash,
@@ -40,16 +40,16 @@ const list = impl.list.handler(({ input, context }) =>
 )
 
 const remove = impl.delete.handler(async ({ input, context }) => {
-  await deleteImage(context.db, idFromString(input.id), toActor(context.viewer))
+  await deleteImage(context.db, idFromString(input.id), actorOf(context.viewer))
 })
 
 const updateNote = impl.updateNote.handler(async ({ input, context }) => {
-  const image = await updateImageNote(context.db, idFromString(input.id), input.note ?? null, toActor(context.viewer))
+  const image = await updateImageNote(context.db, idFromString(input.id), input.note ?? null, actorOf(context.viewer))
   return { image }
 })
 
 const recalculateThumbhash = impl.recalculateThumbhash.handler(async ({ input, context }) => {
-  const image = await recalculateImageThumbhash(context.db, idFromString(input.id), toActor(context.viewer))
+  const image = await recalculateImageThumbhash(context.db, idFromString(input.id), actorOf(context.viewer))
   return { image }
 })
 

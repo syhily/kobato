@@ -275,20 +275,22 @@ describe('users/services/admin — muteUser', () => {
 describe('users/services/admin — updateUserRoleWithGuard', () => {
   it('throws FORBIDDEN when the actor modifies their own role', async () => {
     const u = await seedUser({ name: 'Self', email: 'self@example.com', role: 'admin' })
-    await expect(admin.updateUserRoleWithGuard(db, u.id, 'author', String(u.id))).rejects.toMatchObject({
+    await expect(admin.updateUserRoleWithGuard(db, u.id, 'author', { id: u.id, role: 'admin' })).rejects.toMatchObject({
       descriptor: { messageKey: 'users.error.cannotChangeOwnRole' },
     })
   })
 
   it('throws NOT_FOUND for unknown target', async () => {
-    await expect(admin.updateUserRoleWithGuard(db, 9999, 'author', '1')).rejects.toMatchObject({
+    await expect(admin.updateUserRoleWithGuard(db, 9999, 'author', { id: 1, role: 'admin' })).rejects.toMatchObject({
       descriptor: { messageKey: 'users.error.notFound' },
     })
   })
 
   it('throws CONFLICT when demoting the only admin', async () => {
     const u = await seedUser({ name: 'Solo', email: 'solo@example.com', role: 'admin' })
-    await expect(admin.updateUserRoleWithGuard(db, u.id, 'author', 'other')).rejects.toMatchObject({
+    await expect(
+      admin.updateUserRoleWithGuard(db, u.id, 'author', { id: 999999, role: 'admin' }),
+    ).rejects.toMatchObject({
       descriptor: { messageKey: 'users.error.cannotDemoteSoleAdmin' },
     })
   })
@@ -296,7 +298,7 @@ describe('users/services/admin — updateUserRoleWithGuard', () => {
   it('updates role when guard passes and reports the previous role', async () => {
     const a = await seedUser({ name: 'A', email: 'a@example.com', role: 'admin' })
     const b = await seedUser({ name: 'B', email: 'b@example.com', role: 'author' })
-    const updated = await admin.updateUserRoleWithGuard(db, b.id, 'visitor', String(a.id))
+    const updated = await admin.updateUserRoleWithGuard(db, b.id, 'visitor', { id: a.id, role: 'admin' })
     expect(updated?.user.role).toBe('visitor')
     expect(updated?.previousRole).toBe('author')
   })
@@ -306,8 +308,8 @@ describe('users/services/admin — updateUserRoleWithGuard', () => {
     const b = await seedUser({ name: 'B', email: 'race-b@example.com', role: 'admin' })
 
     const results = await Promise.allSettled([
-      admin.updateUserRoleWithGuard(db, a.id, 'author', String(b.id)),
-      admin.updateUserRoleWithGuard(db, b.id, 'author', String(a.id)),
+      admin.updateUserRoleWithGuard(db, a.id, 'author', { id: b.id, role: 'admin' }),
+      admin.updateUserRoleWithGuard(db, b.id, 'author', { id: a.id, role: 'admin' }),
     ])
 
     const fulfilled = results.filter((r) => r.status === 'fulfilled')
@@ -326,14 +328,14 @@ describe('users/services/admin — updateUserRoleWithGuard', () => {
 describe('users/services/admin — softDeleteUserWithGuard', () => {
   it('throws FORBIDDEN when actor deletes self', async () => {
     const u = await seedUser({ name: 'Self', email: 's@example.com' })
-    await expect(admin.softDeleteUserWithGuard(db, u.id, String(u.id))).rejects.toMatchObject({
+    await expect(admin.softDeleteUserWithGuard(db, u.id, { id: u.id, role: 'admin' })).rejects.toMatchObject({
       descriptor: { messageKey: 'users.error.cannotDeleteSelf' },
     })
   })
 
   it('throws CONFLICT when deleting the only admin', async () => {
     const u = await seedUser({ name: 'Solo', email: 'solo@example.com', role: 'admin' })
-    await expect(admin.softDeleteUserWithGuard(db, u.id, 'other')).rejects.toMatchObject({
+    await expect(admin.softDeleteUserWithGuard(db, u.id, { id: 999999, role: 'admin' })).rejects.toMatchObject({
       descriptor: { messageKey: 'users.error.cannotDeleteSoleAdmin' },
     })
   })
@@ -341,7 +343,7 @@ describe('users/services/admin — softDeleteUserWithGuard', () => {
   it('deletes a user and returns previousRole', async () => {
     const a = await seedUser({ name: 'A', email: 'a@example.com', role: 'admin' })
     const b = await seedUser({ name: 'B', email: 'b@example.com', role: 'author' })
-    const result = await admin.softDeleteUserWithGuard(db, b.id, String(a.id))
+    const result = await admin.softDeleteUserWithGuard(db, b.id, { id: a.id, role: 'admin' })
     expect(result.previousRole).toBe('author')
   })
 
@@ -350,8 +352,8 @@ describe('users/services/admin — softDeleteUserWithGuard', () => {
     const b = await seedUser({ name: 'B', email: 'race-b@example.com', role: 'admin' })
 
     const results = await Promise.allSettled([
-      admin.softDeleteUserWithGuard(db, a.id, String(b.id)),
-      admin.softDeleteUserWithGuard(db, b.id, String(a.id)),
+      admin.softDeleteUserWithGuard(db, a.id, { id: b.id, role: 'admin' }),
+      admin.softDeleteUserWithGuard(db, b.id, { id: a.id, role: 'admin' }),
     ])
 
     const fulfilled = results.filter((r) => r.status === 'fulfilled')
@@ -501,14 +503,14 @@ describe('infra/db/operations/user — updateUserById', () => {
 
 describe('users/services/account — updateAccountProfile', () => {
   it('throws NOT_FOUND when user does not exist', async () => {
-    await expect(account.updateAccountProfile(db, 9999, {}, 'admin')).rejects.toMatchObject({
+    await expect(account.updateAccountProfile(db, { id: 9999, role: 'admin' }, {})).rejects.toMatchObject({
       descriptor: { messageKey: 'account.error.userNotFound' },
     })
   })
 
   it('throws NOT_FOUND when user is soft-deleted', async () => {
     const u = await seedUser({ name: 'Del', email: 'd@example.com', deletedAt: new Date() })
-    await expect(account.updateAccountProfile(db, u.id, {}, 'admin')).rejects.toMatchObject({
+    await expect(account.updateAccountProfile(db, { id: u.id, role: 'admin' }, {})).rejects.toMatchObject({
       descriptor: { messageKey: 'account.error.userNotFound' },
     })
   })
@@ -517,9 +519,8 @@ describe('users/services/account — updateAccountProfile', () => {
     const u = await seedUser({ name: 'Orig', email: 'orig@example.com' })
     const updated = await account.updateAccountProfile(
       db,
-      u.id,
+      { id: u.id, role: 'admin' },
       { name: 'New', link: 'https://new.example.com' },
-      'admin',
     )
     expect(updated?.name).toBe('New')
     expect(updated?.link).toBe('https://new.example.com')
@@ -527,28 +528,36 @@ describe('users/services/account — updateAccountProfile', () => {
 
   it('allows admins to set badge fields', async () => {
     const u = await seedUser({ name: 'Orig', email: 'orig@example.com' })
-    const updated = await account.updateAccountProfile(db, u.id, { badgeName: 'MOD', badgeColor: '#000' }, 'admin')
+    const updated = await account.updateAccountProfile(
+      db,
+      { id: u.id, role: 'admin' },
+      { badgeName: 'MOD', badgeColor: '#000' },
+    )
     expect(updated?.badgeName).toBe('MOD')
     expect(updated?.badgeColor).toBe('#000')
   })
 
   it('ignores badge fields for visitors', async () => {
     const u = await seedUser({ name: 'Orig', email: 'orig@example.com', badgeName: 'OLD' })
-    const updated = await account.updateAccountProfile(db, u.id, { name: 'NewName', badgeName: 'NEW' }, 'visitor')
+    const updated = await account.updateAccountProfile(
+      db,
+      { id: u.id, role: 'visitor' },
+      { name: 'NewName', badgeName: 'NEW' },
+    )
     expect(updated?.name).toBe('NewName')
     expect(updated?.badgeName).toBe('OLD')
   })
 
   it('passes through receiveEmail toggle', async () => {
     const u = await seedUser({ name: 'Orig', email: 'orig@example.com', receiveEmail: true })
-    const updated = await account.updateAccountProfile(db, u.id, { receiveEmail: false }, 'admin')
+    const updated = await account.updateAccountProfile(db, { id: u.id, role: 'admin' }, { receiveEmail: false })
     expect(updated?.receiveEmail).toBe(false)
   })
 })
 
 describe('users/services/account — updateAccountPassword', () => {
   it('throws NOT_FOUND when user does not exist', async () => {
-    await expect(account.updateAccountPassword(db, 9999, 'old', 'new')).rejects.toMatchObject({
+    await expect(account.updateAccountPassword(db, { id: 9999, role: 'visitor' }, 'old', 'new')).rejects.toMatchObject({
       descriptor: { messageKey: 'account.error.userNotFound' },
     })
   })
@@ -558,7 +567,9 @@ describe('users/services/account — updateAccountPassword', () => {
     const hashed = await bcrypt.hash('correct', 4)
     const u = await seedUser({ name: 'P', email: 'p@example.com', password: hashed })
 
-    await expect(account.updateAccountPassword(db, u.id, 'wrong', 'new')).rejects.toMatchObject({
+    await expect(
+      account.updateAccountPassword(db, { id: u.id, role: 'visitor' }, 'wrong', 'new'),
+    ).rejects.toMatchObject({
       descriptor: { messageKey: 'account.error.passwordWrong' },
     })
   })
@@ -568,7 +579,7 @@ describe('users/services/account — updateAccountPassword', () => {
     const hashed = await bcrypt.hash('correct', 4)
     const u = await seedUser({ name: 'P', email: 'p@example.com', password: hashed })
 
-    await account.updateAccountPassword(db, u.id, 'correct', 'newpass')
+    await account.updateAccountPassword(db, { id: u.id, role: 'visitor' }, 'correct', 'newpass')
 
     const rows = await db.select({ password: user.password }).from(user).where(eq(user.id, u.id))
     expect(rows[0].password).not.toBe(hashed)
@@ -586,7 +597,7 @@ describe('users/services/account — updateAccountPassword', () => {
     expect(await peekToken(db, token, 'password-reset')).not.toBeNull()
     expect(await peekToken(db, magicToken, 'signin-link')).not.toBeNull()
 
-    await account.updateAccountPassword(db, u.id, 'correct', 'newpass')
+    await account.updateAccountPassword(db, { id: u.id, role: 'visitor' }, 'correct', 'newpass')
 
     expect(await peekToken(db, token, 'password-reset')).toBeNull()
     expect(await peekToken(db, magicToken, 'signin-link')).toBeNull()
@@ -613,7 +624,7 @@ describe('users/services/account — updateAccountPassword', () => {
       transports: [],
     })
 
-    await account.updateAccountPassword(db, u.id, 'correct', 'newpass')
+    await account.updateAccountPassword(db, { id: u.id, role: 'visitor' }, 'correct', 'newpass')
 
     expect(await db.select().from(passkeyCredential).where(eq(passkeyCredential.userId, u.id))).toHaveLength(0)
     const rows = await db.select({ loginMethod: user.loginMethod }).from(user).where(eq(user.id, u.id))

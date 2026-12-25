@@ -1,5 +1,4 @@
-import type { Actor } from '@kobato/server/domains/identity/service'
-import type { BlogSession, BlogSessionData, SessionUser } from '@kobato/server/domains/identity/types'
+import type { Actor, BlogSession, BlogSessionData, SessionUser } from '@kobato/server/domains/identity/types'
 
 import { createSession } from '@kobato/server/domains/identity/session-storage'
 

@@ -1,3 +1,5 @@
+import type { Role } from '@kobato/api/floor/auth/roles'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { User } from '@kobato/db/sqlite/types'
 
@@ -37,10 +39,10 @@ interface PasswordResetFlowDeps {
 async function issueTokenAndEmail(
   db: Database,
   user: User,
-  actorRole: string,
+  actorRole: Role,
   clientAddress: string,
   request: Request,
-  settings: import('@kobato/api/floor/settings/types').BlogSettingsBundle | null,
+  settings: BlogSettingsBundle | null,
 ): Promise<void> {
   const { token } = issueResetToken(db, user.id)
   const origin = resolveSiteOrigin(request, settings)

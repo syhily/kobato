@@ -7,7 +7,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow, PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
-import type { Actor } from '@kobato/server/domains/identity/service'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import {
   type EntityMetaRow,
@@ -147,10 +147,10 @@ async function recordPostChange(
 export async function createPostMeta(
   db: Database,
   input: PostMetaWriteInput,
-  authorId: number | null,
   actor: Actor,
+  authorId?: number | null,
 ): Promise<AdminPostDto> {
-  const resolvedAuthorId = actor.role !== 'admin' ? actor.id : authorId
+  const resolvedAuthorId = actor.role !== 'admin' ? actor.id : (authorId ?? actor.id)
   const contentLanguage = resolveContentLanguage(input.contentLanguage)
   const slug = resolveSlug(input.slug, input.title, { entity: 'post' })
   if (input.categoryId != null && (await findCategoryById(db, input.categoryId)) === null) {
@@ -394,9 +394,10 @@ function pageOgTarget(meta: PageMetaRow, settings: BlogSettingsBundle | null) {
 export async function createPageMeta(
   db: Database,
   input: PageMetaWriteInput,
-  authorId: number | null,
+  actor: Actor,
   settings: BlogSettingsBundle | null,
 ): Promise<AdminPageDto> {
+  const authorId = actor.id
   const contentLanguage = resolveContentLanguage(input.contentLanguage)
   const slug = resolveSlug(input.slug, input.title, { entity: 'page' })
   const now = new Date()

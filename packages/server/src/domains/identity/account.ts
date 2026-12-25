@@ -1,10 +1,12 @@
 import type { AccountProfile } from '@kobato/api/contracts/account/self'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { deleteSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { findUserById, PASSWORD_HASH_ROUNDS, updateUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { revokeVerificationsFor } from '@kobato/db/sqlite/operations/identity/verification'
 import { deleteAllCredentials } from '@kobato/server/domains/identity/passkey/service'
+import { canSetBadge } from '@kobato/server/domains/identity/types'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import bcrypt from 'bcryptjs'
 
@@ -42,15 +44,9 @@ async function requireActiveAccountUser(db: Database, userId: number) {
   return dbUser
 }
 
-export async function updateAccountProfile(
-  db: Database,
-  userId: number,
-  input: AccountProfileInput,
-  viewerRole: string | null | undefined,
-) {
-  const dbUser = await requireActiveAccountUser(db, userId)
+export async function updateAccountProfile(db: Database, actor: Actor, input: AccountProfileInput) {
+  const dbUser = await requireActiveAccountUser(db, actor.id)
 
-  const canSetBadge = viewerRole === 'admin' || viewerRole === 'author'
   const patch: Parameters<typeof updateUserById>[2] = {}
   if (input.name !== undefined) {
     patch.name = input.name
@@ -61,7 +57,7 @@ export async function updateAccountProfile(
   if (input.receiveEmail !== undefined) {
     patch.receiveEmail = input.receiveEmail
   }
-  if (canSetBadge) {
+  if (canSetBadge(actor)) {
     if (input.badgeName !== undefined) {
       patch.badgeName = input.badgeName
     }
@@ -77,7 +73,7 @@ export async function updateAccountProfile(
     return dbUser
   }
 
-  const updated = await updateUserById(db, userId, patch)
+  const updated = await updateUserById(db, actor.id, patch)
   if (!updated) {
     throw new DomainError('NOT_FOUND', descriptorFor('account.error.userNotFound'))
   }
@@ -86,12 +82,12 @@ export async function updateAccountProfile(
 
 export async function updateAccountPassword(
   db: Database,
-  userId: number,
+  actor: Actor,
   oldPassword: string,
   newPassword: string,
   currentSessionId?: string,
 ) {
-  const dbUser = await requireActiveAccountUser(db, userId)
+  const dbUser = await requireActiveAccountUser(db, actor.id)
   const ok = await bcrypt.compare(oldPassword, dbUser.password)
   if (!ok) {
     throw new DomainError('FORBIDDEN', descriptorFor('account.error.passwordWrong'))

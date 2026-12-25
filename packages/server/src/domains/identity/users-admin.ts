@@ -1,6 +1,7 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { User } from '@kobato/db/sqlite/types'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { deleteSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
@@ -116,9 +117,9 @@ export async function updateUserRoleWithGuard(
   db: Database,
   targetId: number,
   newRole: 'admin' | 'author' | 'visitor' | null,
-  actorId: string,
+  actor: Actor,
 ): Promise<RoleUpdateResult> {
-  if (actorId === String(targetId)) {
+  if (actor.id === targetId) {
     throw new DomainError('FORBIDDEN', descriptorFor('users.error.cannotChangeOwnRole'))
   }
   const outcome = changeUserRoleGuarded(db, targetId, newRole)
@@ -211,9 +212,9 @@ export async function sendPasswordResetToUser(
 export async function softDeleteUserWithGuard(
   db: Database,
   targetId: number,
-  actorId: string,
+  actor: Actor,
 ): Promise<{ previousRole: 'admin' | 'author' | 'visitor' | null }> {
-  if (actorId === String(targetId)) {
+  if (actor.id === targetId) {
     throw new DomainError('FORBIDDEN', descriptorFor('users.error.cannotDeleteSelf'))
   }
   const outcome = softDeleteUserGuarded(db, targetId)

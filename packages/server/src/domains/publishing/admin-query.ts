@@ -2,7 +2,7 @@ import type { AdminPageDetailDto, AdminPageDto } from '@kobato/api/contracts/adm
 import type { AdminPostDetailDto, AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Actor } from '@kobato/server/domains/identity/service'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import {
@@ -106,7 +106,8 @@ export async function listPostRevisionsForAdmin(db: Database, id: number, actor:
   return rows.map(toAdminRevisionDto)
 }
 
-export async function getPostsSummaryForAdmin(db: Database, authorId: number): Promise<AdminPostsSummary> {
+export async function getPostsSummaryForAdmin(db: Database, actor: Actor): Promise<AdminPostsSummary> {
+  const authorId = actor.id
   const [draftCount, publishedCount, recentDraftRows, recentPublishedRows] = await Promise.all([
     countPostMetas(db, { authorId, deletedStatus: 'normal', lifecycle: 'draft' }),
     countPostMetas(db, { authorId, deletedStatus: 'normal', lifecycle: 'published' }),

@@ -12,9 +12,9 @@ import {
 } from '@kobato/server/domains/engagement/comments/moderate'
 import { isPasskeyEnabled } from '@kobato/server/domains/identity/passkey/gate'
 import { deleteAllCredentials } from '@kobato/server/domains/identity/passkey/service'
-import { toActor } from '@kobato/server/domains/identity/service'
 import { revokeAllSessionsWithGuard, revokeSessionWithGuard } from '@kobato/server/domains/identity/session-guard'
 import { listAllSessions } from '@kobato/server/domains/identity/sessions'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import {
   fetchAdminUserDto,
   listUsersForAdmin,
@@ -73,7 +73,7 @@ const update = impl.update.handler(async ({ input, context }) => {
 })
 
 const softDelete = impl.softDelete.handler(async ({ input, context }) => {
-  const result = await softDeleteUserWithGuard(context.db, idFromString(input.id), context.viewer.id)
+  const result = await softDeleteUserWithGuard(context.db, idFromString(input.id), actorOf(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'user_soft_deleted',
     resourceType: 'user',
@@ -96,7 +96,7 @@ const mute = impl.mute.handler(async ({ input, context }) => {
 
 const updateRole = impl.updateRole.handler(async ({ input, context }) => {
   const targetId = idFromString(input.id)
-  const updated = await updateUserRoleWithGuard(context.db, targetId, input.role, context.viewer.id)
+  const updated = await updateUserRoleWithGuard(context.db, targetId, input.role, actorOf(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'user_role_changed',
     resourceType: 'user',
@@ -110,7 +110,7 @@ const updateRole = impl.updateRole.handler(async ({ input, context }) => {
 const inviteAuthor = impl.inviteAuthor.handler(async ({ input, context }) => {
   const [ipLimit, emailLimit] = await Promise.all([
     tryInviteRateLimit(context.clientAddress),
-    tryInviteByEmailRateLimit(idFromString(context.viewer.id), input.email),
+    tryInviteByEmailRateLimit(actorOf(context.viewer).id, input.email),
   ])
   if (ipLimit.exceeded || emailLimit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('users.error.inviteTooFrequent'))
@@ -203,7 +203,7 @@ const listSessions = impl.listSessions.handler(async ({ context }) => {
 
 const revokeSession = impl.revokeSession.handler(async ({ input, context }) => {
   const currentSession = input.sessionId === context.session.id
-  const result = await revokeSessionWithGuard(context.db, input.sessionId, toActor(context.viewer))
+  const result = await revokeSessionWithGuard(context.db, input.sessionId, actorOf(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'session_revoked',
     resourceType: 'session',
@@ -220,7 +220,7 @@ const revokeAllSessions = impl.revokeAllSessions.handler(async ({ input, context
   } catch {
     throw new DomainError('BAD_REQUEST', descriptorFor('account.error.invalidUserId'))
   }
-  await revokeAllSessionsWithGuard(context.db, targetId, toActor(context.viewer))
+  await revokeAllSessionsWithGuard(context.db, targetId, actorOf(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'session_revoked',
     resourceType: 'session',

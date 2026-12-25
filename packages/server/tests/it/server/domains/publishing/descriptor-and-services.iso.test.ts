@@ -101,16 +101,21 @@ describe('pages/services/public-query — listSitemapEntityRows', () => {
 
 describe('pages/descriptor — createPageMeta', () => {
   it('creates a page with derived slug', async () => {
-    const dto = await createPageMeta(db, { title: 'Hello World' }, null, getBlogSettingsBundleSync())
+    const dto = await createPageMeta(
+      db,
+      { title: 'Hello World' },
+      { id: 1, role: 'admin' },
+      getBlogSettingsBundleSync(),
+    )
     expect(dto.title).toBe('Hello World')
     expect(dto.slug).not.toBe('')
     expect(dto.published).toBe(false)
   })
 
   it('rejects duplicate slug with CONFLICT', async () => {
-    await createPageMeta(db, { slug: 'dup', title: 'First' }, null, getBlogSettingsBundleSync())
+    await createPageMeta(db, { slug: 'dup', title: 'First' }, { id: 1, role: 'admin' }, getBlogSettingsBundleSync())
     await expect(
-      createPageMeta(db, { slug: 'dup', title: 'Second' }, null, getBlogSettingsBundleSync()),
+      createPageMeta(db, { slug: 'dup', title: 'Second' }, { id: 1, role: 'admin' }, getBlogSettingsBundleSync()),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'dup', entity: 'page' } },
@@ -173,7 +178,7 @@ describe('pages/descriptor — updatePageMeta', () => {
 
 describe('pages/descriptor — deletePageMeta / restorePageMeta', () => {
   it('deletes and restores a page', async () => {
-    const dto = await createPageMeta(db, { title: 'ToDelete' }, null, getBlogSettingsBundleSync())
+    const dto = await createPageMeta(db, { title: 'ToDelete' }, { id: 1, role: 'admin' }, getBlogSettingsBundleSync())
     const r1 = await deletePageMeta(db, Number(dto.id), getBlogSettingsBundleSync())
     expect(r1.deleted).toBe(true)
 

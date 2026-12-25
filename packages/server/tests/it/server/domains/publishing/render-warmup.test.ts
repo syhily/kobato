@@ -59,7 +59,7 @@ async function bucketHasEntries(bucket: string): Promise<boolean> {
 
 describe('render cache warmup on content publish/update', () => {
   it('warms the OG + calendar buckets after a post publish', async () => {
-    await createPostMeta(db, { title: 'Hello World', cover: coverDataUri }, null, ADMIN_ACTOR)
+    await createPostMeta(db, { title: 'Hello World', cover: coverDataUri }, ADMIN_ACTOR, null)
     const postId = await postIdBySlug('hello-world')
 
     const result = await saveBody(
@@ -93,7 +93,7 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a live meta update clears the buckets and requests the warm-up; a non-live one only clears', async () => {
-    await createPostMeta(db, { title: 'Live Post', cover: coverDataUri }, null, ADMIN_ACTOR)
+    await createPostMeta(db, { title: 'Live Post', cover: coverDataUri }, ADMIN_ACTOR, null)
     const liveId = await postIdBySlug('live-post')
     await saveBody(
       db,
@@ -129,7 +129,12 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('warms after a page publish with the site-description summary fallback', async () => {
-    await createPageMeta(db, { title: 'About', cover: coverDataUri }, null, getBlogSettingsBundleSync())
+    await createPageMeta(
+      db,
+      { title: 'About', cover: coverDataUri },
+      { id: 1, role: 'admin' },
+      getBlogSettingsBundleSync(),
+    )
     const pageId = await pageIdBySlug('about')
 
     const result = await saveBody(
@@ -156,7 +161,7 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a failed warm never reaches the publish path', async () => {
-    await createPostMeta(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, null, ADMIN_ACTOR)
+    await createPostMeta(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, ADMIN_ACTOR, null)
     const postId = await postIdBySlug('fragile-render')
 
     const result = await saveBody(

@@ -1,4 +1,3 @@
-import { idFromString } from '@kobato/api/floor/utils/id'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
@@ -12,10 +11,10 @@ import {
   setLoginMethod,
   verifyRegistrationResponse,
 } from '@kobato/server/domains/identity/passkey/service'
-import { toActor } from '@kobato/server/domains/identity/service'
 import { revokeOwnSessionWithGuard } from '@kobato/server/domains/identity/session-guard'
 import { listSessionsByUser } from '@kobato/server/domains/identity/sessions'
 import { isMailLoginReady } from '@kobato/server/domains/identity/shared'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
@@ -31,12 +30,12 @@ const impl = implementForAccess(accountSelfContract, 'authenticated')
 
 const profile = impl.profile.handler(async ({ context }) => {
   const { db, viewer } = context
-  const user = await getAccountProfile(db, idFromString(viewer.id))
+  const user = await getAccountProfile(db, actorOf(viewer).id)
   return { user, passkeyEnabled: isPasskeyEnabled(context.settings), mailReady: isMailLoginReady(context.settings) }
 })
 
 const sessions = impl.sessions.handler(async ({ context }) => {
-  const rows = await listSessionsByUser(context.db, idFromString(context.viewer.id))
+  const rows = await listSessionsByUser(context.db, actorOf(context.viewer).id)
   const translator = createServerTranslator(context.localization.locale)
   return rows.map((row) => ({
     sid: row.sid,
@@ -51,8 +50,8 @@ const sessions = impl.sessions.handler(async ({ context }) => {
 })
 
 const updateProfile = impl.updateProfile.handler(async ({ input, context }) => {
-  const { viewer, db } = context
-  const updated = await updateAccountProfile(db, idFromString(viewer.id), input, viewer.role)
+  const { db } = context
+  const updated = await updateAccountProfile(db, actorOf(context.viewer), input)
   return {
     user: {
       id: String(updated.id),
@@ -76,7 +75,7 @@ const updatePassword = impl.updatePassword.handler(async ({ input, context }) =>
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
 
-  await updateAccountPassword(db, idFromString(viewer.id), input.oldPassword, input.newPassword, session.id)
+  await updateAccountPassword(db, actorOf(viewer), input.oldPassword, input.newPassword, session.id)
   recordAuditEventFromContext(context, {
     action: 'password_changed',
     resourceType: 'user',
@@ -88,7 +87,7 @@ const updatePassword = impl.updatePassword.handler(async ({ input, context }) =>
 const revokeSession = impl.revokeSession.handler(async ({ input, context }) => {
   const { viewer, session, db } = context
   const currentSession = input.id === session.id
-  const { targetUserId } = await revokeOwnSessionWithGuard(db, input.id, toActor(viewer))
+  const { targetUserId } = await revokeOwnSessionWithGuard(db, input.id, actorOf(viewer))
   if (targetUserId !== null) {
     recordAuditEventFromContext(context, {
       action: 'session_revoked',
@@ -102,7 +101,7 @@ const revokeSession = impl.revokeSession.handler(async ({ input, context }) => {
 
 const passkeyList = impl.passkeyList.use(passkeyGuard).handler(async ({ context }) => {
   const { db, viewer } = context
-  const credentials = await listCredentials(db, idFromString(viewer.id))
+  const credentials = await listCredentials(db, actorOf(viewer))
   return {
     credentials: credentials.map((c) => ({
       id: c.id,
@@ -119,7 +118,7 @@ const passkeyRegisterBegin = impl.passkeyRegisterBegin.use(passkeyGuard).handler
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
-  const dbUser = await findSafeUserById(db, idFromString(viewer.id))
+  const dbUser = await findSafeUserById(db, actorOf(viewer).id)
   if (!dbUser) {
     throw new DomainError('NOT_FOUND', descriptorFor('account.error.userNotFound'))
   }
@@ -133,7 +132,7 @@ const passkeyRegisterFinish = impl.passkeyRegisterFinish.use(passkeyGuard).handl
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
-  const dbUser = await findSafeUserById(db, idFromString(viewer.id))
+  const dbUser = await findSafeUserById(db, actorOf(viewer).id)
   if (!dbUser) {
     throw new DomainError('NOT_FOUND', descriptorFor('account.error.userNotFound'))
   }
@@ -161,8 +160,7 @@ const passkeyDelete = impl.passkeyDelete.use(passkeyGuard).handler(async ({ inpu
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
-  const userId = idFromString(viewer.id)
-  const ok = await deleteCredential(db, input.credentialId, userId)
+  const ok = await deleteCredential(db, input.credentialId, actorOf(viewer))
   if (!ok) {
     throw new DomainError('NOT_FOUND', descriptorFor('account.error.credentialNotFound'))
   }
@@ -186,7 +184,7 @@ const setLoginMethodProc = impl.setLoginMethod.handler(async ({ input, context }
   if (input.method === 'magic-link' && !isMailLoginReady(context.settings)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('account.error.mailNotConfigured'))
   }
-  await setLoginMethod(db, idFromString(viewer.id), input.method)
+  await setLoginMethod(db, actorOf(viewer), input.method)
   recordAuditEventFromContext(context, {
     action: 'login_method_changed',
     resourceType: 'user',

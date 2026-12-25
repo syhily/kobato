@@ -71,12 +71,7 @@ describe('notifications / job-failure wiring', () => {
     expect(inbox.items).toHaveLength(1)
     expect(inbox.items[0].body).toContain("Unexpected token '<'")
 
-    const thread = await getThread(
-      db,
-      { id: String(adminId), name: 'admin', email: 'admin@example.com', website: null, role: 'admin' },
-      Number(inbox.items[0].threadId),
-      'en-US',
-    )
+    const thread = await getThread(db, { id: adminId, role: 'admin' }, Number(inbox.items[0].threadId), 'en-US')
     expect(thread.messages[0].body).toContain("Unexpected token '<'")
     expect(thread.messages[0].body).not.toContain('&lt;')
   })

@@ -81,7 +81,7 @@ async function indexRows(): Promise<(typeof postSearchIndex.$inferSelect)[]> {
 
 describe('posts/descriptor — createPostMeta', () => {
   it('creates a post with tags and a slug-registry row', async () => {
-    const dto = await createPostMeta(db, { slug: 'hello', title: 'Hello', tags: ['tag1'] }, 1, ADMIN_ACTOR)
+    const dto = await createPostMeta(db, { slug: 'hello', title: 'Hello', tags: ['tag1'] }, ADMIN_ACTOR, 1)
 
     expect(dto.slug).toBe('hello')
     expect(dto.tags).toEqual(['tag1'])
@@ -95,7 +95,7 @@ describe('posts/descriptor — createPostMeta', () => {
   })
 
   it('creates a post on behalf of a non-admin viewer', async () => {
-    const dto = await createPostMeta(db, { slug: 'hello', title: 'Hello' }, null, { id: 2, role: 'author' })
+    const dto = await createPostMeta(db, { slug: 'hello', title: 'Hello' }, { id: 2, role: 'author' }, null)
 
     const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.slug, 'hello'))
     expect(meta[0]?.authorId).toBe(2)
@@ -105,10 +105,10 @@ describe('posts/descriptor — createPostMeta', () => {
   it('throws CONFLICT when another post already owns the slug', async () => {
     await seedPublishedPost('hello')
 
-    await expect(createPostMeta(db, { slug: 'hello', title: 'Hello' }, 1, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(createPostMeta(db, { slug: 'hello', title: 'Hello' }, ADMIN_ACTOR, 1)).rejects.toMatchObject({
       code: 'CONFLICT',
     })
-    await expect(createPostMeta(db, { slug: 'hello', title: 'Hello' }, 1, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(createPostMeta(db, { slug: 'hello', title: 'Hello' }, ADMIN_ACTOR, 1)).rejects.toMatchObject({
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'hello', entity: 'post' } },
     })
   })
@@ -117,10 +117,10 @@ describe('posts/descriptor — createPostMeta', () => {
     const pageRows = await db.insert(pageTable).values({ slug: 'cross', title: 'Page cross' }).returning()
     await db.insert(slugRegistry).values({ slug: 'cross', entityType: 'page', entityId: pageRows[0].id })
 
-    await expect(createPostMeta(db, { slug: 'cross', title: 'Cross' }, 1, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(createPostMeta(db, { slug: 'cross', title: 'Cross' }, ADMIN_ACTOR, 1)).rejects.toMatchObject({
       code: 'CONFLICT',
     })
-    await expect(createPostMeta(db, { slug: 'cross', title: 'Cross' }, 1, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(createPostMeta(db, { slug: 'cross', title: 'Cross' }, ADMIN_ACTOR, 1)).rejects.toMatchObject({
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'cross', entity: 'page' } },
     })
   })
@@ -128,10 +128,10 @@ describe('posts/descriptor — createPostMeta', () => {
   it('throws CONFLICT when a stale registry row owns the slug (the registry constraint leg)', async () => {
     await db.insert(slugRegistry).values({ slug: 'stale', entityType: 'post', entityId: 999 })
 
-    await expect(createPostMeta(db, { slug: 'stale', title: 'Stale' }, 1, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(createPostMeta(db, { slug: 'stale', title: 'Stale' }, ADMIN_ACTOR, 1)).rejects.toMatchObject({
       code: 'CONFLICT',
     })
-    await expect(createPostMeta(db, { slug: 'stale', title: 'Stale' }, 1, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(createPostMeta(db, { slug: 'stale', title: 'Stale' }, ADMIN_ACTOR, 1)).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'content.error.slugConflict', params: { slug: 'stale' } },
     })
@@ -203,7 +203,7 @@ describe('posts/descriptor — updatePostMeta', () => {
   })
 
   it('does not invalidate or index when an unpublished post meta is updated', async () => {
-    const created = await createPostMeta(db, { slug: 'draft', title: 'Draft' }, 1, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { slug: 'draft', title: 'Draft' }, ADMIN_ACTOR, 1)
     vi.clearAllMocks()
 
     await updatePostMeta(db, { id: Number(created.id), slug: 'draft', title: 'Draft v2' }, ADMIN_ACTOR)
@@ -289,7 +289,7 @@ describe('posts/descriptor — unpublishPostMeta', () => {
   })
 
   it('is a no-op on an already-draft post: no write, no invalidation, same draft DTO', async () => {
-    const created = await createPostMeta(db, { slug: 'draft', title: 'Draft' }, 1, ADMIN_ACTOR)
+    const created = await createPostMeta(db, { slug: 'draft', title: 'Draft' }, ADMIN_ACTOR, 1)
     const postId = Number(created.id)
     const stamp = new Date('2026-01-15T08:00:00.000Z')
     await db.update(postMetaTable).set({ updatedAt: stamp }).where(eq(postMetaTable.id, postId))

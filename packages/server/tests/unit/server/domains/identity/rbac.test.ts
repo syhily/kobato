@@ -1,11 +1,12 @@
 import {
   canEditImage,
   canEditPost,
+  canSetBadge,
   isAdmin,
   isCommentOwner,
-  toActor,
+  actorOf,
   type Actor,
-} from '@kobato/server/domains/identity/service'
+} from '@kobato/server/domains/identity/types'
 import { describe, expect, it } from 'vitest'
 
 function actor(role: Actor['role'], id = 1): Actor {
@@ -13,9 +14,9 @@ function actor(role: Actor['role'], id = 1): Actor {
 }
 
 describe('auth/rbac', () => {
-  it('builds a numeric actor once at the boundary', () => {
-    expect(toActor({ id: '42', role: 'author' })).toEqual({ id: 42, role: 'author' })
-    expect(toActor({ id: 7, role: 'admin' })).toEqual({ id: 7, role: 'admin' })
+  it('builds a numeric Actor once at the boundary', () => {
+    expect(actorOf({ id: '42', role: 'author' })).toEqual({ id: 42, role: 'author' })
+    expect(actorOf({ id: 7, role: 'admin' })).toEqual({ id: 7, role: 'admin' })
   })
 
   it('checks admin role via isAdmin', () => {
@@ -27,6 +28,12 @@ describe('auth/rbac', () => {
     expect(isCommentOwner(actor('author', 5), { userId: 5 })).toBe(true)
     expect(isCommentOwner(actor('author', 5), { userId: 6 })).toBe(false)
     expect(isCommentOwner(actor('author', 5), { userId: null })).toBe(false)
+  })
+
+  it('allows only author and admin roles to set badges', () => {
+    expect(canSetBadge(actor('admin'))).toBe(true)
+    expect(canSetBadge(actor('author'))).toBe(true)
+    expect(canSetBadge(actor('visitor'))).toBe(false)
   })
 
   it('allows admins or owners to edit posts and images', () => {

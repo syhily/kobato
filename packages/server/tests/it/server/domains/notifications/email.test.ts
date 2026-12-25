@@ -1,5 +1,5 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
-import type { SessionUser } from '@kobato/server/domains/identity/types'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -70,8 +70,8 @@ async function seedUser(role: Role, name: string): Promise<number> {
   return rows[0].id
 }
 
-function viewer(id: number, role: Role, name = 'viewer'): SessionUser {
-  return { id: String(id), name, email: `${name}@example.com`, website: null, role }
+function viewerActor(id: number, role: Role, name = 'viewer'): Actor & { name: string } {
+  return { id, role, name }
 }
 
 async function settle(): Promise<void> {
@@ -208,7 +208,7 @@ describe('notifications email — replies', () => {
 
     await replyToThread(
       db,
-      viewer(visitorId, 'visitor', 'visitor'),
+      viewerActor(visitorId, 'visitor', 'visitor'),
       { threadId: root.threadId, body: '回复' },
       getBlogSettingsBundleSync(),
     )
@@ -229,7 +229,7 @@ describe('notifications email — replies', () => {
 
     await replyToThread(
       db,
-      viewer(visitorId, 'visitor', 'visitor'),
+      viewerActor(visitorId, 'visitor', 'visitor'),
       { threadId: root.threadId, body: '想问问' },
       getBlogSettingsBundleSync(),
     )

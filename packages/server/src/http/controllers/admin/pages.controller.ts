@@ -1,6 +1,7 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import {
   getPageDetailForAdmin,
   listPageRevisionsForAdmin,
@@ -33,7 +34,7 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
   const meta = { ...metaWriteInputFromWire(input), showFriends: input.showFriends }
   const dto =
     input.id === undefined
-      ? await createPageMeta(context.db, meta, idFromString(context.viewer.id), context.settings)
+      ? await createPageMeta(context.db, meta, actorOf(context.viewer), context.settings)
       : await updatePageMeta(context.db, { ...meta, id: idFromString(input.id) }, context.settings)
   return { page: dto }
 })

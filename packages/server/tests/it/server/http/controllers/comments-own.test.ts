@@ -1,17 +1,27 @@
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
+import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { commentsAuthedRouter } from '@kobato/server/http/controllers/account/comments-authed.controller'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
+import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
 const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
+  resetTaskQueues()
+})
+
+afterEach(async () => {
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 async function seedVisitor(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {
@@ -64,66 +74,70 @@ function ctxFor(userId: number) {
   return makeAuthedCtx({ userId: String(userId), role: 'visitor', db })
 }
 
-describe('publicCommentsRouter — delete-request wire shape', () => {
-  beforeEach(() => {
-    resetTaskQueues()
-  })
+async function auditRowsFor(action: string) {
+  await drainRuntimeTasks()
+  return db.select().from(auditLog).where(eq(auditLog.action, action))
+}
 
-  afterEach(async () => {
-    resetTaskQueues()
-  })
-
-  it('requestDeleteOwn returns the wire comment with the flag set', async () => {
-    const u = await seedVisitor({ name: 'U7', email: 'u7@x.com' })
+describe('commentsAuthedRouter own comment mutations — wire and audit boundary', () => {
+  it('requestDeleteOwn records comment_delete_requested once across the idempotent no-op', async () => {
+    const u = await seedVisitor()
     const pid = await seedPost('Delete Audit Post', 'delete-audit-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
+    const ctx = ctxFor(u)
 
-    const res = await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
-    expect(res.comment.id).toBe(String(cid))
-    expect(res.comment.deleteRequestedAt).not.toBeNull()
+    const first = await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctx })
+    const second = await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctx })
+
+    expect(first.comment.deleteRequestedAt).not.toBeNull()
+    expect(second.comment.deleteRequestedAt).toBe(first.comment.deleteRequestedAt)
+    const rows = await auditRowsFor('comment_delete_requested')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ actorId: u, resourceType: 'comment', resourceId: String(cid) })
   })
 
-  it('requestDeleteOwn returns the same wire comment on the idempotent no-op path', async () => {
-    const u = await seedVisitor({ name: 'U8', email: 'u8@x.com' })
-    const pid = await seedPost('Delete Audit Twice', 'delete-audit-twice')
-    const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
-
-    await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
-    const res = await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
-    expect(res.comment.deleteRequestedAt).not.toBeNull()
-  })
-
-  it('cancelDeleteOwn returns the wire comment with the flag cleared', async () => {
-    const u = await seedVisitor({ name: 'U9', email: 'u9@x.com' })
+  it('cancelDeleteOwn clears the flag and records comment_delete_request_cancelled', async () => {
+    const u = await seedVisitor()
     const pid = await seedPost('Cancel Audit Post', 'cancel-audit-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
+    const ctx = ctxFor(u)
 
-    await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
-    const res = await call(commentsAuthedRouter.cancelDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
-    expect(res.comment.id).toBe(String(cid))
+    await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctx })
+    const res = await call(commentsAuthedRouter.cancelDeleteOwn, { commentId: String(cid) }, { context: ctx })
+
     expect(res.comment.deleteRequestedAt).toBeNull()
-  })
-})
-
-describe('commentsAuthedRouter.updateOwn', () => {
-  beforeEach(() => {
-    resetTaskQueues()
+    expect(await auditRowsFor('comment_delete_request_cancelled')).toHaveLength(1)
   })
 
-  afterEach(async () => {
-    resetTaskQueues()
-  })
-
-  it('returns the updated wire comment', async () => {
-    const u = await seedVisitor({ name: 'U10', email: 'u10@x.com' })
+  it('updateOwn edits an owned comment and records comment_own_updated with the numeric actor id', async () => {
+    const u = await seedVisitor()
     const pid = await seedPost('Own Edit Post', 'own-edit-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const body = makeCommentBody('edited body')
     const res = await call(commentsAuthedRouter.updateOwn, { commentId: String(cid), body }, { context: ctxFor(u) })
 
-    expect(res.comment.id).toBe(String(cid))
     expect(res.comment.userId).toBe(String(u))
     expect(res.comment.body).toContain('edited body')
+    const rows = await auditRowsFor('comment_own_updated')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ actorId: u, actorRole: 'visitor', resourceId: String(cid) })
+  })
+
+  it('does not record audit when a stranger edits another user comment', async () => {
+    const owner = await seedVisitor()
+    const stranger = await seedVisitor()
+    const pid = await seedPost('Foreign Edit Post', 'foreign-edit-post')
+    const cid = await seedComment({ userId: owner, ownerId: pid, type: 'post' })
+
+    await expect(
+      call(
+        commentsAuthedRouter.updateOwn,
+        { commentId: String(cid), body: makeCommentBody('hijack') },
+        { context: ctxFor(stranger) },
+      ),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+
+    expect(await auditRowsFor('comment_own_updated')).toHaveLength(0)
   })
 })

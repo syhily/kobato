@@ -27,16 +27,16 @@ beforeEach(async () => {
 describe('pages/descriptor — createPageMeta / updatePageMeta validation', () => {
   it('rejects slugs that contain illegal characters', async () => {
     await expect(
-      createPageMeta(db, { slug: 'About Me', title: 'x' }, null, getBlogSettingsBundleSync()),
+      createPageMeta(db, { slug: 'About Me', title: 'x' }, { id: 1, role: 'admin' }, getBlogSettingsBundleSync()),
     ).rejects.toBeInstanceOf(DomainError)
     expect(await db.select().from(pageMetaTable)).toHaveLength(0)
   })
 
   it('rejects reserved slugs that would shadow public routes', async () => {
     for (const slug of ['posts', 'cats', 'tags', 'admin', 'api']) {
-      await expect(createPageMeta(db, { slug, title: 't' }, null, getBlogSettingsBundleSync())).rejects.toBeInstanceOf(
-        DomainError,
-      )
+      await expect(
+        createPageMeta(db, { slug, title: 't' }, { id: 1, role: 'admin' }, getBlogSettingsBundleSync()),
+      ).rejects.toBeInstanceOf(DomainError)
     }
     expect(await db.select().from(pageMetaTable)).toHaveLength(0)
   })
@@ -53,7 +53,12 @@ describe('pages/descriptor — createPageMeta / updatePageMeta validation', () =
   })
 
   it('createPageMeta always inserts status=draft even when input says true', async () => {
-    const dto = await createPageMeta(db, { title: 'New Page', published: true }, null, getBlogSettingsBundleSync())
+    const dto = await createPageMeta(
+      db,
+      { title: 'New Page', published: true },
+      { id: 1, role: 'admin' },
+      getBlogSettingsBundleSync(),
+    )
 
     expect(dto.published).toBe(false)
     const rows = await db.select().from(pageMetaTable)

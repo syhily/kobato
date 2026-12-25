@@ -1,3 +1,5 @@
+import type { HandlerContext } from '@kobato/server/http/request-context'
+
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
@@ -22,7 +24,7 @@ import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 const impl = implementForAccess(adminCommentsContract, 'admin')
 
 const approve = impl.approve.handler(async ({ input, context }) => {
-  await approveComment(context.db, input.commentId, siteIdentityOf(context))
+  await approveComment(context.db, idFromString(input.commentId), siteIdentityOf(context))
 })
 
 const deleteOne = impl.delete.handler(async ({ input, context }) => {
@@ -30,7 +32,7 @@ const deleteOne = impl.delete.handler(async ({ input, context }) => {
 })
 
 const editOne = impl.edit.handler(async ({ input, context }) => {
-  const updated = await updateComment(context.db, input.commentId, input.body)
+  const updated = await updateComment(context.db, idFromString(input.commentId), input.body)
   if (!updated) {
     throw new DomainError('NOT_FOUND', descriptorFor('comments.error.updateFailed'))
   }
@@ -87,7 +89,7 @@ const searchAuthorsProc = impl.searchAuthors.handler(async ({ input, context }) 
 })
 
 const approveCommentDeletion = impl.approveCommentDeletion.handler(async ({ input, context }) => {
-  await resolveCommentDeleteRequest(context.db, input.commentId, input.approve, context)
+  await resolveCommentDeleteRequest(context.db, idFromString(input.commentId), input.approve)
   return { success: true }
 })
 
@@ -118,6 +120,6 @@ export const adminCommentsRouter = impl.router({
   getRaw,
 })
 
-function siteIdentityOf(context: import('@kobato/server/http/request-context').HandlerContext) {
+function siteIdentityOf(context: HandlerContext) {
   return requireBlogSettingsSection('siteIdentity', context.settings)
 }

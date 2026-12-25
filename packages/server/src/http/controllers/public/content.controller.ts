@@ -4,7 +4,6 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
-import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import {
@@ -26,7 +25,7 @@ import { countPublicPosts } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { listAllFriends } from '@kobato/server/domains/friends/service'
-import { toActor } from '@kobato/server/domains/identity/service'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import { resolveFontsForRender } from '@kobato/server/domains/media/fonts/render'
 import { resolveBodyHtml } from '@kobato/server/domains/publishing/body-html'
 import { selectSidebarPosts } from '@kobato/server/domains/publishing/featured'
@@ -255,18 +254,13 @@ const postsList = impl.posts.list.handler(async ({ input, context }) => {
 })
 
 const search = impl.use(resourceRateLimit).search.handler(async ({ input, context }) => {
-  const auditContext: AuditContext = {
-    viewer: context.viewer,
-    clientAddress: context.clientAddress,
-    requestFacts: context.requestFacts,
-  }
   return servePublicRead(context, input.ifNoneMatch, async () => {
     const listing = await searchPipeline(context.db, {
       keyword: input.keyword,
       num: input.num,
       locale: context.localization.locale,
       settings: context.settings,
-      auditContext,
+      auditContext: context,
     })
     if (isContentRedirectSignal(listing)) {
       return listing
@@ -337,7 +331,7 @@ async function loadPostDetailEntry(
   const preview = await loadPostPreview({
     db,
     slug,
-    actor: context.viewer === null ? null : toActor(context.viewer),
+    actor: context.viewer === null ? null : actorOf(context.viewer),
   })
   if (isContentRedirectSignal(preview)) {
     return preview
@@ -408,7 +402,7 @@ async function loadPageDetailEntry(
     db,
     slug,
     wantsDraftPreview,
-    actor: context.viewer === null ? null : toActor(context.viewer),
+    actor: context.viewer === null ? null : actorOf(context.viewer),
   })
   if (isContentRedirectSignal(preview)) {
     return preview

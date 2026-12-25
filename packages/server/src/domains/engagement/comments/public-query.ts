@@ -26,7 +26,6 @@ import {
 import { ensureMetric } from '@kobato/db/sqlite/operations/system/metric'
 import { toCommentMarkdown } from '@kobato/server/domains/engagement/comments/comment-body'
 import { toLatestComment } from '@kobato/server/domains/engagement/comments/projection'
-import { userSession } from '@kobato/server/domains/identity/service'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createHash } from 'node:crypto'
 
@@ -63,7 +62,7 @@ export async function loadComments(
   options: { ensurePage?: boolean; settings: BlogSettingsBundle | null },
 ): Promise<Comments | null> {
   const ensurePage = options.ensurePage ?? true
-  const user = userSession(session)
+  const user = session.get('user')
   const role = user?.role ?? null
   const pendingArray: boolean[] = hasAtLeast(role, 'admin') ? [false, true] : [false]
   const currentUserId = user?.id ? idFromString(user.id) : undefined

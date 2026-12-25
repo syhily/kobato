@@ -9,7 +9,6 @@ import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { handleCredentialLogin } from '@kobato/server/domains/identity/credential'
 import { handleOtpCancel } from '@kobato/server/domains/identity/otp'
 import { establishLoginSession, logout } from '@kobato/server/domains/identity/primitives'
-import { canEditPost, userSession } from '@kobato/server/domains/identity/service'
 import { revokeSessionWithGuard } from '@kobato/server/domains/identity/session-guard'
 import { getRequestSession } from '@kobato/server/domains/identity/session-storage'
 import {
@@ -25,6 +24,7 @@ import {
   verifySetupToken,
   liveSetupToken,
 } from '@kobato/server/domains/identity/setup-token'
+import { canEditPost } from '@kobato/server/domains/identity/types'
 import {
   issueOtpToken,
   issueResetToken,
@@ -474,7 +474,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
       new Request('http://localhost/', { headers: { Cookie: result.setCookie.split(';')[0] } }),
     )
     await logout(session2)
-    expect(userSession(session2)).toBeUndefined()
+    expect(session2.get('user')).toBeUndefined()
   })
 
   it('revokes other sessions when revokeOtherSessions is set', async () => {

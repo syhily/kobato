@@ -5,7 +5,7 @@ import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview, parseAnalyticsSearch } from '@kobato/server/domains/analytics/admin-query'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
-import { toActor } from '@kobato/server/domains/identity/service'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import { assertOwnPostOr404 } from '@kobato/server/domains/publishing/access'
 import {
   getPostDetailForAdmin,
@@ -33,10 +33,10 @@ import { createServerTranslator } from '@kobato/server/infra/i18n'
 const impl = implementForAccess(adminPostsContract, 'author')
 const actions = CONTENT_AUDIT_ACTIONS.post
 
-const list = impl.list.handler(({ input, context }) => listPostsForAdmin(context.db, input, toActor(context.viewer)))
+const list = impl.list.handler(({ input, context }) => listPostsForAdmin(context.db, input, actorOf(context.viewer)))
 
 const get = impl.get.handler(({ input, context }) =>
-  getPostDetailForAdmin(context.db, idFromString(input.id), toActor(context.viewer)),
+  getPostDetailForAdmin(context.db, idFromString(input.id), actorOf(context.viewer)),
 )
 
 const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, context }) => {
@@ -48,23 +48,23 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
     alias: input.alias,
     pinnedAt: metaDateFromWire(input.pinnedAt),
   }
-  const actor = toActor(context.viewer)
+  const actor = actorOf(context.viewer)
   const dto =
     input.id === undefined
-      ? await createPostMeta(context.db, meta, actor.id, actor)
+      ? await createPostMeta(context.db, meta, actor)
       : await updatePostMeta(context.db, { ...meta, id: idFromString(input.id) }, actor)
   return { post: dto }
 })
 
 const deletePost = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await deletePostMeta(context.db, idFromString(input.id), toActor(context.viewer))
+  const result = await deletePostMeta(context.db, idFromString(input.id), actorOf(context.viewer))
   if (!result.deleted) {
     throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'post' }))
   }
 })
 
 const restore = impl.restore.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await restorePostMeta(context.db, idFromString(input.id), toActor(context.viewer))
+  const result = await restorePostMeta(context.db, idFromString(input.id), actorOf(context.viewer))
   if (!result.restored) {
     throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotDeleted', { entity: 'post' }))
   }
@@ -78,7 +78,7 @@ const restore = impl.restore.use(contentWrite).handler(async ({ context, input }
 })
 
 const unpublish = impl.unpublish.use(contentWrite).handler(async ({ context, input }) => {
-  const { dto, unpublished } = await unpublishPostMeta(context.db, idFromString(input.id), toActor(context.viewer))
+  const { dto, unpublished } = await unpublishPostMeta(context.db, idFromString(input.id), actorOf(context.viewer))
   if (unpublished) {
     recordAuditEventFromContext(context, { action: actions.unpublished, resourceType: 'post', resourceId: input.id })
   }
@@ -104,16 +104,14 @@ const publishLatest = impl.publishLatest.use(contentWrite).handler(({ input, con
 )
 
 const listRevisions = impl.listRevisions.handler(async ({ context, input }) => ({
-  revisions: await listPostRevisionsForAdmin(context.db, idFromString(input.id), toActor(context.viewer)),
+  revisions: await listPostRevisionsForAdmin(context.db, idFromString(input.id), actorOf(context.viewer)),
 }))
 
-const mySummary = impl.mySummary.handler(({ context }) =>
-  getPostsSummaryForAdmin(context.db, idFromString(context.viewer.id)),
-)
+const mySummary = impl.mySummary.handler(({ context }) => getPostsSummaryForAdmin(context.db, actorOf(context.viewer)))
 
 const analytics = impl.analytics.handler(async ({ input, context }) => {
   const meta = findEntityMetaById(context.db, 'post', input.postId)
-  assertOwnPostOr404(meta, toActor(context.viewer))
+  assertOwnPostOr404(meta, actorOf(context.viewer))
   const tags = await findTagNamesByPostId(context.db, input.postId)
   const post = toAdminPostDto(meta, { tags })
   const overview = await loadAnalyticsOverview(getAnalyticsReader(), {

@@ -1,7 +1,6 @@
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
-import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import {
@@ -10,24 +9,17 @@ import {
   requestOwnCommentDeletion,
   resolveCommentDeleteRequest,
 } from '@kobato/server/domains/engagement/comments/moderate'
-import { toActor } from '@kobato/server/domains/identity/service'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { actorOf } from '@kobato/server/domains/identity/types'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
-import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  resetTaskQueues()
-})
-
-afterEach(async () => {
-  resetTaskQueues()
 })
 
 async function seedVisitor(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {
@@ -89,19 +81,10 @@ async function seedAdmin(opts: Partial<typeof user.$inferInsert> = {}): Promise<
   })
 }
 
-function adminCtxFor(adminId: number) {
-  return makeAuthedCtx({ userId: String(adminId), role: 'admin', db })
-}
-
 const EDITED_BODY = makeCommentBody('edited body')
 
-async function auditRowsFor(action: string) {
-  await drainRuntimeTasks()
-  return db.select().from(auditLog).where(eq(auditLog.action, action))
-}
-
 describe('editOwnComment — update-own flow with the reply edit lock', () => {
-  it('edits the owned comment and audits comment_own_updated', async () => {
+  it('edits the owned comment and persists the new body', async () => {
     const u = await seedVisitor({ name: 'U1', email: 'u1@x.com' })
     const pid = await seedPost('Edit Flow Post', 'edit-flow-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
@@ -109,21 +92,14 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     const ctx = ctxFor(u)
     const updated = await editOwnComment(
       db,
-      String(cid),
+      cid,
       EDITED_BODY,
-      toActor(ctx.viewer!),
-      ctx,
+      actorOf(ctx.viewer!),
       requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
     )
 
     expect(updated.id).toBe(cid)
     expect(JSON.stringify(updated.body)).toContain('edited body')
-
-    const rows = await auditRowsFor('comment_own_updated')
-    expect(rows).toHaveLength(1)
-    expect(rows[0].resourceType).toBe('comment')
-    expect(rows[0].resourceId).toBe(String(cid))
-    expect(rows[0].actorId).toBe(u)
   })
 
   it('rejects with NOT_FOUND when the comment belongs to somebody else', async () => {
@@ -136,10 +112,9 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     await expect(
       editOwnComment(
         db,
-        String(cid),
+        cid,
         EDITED_BODY,
-        toActor(ctx.viewer!),
-        ctx,
+        actorOf(ctx.viewer!),
         requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
       ),
     ).rejects.toMatchObject({
@@ -163,10 +138,9 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     await expect(
       editOwnComment(
         db,
-        String(cid),
+        cid,
         EDITED_BODY,
-        toActor(ctx.viewer!),
-        ctx,
+        actorOf(ctx.viewer!),
         requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
       ),
     ).rejects.toMatchObject({
@@ -185,10 +159,9 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     await expect(
       editOwnComment(
         db,
-        String(cid),
+        cid,
         EDITED_BODY,
-        toActor(ctx.viewer!),
-        ctx,
+        actorOf(ctx.viewer!),
         requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
       ),
     ).rejects.toMatchObject({
@@ -198,7 +171,6 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
     expect(row.content).toBe('hello')
-    expect(await auditRowsFor('comment_own_updated')).toHaveLength(0)
   })
 
   it('still allows the edit when the only replies are pending or deleted', async () => {
@@ -219,10 +191,9 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     const ctx = ctxFor(u)
     const updated = await editOwnComment(
       db,
-      String(cid),
+      cid,
       EDITED_BODY,
-      toActor(ctx.viewer!),
-      ctx,
+      actorOf(ctx.viewer!),
       requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
     )
     expect(JSON.stringify(updated.body)).toContain('edited body')
@@ -230,7 +201,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
 })
 
 describe('resolveCommentDeleteRequest — admin delete-request state machine', () => {
-  it('approve soft-deletes the comment and audits comment_delete_request_approved', async () => {
+  it('approve soft-deletes the comment and keeps the request marker', async () => {
     const u = await seedVisitor({ name: 'U7', email: 'u7@x.com' })
     const pid = await seedPost('Approve Deletion Post', 'approve-deletion-post')
     const cid = await seedComment({
@@ -241,20 +212,14 @@ describe('resolveCommentDeleteRequest — admin delete-request state machine', (
       deleteRequestedBy: u,
     })
 
-    const admin = await seedAdmin()
-    await resolveCommentDeleteRequest(db, String(cid), true, adminCtxFor(admin))
+    await resolveCommentDeleteRequest(db, cid, true)
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
     expect(row.deletedAt).not.toBeNull()
     expect(row.deleteRequestedAt).not.toBeNull()
-
-    const rows = await auditRowsFor('comment_delete_request_approved')
-    expect(rows).toHaveLength(1)
-    expect(rows[0].resourceType).toBe('comment')
-    expect(rows[0].resourceId).toBe(String(cid))
   })
 
-  it('reject clears the delete request and audits comment_delete_request_rejected', async () => {
+  it('reject clears the delete request', async () => {
     const u = await seedVisitor({ name: 'U8', email: 'u8@x.com' })
     const pid = await seedPost('Reject Deletion Post', 'reject-deletion-post')
     const cid = await seedComment({
@@ -265,23 +230,17 @@ describe('resolveCommentDeleteRequest — admin delete-request state machine', (
       deleteRequestedBy: u,
     })
 
-    const admin = await seedAdmin()
-    await resolveCommentDeleteRequest(db, String(cid), false, adminCtxFor(admin))
+    await resolveCommentDeleteRequest(db, cid, false)
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
     expect(row.deletedAt).toBeNull()
     expect(row.deleteRequestedAt).toBeNull()
     expect(row.deleteRequestedBy).toBeNull()
-
-    const rows = await auditRowsFor('comment_delete_request_rejected')
-    expect(rows).toHaveLength(1)
-    expect(rows[0].resourceType).toBe('comment')
-    expect(rows[0].resourceId).toBe(String(cid))
   })
 
   it('rejects with NOT_FOUND when the comment does not exist', async () => {
-    const admin = await seedAdmin()
-    await expect(resolveCommentDeleteRequest(db, '424242', true, adminCtxFor(admin))).rejects.toMatchObject({
+    await seedAdmin()
+    await expect(resolveCommentDeleteRequest(db, 424242, true)).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'comments.error.notFound' },
     })
@@ -292,49 +251,43 @@ describe('resolveCommentDeleteRequest — admin delete-request state machine', (
     const pid = await seedPost('No Request Post', 'no-request-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
-    const admin = await seedAdmin()
-    await expect(resolveCommentDeleteRequest(db, String(cid), true, adminCtxFor(admin))).rejects.toMatchObject({
+    await seedAdmin()
+    await expect(resolveCommentDeleteRequest(db, cid, true)).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'comments.error.noPendingDelete' },
     })
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
     expect(row.deletedAt).toBeNull()
-    expect(await auditRowsFor('comment_delete_request_approved')).toHaveLength(0)
   })
 })
 
 describe('requestOwnCommentDeletion — visitor delete-request flow', () => {
-  it('flags the owned comment and audits comment_delete_requested', async () => {
+  it('flags the owned comment for deletion', async () => {
     const u = await seedVisitor({ name: 'U10', email: 'u10@x.com' })
     const pid = await seedPost('Request Deletion Post', 'request-deletion-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    const updated = await requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
+    const { comment: updated } = await requestOwnCommentDeletion(db, cid, actorOf(ctx.viewer!))
 
     expect(updated.id).toBe(cid)
     expect(updated.deleteRequestedAt).not.toBeNull()
     expect(updated.deleteRequestedBy).toBe(u)
-
-    const rows = await auditRowsFor('comment_delete_requested')
-    expect(rows).toHaveLength(1)
-    expect(rows[0].resourceType).toBe('comment')
-    expect(rows[0].resourceId).toBe(String(cid))
-    expect(rows[0].actorId).toBe(u)
   })
 
-  it('is an idempotent no-op when the flag is already set — no rewrite, no duplicate audit', async () => {
+  it('is an idempotent no-op when the flag is already set', async () => {
     const u = await seedVisitor({ name: 'U11', email: 'u11@x.com' })
     const pid = await seedPost('Request Deletion Twice', 'request-deletion-twice')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    const first = await requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
-    const second = await requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
+    const first = await requestOwnCommentDeletion(db, cid, actorOf(ctx.viewer!))
+    const firstRow = first.comment
+    const second = await requestOwnCommentDeletion(db, cid, actorOf(ctx.viewer!))
+    const secondRow = second.comment
 
-    expect(second.deleteRequestedAt).toEqual(first.deleteRequestedAt)
-    expect(await auditRowsFor('comment_delete_requested')).toHaveLength(1)
+    expect(secondRow.deleteRequestedAt).toEqual(firstRow.deleteRequestedAt)
   })
 
   it('rejects with NOT_FOUND when the comment belongs to somebody else', async () => {
@@ -344,36 +297,29 @@ describe('requestOwnCommentDeletion — visitor delete-request flow', () => {
     const cid = await seedComment({ userId: owner, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(stranger)
-    await expect(requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
+    await expect(requestOwnCommentDeletion(db, cid, actorOf(ctx.viewer!))).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'error.api.notFound' },
     })
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
     expect(row.deleteRequestedAt).toBeNull()
-    expect(await auditRowsFor('comment_delete_requested')).toHaveLength(0)
   })
 })
 
 describe('cancelOwnCommentDeletion — visitor cancel-delete-request flow', () => {
-  it('clears the pending request and audits comment_delete_request_cancelled', async () => {
+  it('clears the pending delete request', async () => {
     const u = await seedVisitor({ name: 'U14', email: 'u14@x.com' })
     const pid = await seedPost('Cancel Deletion Post', 'cancel-deletion-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    await requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
-    const updated = await cancelOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
+    await requestOwnCommentDeletion(db, cid, actorOf(ctx.viewer!))
+    const updated = await cancelOwnCommentDeletion(db, cid, actorOf(ctx.viewer!))
 
     expect(updated.id).toBe(cid)
     expect(updated.deleteRequestedAt).toBeNull()
     expect(updated.deleteRequestedBy).toBeNull()
-
-    const rows = await auditRowsFor('comment_delete_request_cancelled')
-    expect(rows).toHaveLength(1)
-    expect(rows[0].resourceType).toBe('comment')
-    expect(rows[0].resourceId).toBe(String(cid))
-    expect(rows[0].actorId).toBe(u)
   })
 
   it('rejects with CONFLICT when there is no pending delete request', async () => {
@@ -382,11 +328,10 @@ describe('cancelOwnCommentDeletion — visitor cancel-delete-request flow', () =
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    await expect(cancelOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
+    await expect(cancelOwnCommentDeletion(db, cid, actorOf(ctx.viewer!))).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'comments.error.withdrawFailed' },
     })
-    expect(await auditRowsFor('comment_delete_request_cancelled')).toHaveLength(0)
   })
 
   it('rejects with NOT_FOUND when the comment belongs to somebody else', async () => {
@@ -402,13 +347,12 @@ describe('cancelOwnCommentDeletion — visitor cancel-delete-request flow', () =
     })
 
     const ctx = ctxFor(stranger)
-    await expect(cancelOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
+    await expect(cancelOwnCommentDeletion(db, cid, actorOf(ctx.viewer!))).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'error.api.notFound' },
     })
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
     expect(row.deleteRequestedAt).not.toBeNull()
-    expect(await auditRowsFor('comment_delete_request_cancelled')).toHaveLength(0)
   })
 })

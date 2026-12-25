@@ -1,16 +1,17 @@
 import type { AuditAction } from '@kobato/api/contracts/admin/audit'
+import type { Role } from '@kobato/api/floor/auth/roles'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
 export interface AuditContext {
-  viewer: { id: number | string; role?: string } | null
+  viewer: { id: string; role: Role } | null
   clientAddress: string
   requestFacts: RequestFacts
 }
 
 export interface AuditEventInput {
   action: AuditAction
-  actorId?: number | string | null
-  actorRole?: string | null
+  actorId?: number | null
+  actorRole?: Role | null
   resourceType: string
   resourceId?: string | null
   details?: Record<string, unknown>

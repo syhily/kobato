@@ -1,5 +1,5 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import type { Actor } from '@kobato/server/domains/identity/service'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'

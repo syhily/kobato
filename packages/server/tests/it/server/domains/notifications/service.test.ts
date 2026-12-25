@@ -1,5 +1,5 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
-import type { SessionUser } from '@kobato/server/domains/identity/types'
+import type { Actor } from '@kobato/server/domains/identity/types'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
@@ -46,8 +46,8 @@ async function seedUser(role: Role, name: string): Promise<number> {
   return rows[0].id
 }
 
-function viewer(id: number, role: Role, name = 'user'): SessionUser {
-  return { id: String(id), name, email: `${name}@example.com`, website: null, role }
+function viewerActor(id: number, role: Role, name = 'user'): Actor & { name: string } {
+  return { id, role, name }
 }
 
 function captureError(fn: () => void): unknown {
@@ -210,7 +210,7 @@ describe('notifications / inbox', () => {
     expect(inbox.items[0].body).toBe(fullBody.slice(0, 200))
     expect(inbox.items[0].body).toHaveLength(200)
 
-    const thread = await getThread(db, viewer(visitorId, 'visitor'), root.threadId)
+    const thread = await getThread(db, viewerActor(visitorId, 'visitor'), root.threadId)
     expect(thread.messages[0].body).toBe(fullBody)
     expect(thread.messages[0].body).toHaveLength(300)
   })
@@ -293,7 +293,7 @@ describe('notifications / threads & replies', () => {
 
     const reply = await replyToThread(
       db,
-      viewer(visitorId, 'visitor'),
+      viewerActor(visitorId, 'visitor'),
       { threadId: root.threadId, body: '有！' },
       getBlogSettingsBundleSync(),
     )
@@ -301,7 +301,7 @@ describe('notifications / threads & replies', () => {
     expect(reply.threadId).toBe(root.threadId)
     expect(unreadCount(db, adminId)).toBe(1)
 
-    const thread = await getThread(db, viewer(adminId, 'admin'), root.threadId)
+    const thread = await getThread(db, viewerActor(adminId, 'admin'), root.threadId)
     expect(thread.messages).toHaveLength(2)
     expect(thread.canReply).toBe(true)
     expect(thread.messages[0].sender?.id).toBe(String(adminId))
@@ -325,7 +325,7 @@ describe('notifications / threads & replies', () => {
     await expect(
       replyToThread(
         db,
-        viewer(adminId, 'admin'),
+        viewerActor(adminId, 'admin'),
         { threadId: root.threadId, body: '还在吗' },
         getBlogSettingsBundleSync(),
       ),
@@ -341,7 +341,7 @@ describe('notifications / threads & replies', () => {
 
     const reply = await replyToThread(
       db,
-      viewer(visitorId, 'visitor'),
+      viewerActor(visitorId, 'visitor'),
       { threadId: root.threadId, body: '赞' },
       getBlogSettingsBundleSync(),
     )
@@ -355,18 +355,18 @@ describe('notifications / threads & replies', () => {
     expect(forkThreadId).not.toBe(root.threadId)
     expect(reply.threadId).toBe(forkThreadId)
 
-    const rootThread = await getThread(db, viewer(adminA, 'admin'), root.threadId)
+    const rootThread = await getThread(db, viewerActor(adminA, 'admin'), root.threadId)
     expect(rootThread.messages).toHaveLength(1)
 
     await replyToThread(
       db,
-      viewer(adminB, 'admin', 'adminB'),
+      viewerActor(adminB, 'admin', 'adminB'),
       { threadId: forkThreadId, body: '谢谢反馈' },
       getBlogSettingsBundleSync(),
     )
     expect(unreadCount(db, visitorId)).toBe(2)
 
-    const fork = await getThread(db, viewer(visitorId, 'visitor'), forkThreadId)
+    const fork = await getThread(db, viewerActor(visitorId, 'visitor'), forkThreadId)
     expect(fork.messages.map((message) => message.body)).toEqual(['赞', '谢谢反馈'])
     expect(fork.canReply).toBe(true)
   })
@@ -379,7 +379,7 @@ describe('notifications / threads & replies', () => {
 
     await replyToThread(
       db,
-      viewer(v1, 'visitor', 'v1'),
+      viewerActor(v1, 'visitor', 'v1'),
       { threadId: root.threadId, body: '赞' },
       getBlogSettingsBundleSync(),
     )
@@ -396,12 +396,12 @@ describe('notifications / threads & replies', () => {
     const root = sendBroadcast(db, adminId, { title: '新功能', body: '欢迎反馈', replyable: true })
     await replyToThread(
       db,
-      viewer(v1, 'visitor', 'v1'),
+      viewerActor(v1, 'visitor', 'v1'),
       { threadId: root.threadId, body: '私密反馈内容' },
       getBlogSettingsBundleSync(),
     )
 
-    const thread = await getThread(db, viewer(v2, 'visitor', 'v2'), root.threadId)
+    const thread = await getThread(db, viewerActor(v2, 'visitor', 'v2'), root.threadId)
     expect(thread.messages.map((message) => message.body)).toEqual(['欢迎反馈'])
   })
 
@@ -412,7 +412,7 @@ describe('notifications / threads & replies', () => {
 
     await replyToThread(
       db,
-      viewer(v1, 'visitor', 'v1'),
+      viewerActor(v1, 'visitor', 'v1'),
       { threadId: root.threadId, body: '赞' },
       getBlogSettingsBundleSync(),
     )
@@ -421,7 +421,7 @@ describe('notifications / threads & replies', () => {
     expect(inbox.items).toHaveLength(1)
     expect(inbox.items[0].read).toBe(true)
     expect(inbox.items[0].title).toBe('新功能')
-    const fork = await getThread(db, viewer(v1, 'visitor', 'v1'), Number(inbox.items[0].threadId))
+    const fork = await getThread(db, viewerActor(v1, 'visitor', 'v1'), Number(inbox.items[0].threadId))
     expect(fork.messages[0].mine).toBe(true)
     expect(fork.canReply).toBe(true)
     expect(unreadCount(db, v1)).toBe(1)
@@ -432,7 +432,12 @@ describe('notifications / threads & replies', () => {
     await seedUser('visitor', 'visitor')
     const root = sendBroadcast(db, adminId, { title: '公告', body: 'b', replyable: true })
     await expect(
-      replyToThread(db, viewer(adminId, 'admin'), { threadId: root.threadId, body: 'x' }, getBlogSettingsBundleSync()),
+      replyToThread(
+        db,
+        viewerActor(adminId, 'admin'),
+        { threadId: root.threadId, body: 'x' },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toThrow(DomainError)
   })
 
@@ -441,7 +446,7 @@ describe('notifications / threads & replies', () => {
     await seedUser('visitor', 'visitor')
     const root = sendBroadcast(db, adminId, { title: '公告', body: 'b', replyable: true })
 
-    const thread = await getThread(db, viewer(adminId, 'admin'), root.threadId)
+    const thread = await getThread(db, viewerActor(adminId, 'admin'), root.threadId)
     expect(thread.canReply).toBe(false)
   })
 
@@ -453,7 +458,7 @@ describe('notifications / threads & replies', () => {
     await expect(
       replyToThread(
         db,
-        viewer(v1, 'visitor', 'v1'),
+        viewerActor(v1, 'visitor', 'v1'),
         { threadId: root.threadId, body: 'x' },
         getBlogSettingsBundleSync(),
       ),
@@ -466,7 +471,7 @@ describe('notifications / threads & replies', () => {
     await expect(
       replyToThread(
         db,
-        viewer(adminId, 'admin'),
+        viewerActor(adminId, 'admin'),
         { threadId: systemRow.threadId, body: 'x' },
         getBlogSettingsBundleSync(),
       ),
@@ -477,7 +482,7 @@ describe('notifications / threads & replies', () => {
     await expect(
       replyToThread(
         db,
-        viewer(visitorId, 'visitor'),
+        viewerActor(visitorId, 'visitor'),
         { threadId: silent.threadId, body: 'x' },
         getBlogSettingsBundleSync(),
       ),
@@ -490,11 +495,11 @@ describe('notifications / threads & replies', () => {
     const outsiderId = await seedUser('visitor', 'outsider')
     const root = sendDirectMessage(db, adminId, visitorId, { title: 't', body: 'b' }, getBlogSettingsBundleSync())
 
-    await expect(getThread(db, viewer(outsiderId, 'visitor'), root.threadId)).rejects.toThrow(DomainError)
+    await expect(getThread(db, viewerActor(outsiderId, 'visitor'), root.threadId)).rejects.toThrow(DomainError)
     await expect(
       replyToThread(
         db,
-        viewer(outsiderId, 'visitor'),
+        viewerActor(outsiderId, 'visitor'),
         { threadId: root.threadId, body: 'x' },
         getBlogSettingsBundleSync(),
       ),
@@ -532,10 +537,10 @@ describe('notifications / recall', () => {
 
     recallMessage(db, root.id)
 
-    await expect(getThread(db, viewer(visitorId, 'visitor'), root.threadId)).rejects.toMatchObject({
+    await expect(getThread(db, viewerActor(visitorId, 'visitor'), root.threadId)).rejects.toMatchObject({
       descriptor: { messageKey: 'notifications.error.messageNotFound' },
     })
-    await expect(getThread(db, viewer(adminId, 'admin'), root.threadId)).rejects.toMatchObject({
+    await expect(getThread(db, viewerActor(adminId, 'admin'), root.threadId)).rejects.toMatchObject({
       descriptor: { messageKey: 'notifications.error.messageNotFound' },
     })
   })
@@ -550,7 +555,7 @@ describe('notifications / recall', () => {
     await expect(
       replyToThread(
         db,
-        viewer(visitorId, 'visitor'),
+        viewerActor(visitorId, 'visitor'),
         { threadId: root.threadId, body: 'x' },
         getBlogSettingsBundleSync(),
       ),
@@ -565,7 +570,7 @@ describe('notifications / recall', () => {
 
     await replyToThread(
       db,
-      viewer(visitorId, 'visitor'),
+      viewerActor(visitorId, 'visitor'),
       { threadId: root.threadId, body: '反馈' },
       getBlogSettingsBundleSync(),
     )
@@ -574,12 +579,12 @@ describe('notifications / recall', () => {
 
     recallMessage(db, root.id)
 
-    const fork = await getThread(db, viewer(visitorId, 'visitor'), forkThreadId)
+    const fork = await getThread(db, viewerActor(visitorId, 'visitor'), forkThreadId)
     expect(fork.messages.map((message) => message.body)).toEqual(['反馈'])
     expect(fork.canReply).toBe(true)
     const followUp = await replyToThread(
       db,
-      viewer(adminB, 'admin', 'adminB'),
+      viewerActor(adminB, 'admin', 'adminB'),
       {
         threadId: forkThreadId,
         body: '谢谢反馈',
@@ -588,7 +593,7 @@ describe('notifications / recall', () => {
     )
     expect(followUp.message.mine).toBe(true)
     expect(followUp.threadId).toBe(forkThreadId)
-    const awaited3 = await getThread(db, viewer(visitorId, 'visitor'), forkThreadId)
+    const awaited3 = await getThread(db, viewerActor(visitorId, 'visitor'), forkThreadId)
     expect(awaited3.messages).toHaveLength(2)
   })
 
@@ -767,7 +772,7 @@ describe('notifications / localized system messages', () => {
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10, locale })
     expect(inbox.items[0].title).toBe(expected.title)
 
-    const thread = await getThread(db, viewer(adminId, 'admin'), stored.threadId, locale)
+    const thread = await getThread(db, viewerActor(adminId, 'admin'), stored.threadId, locale)
     expect(thread.messages[0].body).toBe(expected.body)
 
     if (locale === 'en-US') {
@@ -793,7 +798,7 @@ describe('notifications / localized system messages', () => {
     )!
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10, locale: 'zh-CN' })
-    const awaited6 = await getThread(db, viewer(adminId, 'admin'), row.threadId, 'zh-CN')
+    const awaited6 = await getThread(db, viewerActor(adminId, 'admin'), row.threadId, 'zh-CN')
     const full = awaited6.messages[0].body
 
     expect(full).toContain(error)
@@ -825,7 +830,7 @@ describe('notifications / localized system messages', () => {
 
     const inbox = await listInbox(db, visitorId, { tab: 'all', limit: 10, locale: 'en-US' })
     expect(inbox.items.map((item) => item.title)).toEqual(['公告', '私信'])
-    const thread = await getThread(db, viewer(visitorId, 'visitor'), direct.threadId, 'en-US')
+    const thread = await getThread(db, viewerActor(visitorId, 'visitor'), direct.threadId, 'en-US')
     expect(thread.messages[0].body).toBe('用户原文')
   })
 
