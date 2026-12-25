@@ -15,9 +15,10 @@
   文件全量全绿后分 5 commit 提交；M0 盘点已写入 roadmap 并提交于 `f7338d13a`）。
 - **Stage 1 状态**：**已完成**（roadmap M0～M7 全部完成并勾选提交，阶段一于 2026-12-25 完成，立即转入 Stage 2 自主去
   SLOP 循环）
-- **Stage 2 已完成的真实源码迭代数**：`4` / `8`（S1、S2、S3、S4 种子全部完成，进入 A～F 纯自主挖掘阶段）（下限，达到且全部满足 completionCriterion 才允许
-  `UpdateGoal complete`）
+- **Stage 2 已完成的真实源码迭代数**：`4` / `8`（S1、S2、S3、S4 种子全部完成，进入 A～F
+  纯自主挖掘阶段）（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
 - **累计回退次数**：`0`
+- 新 Goal 增量迭代计数：0 / 6（记录 R1～R6 完成数；第 0 步限流批次收尾不占名额）
 
 ---
 
@@ -35,7 +36,7 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-（当前无进行中子批次；S1～S4 已完成，开始 A～F 轮换自主挖掘）
+（当前无进行中子批次；第 0 步限流批次已收尾提交，接下来按顺序推进 R1 → R2 → R3 → R4 → R5 → R6）
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -54,39 +55,74 @@
 - Commits：<commit hashes 列表>
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
+### [新 Goal 第 0 步] 限流 key 命名空间统一与 IPv6 `/64` 限流绕过修复（不计入新 Goal 6 个迭代名额） — 完成于 2026-12-25
+
+- 证据起点：`account/setup.controller.ts:61` 手拼 `` `rate-limit:setup-verify:${context.clientAddress}` `` 未走 `rateLimitIpKey` 做 IPv6 `/64`
+  归一化，攻击者可在同一 `/64` 段轮换 IPv6 地址无限绕过 setup token 爆破限流；限流 key 存在 4 套拼法（`BucketRateLimiter.limit`
+  内部硬编码 `` `${RATE_LIMIT_NAMESPACE}${key}` ``、`byIp` 手拼 `rate-limit:` 前缀、`orpc-base.ts` 拼 `${scope}:${ip}`、测试手猜
+  `uploadCreate`/`setupUploadCreate` camelCase 字符串），前缀与 kebab/camel 命名不一致。
+- 改了什么：
+  - `infra/rate-limit.ts` 新增唯一 key 构造器 `rateLimitKey(scope, id)` / `ipRateLimitKey(scope, ip)` 及内部主体函数；
+    `tryKeyedRateLimit` 断言 key 必须以 `rate-limit:` 开头，拒绝裸拼未加命名空间的 key；`byIp`/`byEmail`/`byUserId`/`byAdminEmail`/
+    newsletter/backup-restore/设备指纹/RUM 全部改用构造函数。
+  - `BucketRateLimiter` 改为 `(scope, resolveBucket)` 构造，`limit(id)` 内部统一调 `rateLimitKey(scope, id)`，删除类内硬编码前缀拼接；
+    所有调用方（`resourceRateLimiter`、`commentPostRateLimiter` scope `'comment-post'`、`notificationReplyRateLimiter`、
+    `rateLimitByIp`、`public-resources.ts` 的 `rateLimitIp`）同步改为传 `rateLimitIpKey(ip)` 作为 `limit` 入参，最终桶 key 格式统一为
+    `rate-limit:<kebab-case-scope>:<normalized-ip>`。
+  - `rateLimitByIp` 全部 scope 统一为 kebab-case（`upload-create`、`backup-restore-upload`、`backup-restore-decrypt`、`setup-restore`、
+    `setup-upload-create` 等）；`setup.controller.ts` `verifyToken` 与 `public-resources.ts` avatar hash 限流改用 `ipRateLimitKey`/`rateLimitKey`。
+    测试中预填限流桶全部改为调用生产同一个 `ipRateLimitKey` / `rateLimitKey` helper，不再手拼字符串。
+- 量化变化：改动 9 个生产/测试文件，新增 1 个架构测试文件 `apps/kobato/tests/arch/rate-limit-key-surface.test.ts`。
+- 外部兼容确认：IPv4 限流阈值、窗口、429 状态与 Retry-After 行为不变（限流桶为进程内瞬态计数器，scope 命名统一无持久化影响）；
+  修复 IPv6 同一 `/64` 网段内轮换地址绕过 setup token 限流的安全漏洞。
+- 防复发护栏：`apps/kobato/tests/arch/rate-limit-key-surface.test.ts`（含正例 probe）：禁 `infra/rate-limit.ts` 以外生产代码出现
+  `rate-limit:` 前缀字符串、要求 `tryKeyedRateLimit` 首参来自 `rateLimitKey`/`ipRateLimitKey`、要求 `rateLimitByIp` scope 全部为 kebab-case、
+  断言 `setup.controller.ts` 使用 `ipRateLimitKey`；`setup.controller.test.ts` 新增同 `/64` 内 10 个不同 IPv6 地址触发第 11 次 429 行为测试。
+- 全量验证日志路径与结果：`/tmp/l5-r1.log`（未含 BucketRateLimiter 统一前）`EXIT=0`；加入 `BucketRateLimiter` 统一与 kebab-case 后
+  `/tmp/newgoal-step0.log` `EXIT=0`，1551 files / 14869 tests 全部通过，lint 0 warnings 0 errors，build 全绿。
+- Commits：见本次 git log（`fix(rate-limit)` 主题提交）。
+
+
+
 ### [S4] sayaka cookieRelay 去 HTML 过滤与 perimeter 重复中间件合并（维度 D） — 完成于 2026-12-25
 
 - 证据起点：`apps/sayaka/src/server/cookie-relay.ts` 只在 `isHtmlContentType(c.res)` 时才转发后端返回的 `Set-Cookie`，
-  导致 session 轮换/CSRF cookie 在 302/303/JSON/404/500 等非 HTML 响应中被静默丢弃；sayaka 与 server 各有一份 20 行逐字相同的
-  `wp-decoy.ts`（`honoWpDecoyMiddleware` + `NOT_WORDPRESS_STATUS_TEXT`）和两份 95% 重复的 `trailing-slash.ts`（25 行规范化循环重复）；
-  `'max-age=15552000; includeSubDomains'` 字面量在 server `middleware-pipeline.ts`、sayaka `perimeter.ts`、kobato `spa-shell.ts` 三处重复。
+  导致 session 轮换/CSRF cookie 在 302/303/JSON/404/500 等非 HTML 响应中被静默丢弃；sayaka 与 server 各有一份 20
+  行逐字相同的 `wp-decoy.ts`（`honoWpDecoyMiddleware` + `NOT_WORDPRESS_STATUS_TEXT`）和两份 95% 重复的
+  `trailing-slash.ts`（25 行规范化循环重复）； `'max-age=15552000; includeSubDomains'` 字面量在 server
+  `middleware-pipeline.ts`、sayaka `perimeter.ts`、kobato `spa-shell.ts` 三处重复。
 - 改了什么：
-  - `cookie-relay.ts` 删除 `isHtmlContentType` 函数与 Content-Type 过滤，只要有 `ctx.responseHeaders.getSetCookie()` 就对所有状态码与
-    Content-Type 转发，并与 `c.res.headers` 已有 `Set-Cookie` 按完整字符串去重；无 `ctx.sayaka`（直连 forward 代理路径）不附加 cookie。
+  - `cookie-relay.ts` 删除 `isHtmlContentType` 函数与 Content-Type 过滤，只要有 `ctx.responseHeaders.getSetCookie()`
+    就对所有状态码与 Content-Type 转发，并与 `c.res.headers` 已有 `Set-Cookie` 按完整字符串去重；无 `ctx.sayaka`（直连
+    forward 代理路径）不附加 cookie。
   - **wp-decoy 单一来源**：`isWordPressDecoyPath` 与新增 `NOT_WORDPRESS_STATUS_TEXT` 常量统一在
-    `packages/api/src/floor/utils/wp-decoy.ts`；共享 Hono 中间件 `wpDecoyMiddleware` 放 `packages/sdk/src/server/wp-decoy.ts` 并挂到
-    `KobatoHono.wpDecoy`。删除 `apps/sayaka/src/server/wp-decoy.ts`，sayaka `perimeter.ts` 直接挂 `perimeter.wpDecoy`；server 的
-    `http/middlewares/wp-decoy.ts` 保留纯薄壳（复用 floor 纯函数与常量，零 re-export 桶文件）。
+    `packages/api/src/floor/utils/wp-decoy.ts`；共享 Hono 中间件 `wpDecoyMiddleware` 放
+    `packages/sdk/src/server/wp-decoy.ts` 并挂到 `KobatoHono.wpDecoy`。删除 `apps/sayaka/src/server/wp-decoy.ts`，sayaka
+    `perimeter.ts` 直接挂 `perimeter.wpDecoy`；server 的 `http/middlewares/wp-decoy.ts` 保留纯薄壳（复用 floor
+    纯函数与常量，零 re-export 桶文件）。
   - **trailing-slash 规范化规则单一来源**：新增纯函数 `trailingSlashRedirectTarget(pathname, search, method, policy)` 在
-    `packages/api/src/floor/utils/trailing-slash.ts`（`TrailingSlashPolicy` 支持 `skipPrefixes`/`skipExact` 参数化排除路径）。
-    `sdk/src/server/trailing-slash.ts` 导出 `createTrailingSlashNormaliser(policy)` 并挂到 `KobatoHono.trailingSlashNormaliser(policy)`；
+    `packages/api/src/floor/utils/trailing-slash.ts`（`TrailingSlashPolicy` 支持 `skipPrefixes`/`skipExact`
+    参数化排除路径）。 `sdk/src/server/trailing-slash.ts` 导出 `createTrailingSlashNormaliser(policy)` 并挂到
+    `KobatoHono.trailingSlashNormaliser(policy)`；
     删除 `apps/sayaka/src/server/trailing-slash.ts`，sayaka 传 `{ skipPrefixes: ['/rpc/'] }` 保持原排除边界；server
-    `http/middlewares/trailing-slash.ts` 改为调用同一纯函数并传 `{ skipPrefixes: ['/rpc/'], skipExact: ['/health', '/ready'] }`（两端外部跳转行为各自不变）。
-  - **HSTS 常量单一来源**：`HSTS_HEADER_VALUE` 放 `packages/api/src/floor/settings/csp.ts`，server `middleware-pipeline.ts`、
-    sayaka `perimeter.ts`、kobato `spa-shell.ts` 三处统一引用。保持 `packages/server` 永不 import `@kobato/sdk` 的 DAG 红线。
+    `http/middlewares/trailing-slash.ts` 改为调用同一纯函数并传
+    `{ skipPrefixes: ['/rpc/'], skipExact: ['/health', '/ready'] }`（两端外部跳转行为各自不变）。
+  - **HSTS 常量单一来源**：`HSTS_HEADER_VALUE` 放 `packages/api/src/floor/settings/csp.ts`，server
+    `middleware-pipeline.ts`、 sayaka `perimeter.ts`、kobato `spa-shell.ts` 三处统一引用。保持 `packages/server` 永不
+    import `@kobato/sdk` 的 DAG 红线。
 - 量化变化：删除 2 个 sayaka 镜像 middleware 文件（`wp-decoy.ts`、`trailing-slash.ts`），新增 3 个共享小模块
   （api floor 纯函数 1 个 + sdk server middleware 2 个），改动约 15 个源码/测试文件。
-- 外部兼容确认：Cookie 转发范围扩大是本次明确修复目标（非 HTML 响应不再丢 Set-Cookie），公开页面 URL、301 Location（尾斜杠跳转保留 query）、
-  404 `Not WordPress` body/statusText、HSTS 值均不变。
-- 防复发护栏：新增 `apps/kobato/tests/arch/s4-perimeter-dedup.test.ts`（含正例 probe）：断言 sayaka 本地镜像 middleware 文件不存在且
-  用 `perimeter.wpDecoy`/`perimeter.trailingSlashNormaliser`、两端 trailing-slash middleware 只调 `trailingSlashRedirectTarget` 而不含正则循环、
+- 外部兼容确认：Cookie 转发范围扩大是本次明确修复目标（非 HTML 响应不再丢 Set-Cookie），公开页面 URL、301
+  Location（尾斜杠跳转保留 query）、 404 `Not WordPress` body/statusText、HSTS 值均不变。
+- 防复发护栏：新增 `apps/kobato/tests/arch/s4-perimeter-dedup.test.ts`（含正例 probe）：断言 sayaka 本地镜像 middleware
+  文件不存在且
+  用 `perimeter.wpDecoy`/`perimeter.trailingSlashNormaliser`、两端 trailing-slash middleware 只调
+  `trailingSlashRedirectTarget` 而不含正则循环、
   全生产树 HSTS `max-age=15552000` 字面量只在 `csp.ts`、`cookieRelay` 不含 `isHtmlContentType`/`text/html` 过滤。
 - 全量验证日志路径与结果：第 1 次 `/tmp/s4-r1.log` 全测试仅 `structure-conventions` 抓到 server `wp-decoy.ts` 里的一行
-  `export { NOT_WORDPRESS_STATUS_TEXT }` re-export（已删 re-export 行）；第 2 次 `/tmp/s4-r2.log` `EXIT=0`，1550 files / 14863 tests
-  全部通过，lint 0 warnings 0 errors，build 全绿。
+  `export { NOT_WORDPRESS_STATUS_TEXT }` re-export（已删 re-export 行）；第 2 次 `/tmp/s4-r2.log` `EXIT=0`，1550 files /
+  14863 tests 全部通过，lint 0 warnings 0 errors，build 全绿。
 - Commits：见本次 git log（`refactor(perimeter)` 主题提交）。
-
-
 
 ### [S3] 业务错误体系统一为单一 `DomainError` 并收敛错误边界翻译（维度 C/D） — 完成于 2026-12-25
 

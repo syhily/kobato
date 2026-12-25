@@ -7,7 +7,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createSession } from '@kobato/server/domains/identity/session-storage'
 import { getSetupToken } from '@kobato/server/domains/identity/setup-token'
 import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
-import { clearRateLimits, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits, ipRateLimitKey, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 import { createStagedUpload, readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
@@ -166,7 +166,10 @@ describe('setup uploads — procedures', () => {
   it('rate limits setup create per IP with its own bucket', async () => {
     const { app, csrf } = await verifiedApp()
     for (let index = 0; index < 5; index += 1) {
-      await tryKeyedRateLimit('rate-limit:setupUploadCreate:127.0.0.1', { windowSeconds: 3600, maxAttempts: 5 })
+      await tryKeyedRateLimit(ipRateLimitKey('setup-upload-create', '127.0.0.1'), {
+        windowSeconds: 3600,
+        maxAttempts: 5,
+      })
     }
 
     const res = await rpcPost(app, `${UPLOADS_BASE}/create`, csrf, setupUploadPayload(1024))

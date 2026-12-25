@@ -17,7 +17,7 @@ import {
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { clearRateLimits, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits, ipRateLimitKey, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 import { createStagedUpload, readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -227,7 +227,7 @@ describe('admin uploads create — admission and rate limit', () => {
   it('rate limits create per IP with its own bucket', async () => {
     const { app, csrf } = createApp(adminSession())
     for (let index = 0; index < 120; index += 1) {
-      await tryKeyedRateLimit('rate-limit:uploadCreate:127.0.0.1', { windowSeconds: 3600, maxAttempts: 120 })
+      await tryKeyedRateLimit(ipRateLimitKey('upload-create', '127.0.0.1'), { windowSeconds: 3600, maxAttempts: 120 })
     }
 
     const res = await rpcPost(app, CREATE_PATH, csrf, ADMIN_INPUTS[0])

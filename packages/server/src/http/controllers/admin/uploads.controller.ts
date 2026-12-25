@@ -34,7 +34,7 @@ const impl = implementForAccess(
 )
 
 const createImpl = implementForAccess({ create: adminUploadsContract.create }, 'authenticated').use(
-  rateLimitByIp('uploadCreate', { windowSeconds: 3600, maxAttempts: 120 }),
+  rateLimitByIp('upload-create', { windowSeconds: 3600, maxAttempts: 120 }),
 )
 
 function overLimit(

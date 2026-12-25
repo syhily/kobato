@@ -29,7 +29,13 @@ import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
 import { DomainError, descriptorFor, isKnownError, toWireError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { BucketRateLimiter, rateLimitIpKey, readBucket, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import {
+  BucketRateLimiter,
+  rateLimitIpKey,
+  rateLimitKey,
+  readBucket,
+  tryKeyedRateLimit,
+} from '@kobato/server/infra/rate-limit'
 import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
@@ -520,7 +526,7 @@ async function serveAvatarImage(
   ifNoneMatch?: string,
 ): Promise<Response> {
   const hash = rawHash.toLowerCase()
-  const { exceeded } = await tryKeyedRateLimit(`rate-limit:avatar:${hash}`, AVATAR_HASH_RATE_BUCKET)
+  const { exceeded } = await tryKeyedRateLimit(rateLimitKey('avatar', hash), AVATAR_HASH_RATE_BUCKET)
   if (exceeded) {
     const wire = toWireError(
       new DomainError('TOO_MANY_REQUESTS', descriptorFor('error.api.rateLimited')),
@@ -574,9 +580,9 @@ async function serveMusicProxy(context: HandlerContext, kind: 'cover' | 'audio',
 }
 
 function rateLimitIp(scope: string, bucket: keyof RateLimitSettings | RateLimitBucket): MiddlewareHandler<Env> {
-  const limiter = new BucketRateLimiter(() => (typeof bucket === 'string' ? readBucket(bucket) : bucket))
+  const limiter = new BucketRateLimiter(scope, () => (typeof bucket === 'string' ? readBucket(bucket) : bucket))
   return async (c, next) => {
-    const result = await limiter.limit(`${scope}:${rateLimitIpKey(c.var.requestContext.clientAddress)}`)
+    const result = await limiter.limit(rateLimitIpKey(c.var.requestContext.clientAddress))
     if (!result.success) {
       const retryAfter =
         result.reset === undefined ? '1' : String(Math.max(1, Math.ceil((result.reset - Date.now()) / 1000)))

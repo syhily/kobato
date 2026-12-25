@@ -25,7 +25,7 @@ import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-uploa
 import { sha256 } from '@kobato/server/infra/crypto/tokens'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { ipRateLimitKey, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 
 const log = getLogger('setup.controller')
 
@@ -58,7 +58,7 @@ const status = implementForAccess(accountSetupContract, 'public').status.handler
 const verifyToken = implementForAccess(accountSetupContract, 'public').verifyToken.handler(
   async ({ input, context }): Promise<SetupVerifyTokenOutput> => {
     const { exceeded } = await tryKeyedRateLimit(
-      `rate-limit:setup-verify:${context.clientAddress}`,
+      ipRateLimitKey('setup-verify', context.clientAddress),
       SETUP_VERIFY_BUCKET,
     )
     if (exceeded) {
@@ -105,7 +105,7 @@ const install = implementForAccess(accountSetupContract, 'public').install.handl
 
 const restoreImpl = implementForAccess({ restore: accountSetupContract.restore }, 'public')
   .use(setupGuard)
-  .use(rateLimitByIp('setupRestore', { windowSeconds: 3600, maxAttempts: 5 }))
+  .use(rateLimitByIp('setup-restore', { windowSeconds: 3600, maxAttempts: 5 }))
 
 const restore = restoreImpl.restore.handler(async ({ input, context, signal }) => {
   const restorePhase = peekRestoreJobPhase().phase
@@ -159,7 +159,7 @@ const restore = restoreImpl.restore.handler(async ({ input, context, signal }) =
 
 const uploadsImpl = implementForAccess(accountSetupContract, 'public').uploads.use(setupGuard)
 
-const createUploadImpl = uploadsImpl.use(rateLimitByIp('setupUploadCreate', { windowSeconds: 3600, maxAttempts: 5 }))
+const createUploadImpl = uploadsImpl.use(rateLimitByIp('setup-upload-create', { windowSeconds: 3600, maxAttempts: 5 }))
 
 const createUpload = createUploadImpl.create.handler(async ({ input, context }) => {
   if (input.file.byteLength > BACKUP_FILE_MAX_BYTES) {

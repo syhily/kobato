@@ -60,10 +60,10 @@ const impl = implementForAccess(
   'admin',
 )
 const uploadImpl = implementForAccess({ uploadRestore: adminBackupContract.uploadRestore }, 'admin').use(
-  rateLimitByIp('backupRestoreUpload', { windowSeconds: 3600, maxAttempts: 30 }),
+  rateLimitByIp('backup-restore-upload', { windowSeconds: 3600, maxAttempts: 30 }),
 )
 const decryptImpl = implementForAccess({ uploadRestoreDecrypt: adminBackupContract.uploadRestoreDecrypt }, 'admin').use(
-  rateLimitByIp('backupRestoreDecrypt', DECRYPT_RATE_LIMIT_BUCKET),
+  rateLimitByIp('backup-restore-decrypt', DECRYPT_RATE_LIMIT_BUCKET),
 )
 
 function assertValidBackupKey(key: string): void {

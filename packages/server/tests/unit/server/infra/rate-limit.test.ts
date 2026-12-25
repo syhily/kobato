@@ -24,6 +24,7 @@ import {
   tryPasskeySetForceRateLimit,
   tryPasskeyDeleteRateLimit,
   readBucket,
+  rateLimitKey,
   tryKeyedRateLimit,
   rateLimitEntryCount,
   rateLimitIpKey,
@@ -61,33 +62,33 @@ describe('rate-limit', () => {
   })
 
   it('counts post-increment within a window and trips strictly above maxAttempts', async () => {
-    expect(await tryKeyedRateLimit('key:1', sampleBucket)).toEqual({ count: 1, exceeded: false })
-    expect(await tryKeyedRateLimit('key:1', sampleBucket)).toEqual({ count: 2, exceeded: false })
-    expect(await tryKeyedRateLimit('key:1', sampleBucket)).toEqual({ count: 3, exceeded: false })
-    expect(await tryKeyedRateLimit('key:1', sampleBucket)).toEqual({ count: 4, exceeded: true })
+    expect(await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 1, exceeded: false })
+    expect(await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 2, exceeded: false })
+    expect(await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 3, exceeded: false })
+    expect(await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 4, exceeded: true })
   })
 
   it('anchors the window at the first hit and starts a new window after windowSeconds', async () => {
-    await tryKeyedRateLimit('key:2', sampleBucket)
+    await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)
     vi.setSystemTime(T0 + 30_000)
-    expect(await tryKeyedRateLimit('key:2', sampleBucket)).toEqual({ count: 2, exceeded: false })
+    expect(await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 2, exceeded: false })
     vi.setSystemTime(T0 + 59_999)
-    expect(await tryKeyedRateLimit('key:2', sampleBucket)).toEqual({ count: 3, exceeded: false })
+    expect(await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 3, exceeded: false })
     vi.setSystemTime(T0 + 60_000)
-    expect(await tryKeyedRateLimit('key:2', sampleBucket)).toEqual({ count: 1, exceeded: false })
+    expect(await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 1, exceeded: false })
   })
 
   it('tracks keys independently', async () => {
-    await tryKeyedRateLimit('key:a', sampleBucket)
-    await tryKeyedRateLimit('key:a', sampleBucket)
-    expect(await tryKeyedRateLimit('key:b', sampleBucket)).toEqual({ count: 1, exceeded: false })
+    await tryKeyedRateLimit(rateLimitKey('key', 'a'), sampleBucket)
+    await tryKeyedRateLimit(rateLimitKey('key', 'a'), sampleBucket)
+    expect(await tryKeyedRateLimit(rateLimitKey('key', 'b'), sampleBucket)).toEqual({ count: 1, exceeded: false })
   })
 
   it('rateLimitEntryCount reports live entries and sweeps expired ones', async () => {
     expect(rateLimitEntryCount()).toBe(0)
-    await tryKeyedRateLimit('key:1', sampleBucket)
-    await tryKeyedRateLimit('key:2', sampleBucket)
-    await tryKeyedRateLimit('key:2', sampleBucket)
+    await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)
+    await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)
+    await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)
     expect(rateLimitEntryCount()).toBe(2)
 
     vi.setSystemTime(T0 + 61_000)
@@ -97,12 +98,12 @@ describe('rate-limit', () => {
   it('sweeps expired entries when the map is full instead of evicting live ones', async () => {
     const bucket = { windowSeconds: 60, maxAttempts: 1 }
     for (let i = 0; i < 10_000; i += 1) {
-      await tryKeyedRateLimit(`spray:${i}`, bucket)
+      await tryKeyedRateLimit(rateLimitKey('spray', `${i}`), bucket)
     }
     expect(rateLimitEntryCount()).toBe(10_000)
 
     vi.setSystemTime(T0 + 61_000)
-    await tryKeyedRateLimit('spray:new', bucket)
+    await tryKeyedRateLimit(rateLimitKey('spray', 'new'), bucket)
     expect(rateLimitEntryCount()).toBe(1)
     expect(capturedLogs().some((e) => e.level === 'warn')).toBe(false)
   })
@@ -110,13 +111,13 @@ describe('rate-limit', () => {
   it('evicts the oldest windows and warns when the map is full of live entries', async () => {
     const bucket = { windowSeconds: 60, maxAttempts: 100 }
     for (let i = 0; i < 10_000; i += 1) {
-      await tryKeyedRateLimit(`spray:${i}`, bucket)
+      await tryKeyedRateLimit(rateLimitKey('spray', `${i}`), bucket)
     }
-    await tryKeyedRateLimit('spray:overflow', bucket)
+    await tryKeyedRateLimit(rateLimitKey('spray', 'overflow'), bucket)
     expect(rateLimitEntryCount()).toBe(10_000)
     expect(capturedLogs().filter((e) => e.level === 'warn')).toHaveLength(1)
-    expect(await tryKeyedRateLimit('spray:overflow', bucket)).toEqual({ count: 2, exceeded: false })
-    expect(await tryKeyedRateLimit('spray:0', bucket)).toEqual({ count: 1, exceeded: false })
+    expect(await tryKeyedRateLimit(rateLimitKey('spray', 'overflow'), bucket)).toEqual({ count: 2, exceeded: false })
+    expect(await tryKeyedRateLimit(rateLimitKey('spray', '0'), bucket)).toEqual({ count: 1, exceeded: false })
   })
 
   it('covers every public rate-limit entry point', async () => {

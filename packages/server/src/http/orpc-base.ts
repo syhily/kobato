@@ -34,9 +34,9 @@ import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {
   BucketRateLimiter,
   commentPostRateLimiter,
+  rateLimitIpKey,
   notificationReplyRateLimiter,
   passThroughRateLimiter,
-  rateLimitIpKey,
   readBucket,
   resourceRateLimiter,
 } from '@kobato/server/infra/rate-limit'
@@ -168,27 +168,27 @@ function rateLimitMiddleware(messageKey: UiMessageId, options: RateLimitMiddlewa
 
 export const resourceRateLimit = rateLimitMiddleware('error.api.rateLimited', {
   limiter: resourceRateLimiter,
-  key: ({ context }) => `resource:${rateLimitIpKey(context.clientAddress)}`,
+  key: ({ context }) => rateLimitIpKey(context.clientAddress),
 })
 
 export function rateLimitByIp(key: string, bucketOrName: RateLimitBucket | keyof RateLimitSettings) {
-  const limiter = new BucketRateLimiter(() =>
+  const limiter = new BucketRateLimiter(key, () =>
     typeof bucketOrName === 'string' ? readBucket(bucketOrName) : bucketOrName,
   )
   return rateLimitMiddleware('error.api.rateLimited', {
     limiter,
-    key: ({ context }) => `${key}:${rateLimitIpKey(context.clientAddress)}`,
+    key: ({ context }) => rateLimitIpKey(context.clientAddress),
   })
 }
 
 export const commentPostRateLimit = rateLimitMiddleware('error.api.rateLimited', {
   limiter: ({ context }) => (context.viewer?.role === 'admin' ? passThroughRateLimiter : commentPostRateLimiter),
-  key: ({ context }) => `comment-post:${rateLimitIpKey(context.clientAddress)}`,
+  key: ({ context }) => rateLimitIpKey(context.clientAddress),
 })
 
 export const notificationReplyRateLimit = rateLimitMiddleware('error.api.replyRateLimited', {
   limiter: ({ context }) => (context.viewer?.role === 'admin' ? passThroughRateLimiter : notificationReplyRateLimiter),
-  key: ({ context }) => `notification-reply:${context.viewer!.id}`,
+  key: ({ context }) => context.viewer!.id,
 })
 
 export const passkeyGuard = root.middleware(({ context, next }) => {

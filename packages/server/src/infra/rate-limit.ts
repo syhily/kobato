@@ -123,6 +123,22 @@ export function rateLimitIpKey(ip: string): string {
     .join(':')}::/64`
 }
 
+export function rateLimitSubject(scope: string, id: string): string {
+  return `${scope}:${id}`
+}
+
+export function rateLimitKey(scope: string, id: string): string {
+  return `${RATE_LIMIT_NAMESPACE}${rateLimitSubject(scope, id)}`
+}
+
+export function ipRateLimitSubject(scope: string, ip: string): string {
+  return rateLimitSubject(scope, rateLimitIpKey(ip))
+}
+
+export function ipRateLimitKey(scope: string, ip: string): string {
+  return `${RATE_LIMIT_NAMESPACE}${ipRateLimitSubject(scope, ip)}`
+}
+
 const FALLBACK_RATE_LIMITS: RateLimitSettings = rateLimitDefaults
 
 export function readBucket(name: keyof RateLimitSettings): RateLimitBucket {
@@ -135,15 +151,21 @@ export function readBucket(name: keyof RateLimitSettings): RateLimitBucket {
 }
 
 export async function tryKeyedRateLimit(key: string, bucket: RateLimitBucket): Promise<RateLimitResult> {
+  if (!key.startsWith(RATE_LIMIT_NAMESPACE)) {
+    throw new Error(`rate-limit key must be built with rateLimitKey/ipRateLimitKey: missing namespace in "${key}"`)
+  }
   const { count, exceeded } = windows.consume(key, bucket)
   return { count, exceeded }
 }
 
 export class BucketRateLimiter implements RateLimiter {
-  constructor(private readonly resolveBucket: () => RateLimitBucket) {}
+  constructor(
+    private readonly scope: string,
+    private readonly resolveBucket: () => RateLimitBucket,
+  ) {}
 
-  async limit(key: string): Promise<RateLimitDecision> {
-    const decision = windows.consume(`${RATE_LIMIT_NAMESPACE}${key}`, this.resolveBucket())
+  async limit(id: string): Promise<RateLimitDecision> {
+    const decision = windows.consume(rateLimitKey(this.scope, id), this.resolveBucket())
     return {
       success: !decision.exceeded,
       limit: decision.limit,
@@ -170,23 +192,22 @@ export function listRateLimitKeys(): string[] {
 }
 
 function byIp(bucket: keyof RateLimitSettings, ns: string) {
-  return (ip: string): Promise<RateLimitResult> =>
-    tryKeyedRateLimit(`${RATE_LIMIT_NAMESPACE}${ns}:${rateLimitIpKey(ip)}`, readBucket(bucket))
+  return (ip: string): Promise<RateLimitResult> => tryKeyedRateLimit(ipRateLimitKey(ns, ip), readBucket(bucket))
 }
 
 function byEmail(bucket: keyof RateLimitSettings, ns: string) {
   return (email: string): Promise<RateLimitResult> =>
-    tryKeyedRateLimit(`${RATE_LIMIT_NAMESPACE}${ns}:${hashEmail(email)}`, readBucket(bucket))
+    tryKeyedRateLimit(rateLimitKey(ns, hashEmail(email)), readBucket(bucket))
 }
 
 function byUserId(bucket: keyof RateLimitSettings, ns: string) {
   return (userId: number): Promise<RateLimitResult> =>
-    tryKeyedRateLimit(`${RATE_LIMIT_NAMESPACE}${ns}:${userId.toString()}`, readBucket(bucket))
+    tryKeyedRateLimit(rateLimitKey(ns, userId.toString()), readBucket(bucket))
 }
 
 function byAdminEmail(bucket: keyof RateLimitSettings, ns: string) {
   return (adminId: number, email: string): Promise<RateLimitResult> =>
-    tryKeyedRateLimit(`${RATE_LIMIT_NAMESPACE}${ns}:${adminId.toString()}:${hashEmail(email)}`, readBucket(bucket))
+    tryKeyedRateLimit(rateLimitKey(ns, `${adminId.toString()}:${hashEmail(email)}`), readBucket(bucket))
 }
 
 export const tryRateLimit = byIp('signIn', 'signin')
@@ -211,22 +232,16 @@ export const tryCommentPostRateLimitByEmail = byEmail('comment', 'comment-email'
 const NEWSLETTER_SUBSCRIBE_EMAIL_BUCKET: RateLimitBucket = { windowSeconds: 60 * 60, maxAttempts: 3 }
 
 export const tryNewsletterSubscribeByEmailRateLimit = (email: string): Promise<RateLimitResult> =>
-  tryKeyedRateLimit(
-    `${RATE_LIMIT_NAMESPACE}newsletter-subscribe-email:${hashEmail(email)}`,
-    NEWSLETTER_SUBSCRIBE_EMAIL_BUCKET,
-  )
+  tryKeyedRateLimit(rateLimitKey('newsletter-subscribe-email', hashEmail(email)), NEWSLETTER_SUBSCRIBE_EMAIL_BUCKET)
 
 const NOTIFICATION_REPLY_BUCKET: RateLimitBucket = { windowSeconds: 60, maxAttempts: 10 }
 
-export const notificationReplyRateLimiter = new BucketRateLimiter(() => NOTIFICATION_REPLY_BUCKET)
+export const notificationReplyRateLimiter = new BucketRateLimiter('notification-reply', () => NOTIFICATION_REPLY_BUCKET)
 
 const BACKUP_RESTORE_PASSWORD_BUCKET: RateLimitBucket = { windowSeconds: 60 * 60, maxAttempts: 10 }
 
 export const tryBackupRestorePasswordRateLimit = (adminId: string, backupKey: string): Promise<RateLimitResult> =>
-  tryKeyedRateLimit(
-    `${RATE_LIMIT_NAMESPACE}backup-restore-password:${adminId}:${backupKey}`,
-    BACKUP_RESTORE_PASSWORD_BUCKET,
-  )
+  tryKeyedRateLimit(rateLimitKey('backup-restore-password', `${adminId}:${backupKey}`), BACKUP_RESTORE_PASSWORD_BUCKET)
 
 export const tryLikeIncreaseRateLimit = byIp('like', 'like-increase')
 
@@ -236,19 +251,19 @@ export const tryInviteByEmailRateLimit = byAdminEmail('invite', 'invite-email')
 
 export const tryResourceRateLimit = byIp('resource', 'resource')
 
-export const resourceRateLimiter = new BucketRateLimiter(() => readBucket('resource'))
+export const resourceRateLimiter = new BucketRateLimiter('resource', () => readBucket('resource'))
 
-export const commentPostRateLimiter = new BucketRateLimiter(() => readBucket('comment'))
+export const commentPostRateLimiter = new BucketRateLimiter('comment-post', () => readBucket('comment'))
 
 const DEVICE_ENV_BEACON_BUCKET: RateLimitBucket = { windowSeconds: 60, maxAttempts: 120 }
 
 export const tryDeviceEnvBeaconRateLimit = (ip: string): Promise<RateLimitResult> =>
-  tryKeyedRateLimit(`${RATE_LIMIT_NAMESPACE}analytics-env-beacon:${rateLimitIpKey(ip)}`, DEVICE_ENV_BEACON_BUCKET)
+  tryKeyedRateLimit(ipRateLimitKey('analytics-env-beacon', ip), DEVICE_ENV_BEACON_BUCKET)
 
 const RUM_INTAKE_BUCKET: RateLimitBucket = { windowSeconds: 60, maxAttempts: 240 }
 
 export const tryRumIntakeRateLimit = (ip: string): Promise<RateLimitResult> =>
-  tryKeyedRateLimit(`${RATE_LIMIT_NAMESPACE}rum-intake:${rateLimitIpKey(ip)}`, RUM_INTAKE_BUCKET)
+  tryKeyedRateLimit(ipRateLimitKey('rum-intake', ip), RUM_INTAKE_BUCKET)
 
 export const tryPasskeyAuthBeginRateLimit = byIp('passkeyAuth', 'passkey-auth-begin')
 export const tryPasskeyAuthFinishRateLimit = byIp('passkeyAuth', 'passkey-auth-finish')

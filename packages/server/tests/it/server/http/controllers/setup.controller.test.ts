@@ -9,7 +9,7 @@ import { getSetupToken } from '@kobato/server/domains/identity/setup-token'
 import { setupRouter } from '@kobato/server/http/controllers/account/setup.controller'
 import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
-import { clearRateLimits, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits, ipRateLimitKey, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -155,7 +155,7 @@ describe('account setup controller — verifyToken', () => {
     const ip = '10.9.9.9'
     await getSetupToken(db)
     for (let i = 0; i < 10; i += 1) {
-      await tryKeyedRateLimit(`rate-limit:setup-verify:${ip}`, { windowSeconds: 3600, maxAttempts: 10 })
+      await tryKeyedRateLimit(ipRateLimitKey('setup-verify', ip), { windowSeconds: 3600, maxAttempts: 10 })
     }
     const session = makeSession({})
     const result = await call(
@@ -171,6 +171,29 @@ describe('account setup controller — verifyToken', () => {
     })
     expect(session.isDirty()).toBe(false)
     expect(session.data.setupTokenVerified).toBeUndefined()
+  })
+
+  it('cannot bypass the setup token rate limit by rotating IPv6 addresses within one /64 subnet', async () => {
+    const base = '2001:db8:dead:beef'
+    await getSetupToken(db)
+    for (let i = 0; i < 10; i += 1) {
+      const address = `${base}::${(i + 1).toString(16)}`
+      const result = await call(
+        setupRouter.verifyToken,
+        { token: 'wrong-token' },
+        { context: ctxWithSession(makeSession({}), { clientAddress: address }) },
+      )
+      expect(result).toMatchObject({ descriptor: { messageKey: 'auth.setup.error.tokenInvalid' } })
+    }
+    const eleventh = await call(
+      setupRouter.verifyToken,
+      { token: 'wrong-token' },
+      { context: ctxWithSession(makeSession({}), { clientAddress: `${base}::dead` }) },
+    )
+    expect(eleventh).toMatchObject({
+      descriptor: { messageKey: 'auth.setup.error.rateLimited' },
+      status: 429,
+    })
   })
 })
 
