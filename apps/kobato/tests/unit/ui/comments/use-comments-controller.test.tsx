@@ -8,13 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it } from 'vitest'
 
-import {
-  buildCommentFilterCodec,
-  isTextFilterOperator,
-  parseTextFilter,
-  textFilterLabel as textFilterLabelBase,
-  type TextFilterValue,
-} from '@/ui/comments/filter-fields'
+import { buildCommentFilterCodec } from '@/ui/comments/filter-fields'
 import {
   approveCommentInPages,
   clearDeleteRequestInPages,
@@ -25,6 +19,12 @@ import {
   type AdminCommentsPage,
 } from '@/ui/comments/use-comments-controller'
 import { type SingleDateFilterValue } from '@/ui/design/components/filter-bar/date-filter'
+import {
+  isTextFilterOperator,
+  parseTextFilter,
+  textFilterLabel as textFilterLabelBase,
+  type TextFilterValue,
+} from '@/ui/design/components/filter-bar/text-filter'
 import { useListPage } from '@/ui/design/lib/use-list-page'
 
 const commentFilterCodec = buildCommentFilterCodec(tZhCN)

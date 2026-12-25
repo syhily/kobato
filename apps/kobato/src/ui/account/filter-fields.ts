@@ -2,21 +2,15 @@ import type { MyCommentsStatus } from '@kobato/api/contracts/account/comments'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
-import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { FileTextIcon, ListChecksIcon, SearchIcon } from 'lucide-react'
 import z from 'zod'
 
-import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec, FilterOptionItem, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
-import {
-  DEFAULT_TEXT_OPERATOR,
-  parseTextFilter,
-  textFilterLabel,
-  type TextFilterValue,
-} from '@/ui/comments/filter-fields'
+import { DEFAULT_TEXT_OPERATOR } from '@/ui/design/components/filter-bar/text-filter'
+import { createFilterUrlCodec } from '@/ui/design/components/filter-bar/url-codec'
 import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type MyCommentFilterFieldKey = 'status' | 'page' | 'text'
@@ -94,73 +88,40 @@ export function buildMyCommentFilterFields(
   ]
 }
 
-function resolveEntityLabel(fields: readonly FilterFieldSpec<MyCommentFilterFieldKey>[], value: string): string {
-  const field = fields.find((candidate) => candidate.key === 'page')
-  const initialItems = field?.kind === 'search' ? field.initialItems : undefined
-  return initialItems?.find((option) => option.value === value)?.label ?? value
-}
-
 export function buildMyCommentFilterCodec(
   entityOptions: readonly FilterOptionItem[],
   t: I18nValue['t'],
 ): ListFilterCodec<MyCommentFilterFieldKey, MyCommentsFilterQuery> {
   const fields = buildMyCommentFilterFields(entityOptions, t)
+  const codec = createFilterUrlCodec<MyCommentFilterFieldKey>({
+    preserveUnrelated: true,
+    writeOrder: 'spec',
+    equality: 'serialized',
+    descriptors: [
+      {
+        kind: 'status',
+        field: 'status',
+        param: 'status',
+        options: MY_STATUS_OPTIONS,
+        unknownStatus: 'drop',
+      },
+      { kind: 'value', field: 'page', param: 'entity', entityRef: true, initialItems: entityOptions },
+      {
+        kind: 'text',
+        field: 'text',
+        qParam: 'q',
+        defaultOp: DEFAULT_TEXT_OPERATOR,
+        trimRead: true,
+        trimWrite: true,
+      },
+    ],
+  })
   return {
     fields,
     toQuery: (filters) => myCommentsFilterQuerySchema.parse(filtersToQueryRecord(filters, fields)),
     url: {
-      fromSearch: (search) => {
-        const params = new URLSearchParams(search)
-        const filters: ActiveFilter<MyCommentFilterFieldKey>[] = []
-        const status = params.get('status')
-        const statusOption = status !== null ? MY_STATUS_OPTIONS.find((option) => option.value === status) : undefined
-        if (status !== null && statusOption) {
-          filters.push({ field: 'status', value: status, label: t(statusOption.labelId) })
-        }
-        const entity = parseCommentEntity(params.get('entity'))
-        if (entity) {
-          const value = serializeCommentEntity(entity)
-          filters.push({ field: 'page', value, label: resolveEntityLabel(fields, value) })
-        }
-        const q = (params.get('q') ?? '').trim()
-        if (q) {
-          const value: TextFilterValue = { op: DEFAULT_TEXT_OPERATOR, value: q }
-          filters.push({ field: 'text', value: JSON.stringify(value), label: textFilterLabel(value, t) })
-        }
-        return filters
-      },
-      toSearch: myCommentFiltersToSearch,
+      fromSearch: codec.fromSearch,
+      toSearch: codec.toSearch,
     },
   }
-}
-
-function myCommentFiltersToSearch(
-  filters: ActiveFilter<MyCommentFilterFieldKey>[],
-  currentSearch: string,
-): string | null {
-  const next = new URLSearchParams(currentSearch)
-  const status = filters.find((filter) => filter.field === 'status')
-  if (status && status.value !== 'all') {
-    next.set('status', status.value)
-  } else {
-    next.delete('status')
-  }
-  const page = filters.find((filter) => filter.field === 'page')
-  if (page?.value) {
-    next.set('entity', page.value)
-  } else {
-    next.delete('entity')
-  }
-  const text = filters.find((filter) => filter.field === 'text')
-  const q = text ? (parseTextFilter(text.value)?.value.trim() ?? '') : ''
-  if (q) {
-    next.set('q', q)
-  } else {
-    next.delete('q')
-  }
-  const serialized = next.toString()
-  if (serialized === new URLSearchParams(currentSearch).toString()) {
-    return null
-  }
-  return serialized ? `?${serialized}` : ''
 }

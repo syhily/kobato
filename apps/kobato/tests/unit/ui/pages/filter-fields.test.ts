@@ -2,7 +2,10 @@ import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { type ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
-import { buildPageFilterCodec, deriveStatusFields, type PageFilterFieldKey } from '@/ui/pages/filter-fields'
+import { deriveStatusQueryFields, PAGE_STATUS_QUERY_MAP } from '@/ui/design/components/filter-bar/status-fields'
+import { buildPageFilterCodec, type PageFilterFieldKey } from '@/ui/pages/filter-fields'
+
+const deriveStatusFields = (status: string) => deriveStatusQueryFields(status, PAGE_STATUS_QUERY_MAP)
 
 const codec = buildPageFilterCodec([{ id: 'u-1', name: '雨帆' }], tZhCN)
 const fields = codec.fields

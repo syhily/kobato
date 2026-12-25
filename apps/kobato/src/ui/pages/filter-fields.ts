@@ -1,34 +1,21 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { ListChecksIcon, UserIcon } from 'lucide-react'
 import z from 'zod'
 
-import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
+import type { FilterFieldSpec } from '@/ui/design/components/filter-bar/types'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
-import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'
+import {
+  deriveStatusQueryFields,
+  PAGE_STATUS_OPTIONS,
+  PAGE_STATUS_QUERY_MAP,
+} from '@/ui/design/components/filter-bar/status-fields'
 import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type PageFilterFieldKey = 'status' | 'author'
 
 export type PageStatusFilter = 'all' | 'published' | 'draft' | 'deleted'
-
-export const PAGE_STATUS_OPTIONS: { value: string; labelId: UiMessageId }[] = [
-  { value: 'published', labelId: 'admin.content.status.published' },
-  { value: 'draft', labelId: 'admin.content.status.draft' },
-  { value: 'deleted', labelId: 'admin.content.status.deleted' },
-]
-
-const PAGE_STATUS_FIELDS: Record<Exclude<PageStatusFilter, 'deleted'>, { published?: boolean }> = {
-  all: {},
-  published: { published: true },
-  draft: { published: false },
-}
-
-export function deriveStatusFields(status: string): FilterQueryPatch {
-  return deriveStatusQueryFields(status, PAGE_STATUS_FIELDS)
-}
 
 export const pagesFilterQuerySchema = z.object({
   deletedStatus: z.enum(['all', 'deleted', 'normal']).optional(),
@@ -48,7 +35,7 @@ export function buildPageFilterFields(
       icon: ListChecksIcon,
       kind: 'options',
       options: PAGE_STATUS_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) })),
-      toQuery: (value) => deriveStatusFields(value),
+      toQuery: (value) => deriveStatusQueryFields(value, PAGE_STATUS_QUERY_MAP),
     },
     {
       key: 'author',

@@ -62,10 +62,11 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- 当前无进行中子批次（T4 已全绿收口并提交）。下一个子批次：**[Aggressive T5]**（F 维度：5 个 `filter-fields` URL
-  编解码与原语去重——`filter-bar/` 数据驱动 URL 筛选编解码构造器、共享 `TextFilterValue`/`parseTextFilter`、共享
-  posts/pages 状态选项与 `deriveStatusFields`，消除 `account` 反向 import `comments/filter-fields`；全部 URL 兼容边界
-  显式选项表达并加测试 pin 与架构护栏）。
+- 当前无进行中子批次（T5 已全绿收口并提交）。下一个子批次：**[Aggressive T6]**（F 前端契约与类型现代化：
+  `localStorage`/`sessionStorage` JSON 边界统一顶层 Zod schema + 轻量 `parseStorageJson`/`readStorageJson` 工具桥接，覆盖
+  `AdminMusicPlayerFloat` 坐标、`draft-store` 迁移记录、`ThemeProvider` 主题枚举，以及 `LikeActions`/`use-comment-guest`/
+  `openobserve-rum` 中消费 storage 的手写 JSON 解析，并把 `filter-bar/text-filter.ts`、`date-filter.ts` 的 URL 参数 JSON 解析也
+  收敛到顶层 Zod schema；加架构护栏禁消费 storage 的文件出现裸 `JSON.parse(`）。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -85,21 +86,60 @@
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
 
+### [Aggressive T5] 5 个 `filter-fields` URL 编解码与原语去重 — 完成于 2026-12-25
+- 证据起点：`ui/{comments,posts,audit,account,pages}/filter-fields.ts(x)` 合计 883 行；`TextFilterValue` 在 `filter-bar/text-filter.ts`
+  与 `comments/filter-fields.ts` 重复声明；`account/filter-fields.ts` 跨域反向 import `@/ui/comments/filter-fields`；`comments`/
+  `posts`/`account` 各写各的 `new URLSearchParams` 编解码；`posts`/`pages` 重复状态选项片段与同名 `deriveStatusFields` 包装。
+- 改了什么：
+  1. 新增 `filter-bar/url-codec.ts`：`createFilterUrlCodec` 数据驱动构造器，字段描述符判别联合覆盖 `status`（选项 label、`unknownStatus:
+     'drop'|'keep'`、`aliases`、`allValue`）、`value`（可选 `entityRef` 规范化与 `initialItems` label 解析）、`text`（可选
+     `matchParam`、`defaultOp`、`trimRead`/`trimWrite`）、`singleDate`（默认 op 回填），加 `preserveUnrelated`、`writeOrder`、
+     `equality` 三个显式行为选项。
+  2. 文本筛选共享原语全部收口到 `filter-bar/text-filter.ts`（`TextFilterOperator`、`TEXT_FILTER_OPERATORS`、
+     `DEFAULT_TEXT_OPERATOR`、`isTextFilterOperator`、`parseTextFilter`、`textFilterLabel`），删除 `comments` 本地接口与 7 个包装；
+     更新 `comments-filters.test.ts` 与 `use-comments-controller.test.tsx` 从权威 `text-filter.ts` import。
+  3. `status-fields.ts` 提供共享基础状态项 `PUBLISHED/DRAFT/UNLISTED/DELETED_STATUS_OPTION` 与
+     `POST_STATUS_OPTIONS`/`PAGE_STATUS_OPTIONS`、`POST_STATUS_QUERY_MAP`/`PAGE_STATUS_QUERY_MAP`；删 `posts`/`pages` 的本地
+     `POST_STATUS_FIELDS`/`PAGE_STATUS_FIELDS`/`deriveStatusFields`。
+- 量化变化：5 个 `filter-fields` 行数 **883 → 692**（净减 191 行）；`filter-fields` 中 `new URLSearchParams` 调用 **0 处**、跨
+  `filter-fields` 互引 **0 处**、本地 `TextFilterValue`/`parseTextFilter`/`deriveStatusFields` **0 处**。
+- 外部兼容确认（全部有 pin 测试）：posts `hidden→unlisted` 兼容、`status=all` 从 URL 读入忽略、`author` 不进 URL、基于
+  `currentSearch` 保留无关参数；comments 未知 status 原值保留、`status=all` 省略、`q`+`match` 与 `date`+`dateOp` 精确参数名、
+  新建 `URLSearchParams` 丢弃无关参数（`preserveUnrelated: false`）、`match`/`dateOp` 非法回退默认 op；account 只写 `q` 不写 `match`、
+  读取 `q` trim、写入 `q` trim、entity 经 `parseCommentEntity`/`serializeCommentEntity` 规范化并从 `initialItems` 取 label、
+  保留无关参数。未新增 re-export（`POST_STATUS_OPTIONS` 直接从 `status-fields` 读取，旧未外部引用项不导出）。
+- 全量验证：
+  - 第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts`：`Found 0 warnings and 0 errors.`（3773 files, 426 rules）。
+  - 第 1 次全量 `/tmp/aggressive-t5-r1.log`：`Test Files  1557 passed (1557)`、`Tests  14891 passed (14891)`、
+    `Found 0 warnings and 0 errors.`、`EXIT=0`（一次通过）。
+- 防复发护栏：新增 `apps/kobato/tests/arch/t5-filter-codec-surface.test.ts`（3 tests 含正例 probe：禁 5 个 `filter-fields` 出现
+  `new URLSearchParams`、本地 `interface TextFilterValue`/`function parseTextFilter`/`function deriveStatusFields`、跨
+  `filter-fields` import，pin 三处引用 `createFilterUrlCodec` 与 `status-fields`）+ `apps/kobato/tests/unit/ui/shared/filter-bar/
+  filter-url-codec.test.ts`（3 tests 逐条 pin 上述兼容边界）。维度轮换计数：F +1（F=1，E=1，B=2，A=1，C=1，D=2）。
+- Commits：提交主题 `refactor(filter-bar): unify filter URL codecs and shared filter primitives`
+
+
+
 ### [Aggressive T4] 分页/排序/筛选契约原语统一与 domain 静默截断清零 — 完成于 2026-12-25
-- 证据起点：`tags`/`music`/`images`/`admin/comments` pendingDashboard 的 `limit`/`offset` 缺 `.int()`/min/max，`account/comments`
-  `offset`/`limit` 缺 `.int()`；`music/query.ts`（上限 100）与 `media/images/admin-read.ts`（上限 200）各自定义本地
-  `clampLimit` 静默截断；`tags` 传 `limit <= 0` 时 `listAdminTagRows` 不加 LIMIT 直接返回全表给 author。
-- 改了什么：在 `contracts/primitives.ts` 声明 11 个模块顶层 hoisted 静态 schema 常量（全用 `z.coerce.number()` 兼容扁平 query
-  字符串，满足 `zod/no-dynamic-schema-value`），tags/music/images/admin-comments/account-comments/posts/pages/friends 8 个契约
+
+- 证据起点：`tags`/`music`/`images`/`admin/comments` pendingDashboard 的 `limit`/`offset` 缺
+  `.int()`/min/max，`account/comments` `offset`/`limit` 缺 `.int()`；`music/query.ts`（上限 100）与
+  `media/images/admin-read.ts`（上限 200）各自定义本地 `clampLimit` 静默截断；`tags` 传 `limit <= 0` 时
+  `listAdminTagRows` 不加 LIMIT 直接返回全表给 author。
+- 改了什么：在 `contracts/primitives.ts` 声明 11 个模块顶层 hoisted 静态 schema 常量（全用 `z.coerce.number()` 兼容扁平
+  query 字符串，满足
+  `zod/no-dynamic-schema-value`），tags/music/images/admin-comments/account-comments/posts/pages/friends 8 个契约
   统一引用；删除 `music/query.ts` 与 `images/admin-read.ts` 本地 `clampLimit` 及 `clampOffset` 调用（默认 limit 20 用
   `input.limit ?? 20` 显式保留）；删除 `floor/catalog/listing.ts` 已无调用方的 `clampOffset` 死代码。
-- 量化变化：`git diff --shortstat`（不含未跟踪新测试）：15 files changed, 137 insertions(+), 91 deletions(-)；domain 本地
-  `clampLimit`/`clampOffset` 定义与调用从 2 个 domain 文件清零（净删 4 个函数）；含 `.int()` 的列表契约从 3/8 提升到 8/8。
+- 量化变化：`git diff --shortstat`（不含未跟踪新测试）：15 files changed, 137 insertions(+), 91 deletions(-)；domain
+  本地 `clampLimit`/`clampOffset` 定义与调用从 2 个 domain 文件清零（净删 4 个函数）；含 `.int()` 的列表契约从 3/8
+  提升到 8/8。
 - 统一兼容策略（已在此台账登记）：非法小数/负数/0/超上限在契约 Zod 边界返回 **400 validation error**（替代原 domain 静默
   截断或 `limit=0` 全表返回）；合法值、字符串数字扁平 query（如 `'5'`/`'20'`）、未传时的默认值（music/images limit 20、
-  account/comments offset 0 limit 20、autocomplete limit 20）均不变。业务上限显式保留差异：通用 max 100、images max 200、
-  music search max 100、autocomplete max 50。
-- 外部兼容确认：分页 wire 输入输出 schema 字段名不变（`.optional()`/`.default(...)` 一致）；公开列表 URL 不变；已 seed 数据分页
+  account/comments offset 0 limit 20、autocomplete limit 20）均不变。业务上限显式保留差异：通用 max 100、images max
+  200、 music search max 100、autocomplete max 50。
+- 外部兼容确认：分页 wire 输入输出 schema 字段名不变（`.optional()`/`.default(...)` 一致）；公开列表 URL 不变；已 seed
+  数据分页
   测试全部通过；通过前端真实 UI 传参（都在合法范围内）不受影响。
 - 全量验证：
   - 第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts`：`Found 0 warnings and 0 errors.`（3770 files, 426 rules）。
@@ -108,10 +148,9 @@
 - 防复发护栏：新增 `apps/kobato/tests/arch/t4-pagination-primitives.test.ts`（5 tests：禁 `domains/**` 定义或调用
   `clampLimit`/`clampOffset`、禁 `floor/catalog/listing.ts` 回流、8 个契约禁手抄 `z.number()`/`z.coerce.number()` 作
   limit/offset 且必须 import `contracts/primitives`、断言 11 个模块顶层常量存在与上限差异，含正例 probe）+ 契约边界测试
-  `packages/api/tests/unit/pagination-primitives.test.ts`（3 tests）。维度轮换计数：E +1（E=1，B=2，A=1，C=1，D=2，F=0）。
-- Commits：提交主题 `refactor(contracts): unify pagination primitives and remove domain clamping`
-
-
+  `packages/api/tests/unit/pagination-primitives.test.ts`（3 tests）。维度轮换计数：E
+  +1（E=1，B=2，A=1，C=1，D=2，F=0）。
+- Commits：`87a26a20e`
 
 ### [Aggressive T2] 9 条类型安全规则全部收紧为 error，根除 `unsafeCast` 与生产裸 `as` — 完成于 2026-12-25
 

@@ -2,9 +2,9 @@ import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { type ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
+import { deriveStatusQueryFields, POST_STATUS_QUERY_MAP } from '@/ui/design/components/filter-bar/status-fields'
 import {
   buildPostFilterCodec,
-  deriveStatusFields,
   type PostFilterFieldKey,
   postFiltersFromSearch as postFiltersFromSearchBase,
   postFiltersToSearch,
@@ -28,6 +28,8 @@ function fieldSpec(key: PostFilterFieldKey) {
   }
   return field
 }
+
+const deriveStatusFields = (status: string) => deriveStatusQueryFields(status, POST_STATUS_QUERY_MAP)
 
 describe('ui/admin/posts/deriveStatusFields', () => {
   it('maps all to the normal (unfiltered) flags', () => {
