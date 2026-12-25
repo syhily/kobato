@@ -1,9 +1,19 @@
-import { EDITOR_BASE_NODES } from '@kobato/document/nodes/base-nodes'
+import {
+  EXTENDED_QUOTE_NODE_PAIR,
+  EXTENDED_TEXT_NODE_PAIR,
+} from '@kobato/document/nodes/base/nodes/extended-node-pairs'
 import { CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
-import { excludeBaseNodes } from '@kobato/document/nodes/exclude-base-nodes'
+import { AutoLinkNode, LinkNode } from '@lexical/link'
+import { ListItemNode, ListNode } from '@lexical/list'
+import { QuoteNode } from '@lexical/rich-text'
 
-const COMMENT_EXCLUDED_BASE_TYPES = new Set(['heading', 'extended-heading', 'aside', 'table', 'tablerow', 'tablecell'])
-
-const EDITOR_BASE_COMMENT = excludeBaseNodes(EDITOR_BASE_NODES, COMMENT_EXCLUDED_BASE_TYPES)
-
-export const COMMENT_EDITOR_NODES = [...EDITOR_BASE_COMMENT, CodeBlockNode]
+export const COMMENT_EDITOR_NODES = [
+  ...EXTENDED_TEXT_NODE_PAIR,
+  QuoteNode,
+  ...EXTENDED_QUOTE_NODE_PAIR,
+  ListNode,
+  ListItemNode,
+  LinkNode,
+  AutoLinkNode,
+  CodeBlockNode,
+]

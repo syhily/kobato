@@ -1,4 +1,5 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
+import type { LexicalNodeJson } from '@kobato/api/floor/lexical/node-catalog'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 

@@ -1,7 +1,7 @@
 import type { CommentEditorState } from '@kobato/api/floor/lexical/comment-schema'
 
 import { commentEditorStateSchema } from '@kobato/api/floor/lexical/comment-schema'
-import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-catalog'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { commentStateToMarkdown, markdownToCommentState } from '@kobato/document/headless/comment-markdown'

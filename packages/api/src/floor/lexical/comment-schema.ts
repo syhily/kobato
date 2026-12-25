@@ -1,5 +1,5 @@
 import { normalizeLexicalDialect } from '@kobato/api/floor/lexical/dialect'
-import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-catalog'
 import {
   boundTreeDepth,
   checkLexicalNodePolicy,

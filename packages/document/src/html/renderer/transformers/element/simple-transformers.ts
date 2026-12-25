@@ -2,7 +2,7 @@ import type { ElementTransformer } from '@kobato/document/html/renderer/transfor
 import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 import type { ElementNode } from 'lexical'
 
-import { $isAsideNode } from '@kobato/document/nodes/base/nodes/aside/AsideNode'
+import { $isAsideNode } from '@kobato/document/nodes/AsideNode'
 /* c8 ignore start */
 import { $isHeadingNode, $isQuoteNode } from '@lexical/rich-text'
 import { $isParagraphNode } from 'lexical'

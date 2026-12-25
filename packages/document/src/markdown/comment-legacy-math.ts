@@ -1,5 +1,5 @@
 import type { CommentEditorState } from '@kobato/api/floor/lexical/comment-schema'
-import type { LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
+import type { LexicalNodeJson } from '@kobato/api/floor/lexical/node-catalog'
 
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 

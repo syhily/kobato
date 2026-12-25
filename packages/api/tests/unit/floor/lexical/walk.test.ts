@@ -1,4 +1,5 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
+import type { LexicalNodeJson } from '@kobato/api/floor/lexical/node-catalog'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'

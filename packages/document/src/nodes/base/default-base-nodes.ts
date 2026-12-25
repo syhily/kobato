@@ -1,5 +1,5 @@
+import { AsideNode } from '@kobato/document/nodes/AsideNode'
 import { ENTITY_TAIL_NODES } from '@kobato/document/nodes/base/inkling-default-nodes'
-import { AsideNode } from '@kobato/document/nodes/base/nodes/aside/AsideNode'
 import {
   EXTENDED_HEADING_NODE_PAIR,
   EXTENDED_QUOTE_NODE_PAIR,

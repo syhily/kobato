@@ -1,5 +1,5 @@
 import { commentEditorStateSchema } from '@kobato/api/floor/lexical/comment-schema'
-import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/api/floor/lexical/node-catalog'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { COMMENT_EDITOR_NODES } from '@kobato/document/headless'
